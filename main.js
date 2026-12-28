@@ -1,14 +1,14 @@
-import { initUI, STAGE } from './ui.js?v=29';
+import { initUI, STAGE } from './ui.js?v=30';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=29';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=29';
-import * as snd from './audio.js?v=29';
-import { initW2 } from './w2.js?v=29';
-import { initGuns } from './guns.js?v=29';
-import { initWear } from './wear.js?v=29';
-import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=29';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=30';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=30';
+import * as snd from './audio.js?v=30';
+import { initW2 } from './w2.js?v=30';
+import { initGuns } from './guns.js?v=30';
+import { initWear } from './wear.js?v=30';
+import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=30';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE;
 /* ---------- saved on this phone only */
 const KEY = 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -239,7 +239,7 @@ export function step(rdt) {
   } else if (G.mode === 'won') { G.v += (18 - G.v) * ez(0.5); G.s = Math.min(G.s + G.v * dt, lvl.len + 5); G.tu = 0; G.u += -G.u * ez(0.5); G.y += (2 - G.y) * ez(0.6); if (G.s >= lvl.len + 5) G.v = 0; G.w += dt; G.gap += 20 * dt; G.fast = false; } else if (G.mode === 'lost') { G.lostT += rdt; G.v *= 1 - ez(0.25); G.w += dt; G.s -= dt * 9 * smooth((G.lostT - 0.5) / 0.6); G.y += dt * 2.2; G.fast = false; } else if (G.mode === 'menu') { G.w += dt; G.v = 0; G.y += (1.6 - G.y) * ez(0.4); G.fast = false; }
   spot(lvl.path, G.lane, G.s, G.u, G.y, pos);
   if (run) { hitTest(dt); if (G.mode === 'run') collect(dt); if (G.mode === 'run' && G.s >= lvl.finishS) win(); if ((G.logT = (G.logT || 0) + dt) > 0.1) { G.logT = 0; if (G.log.length < 4000) G.log.push([+G.t.toFixed(2), +G.s.toFixed(1), +G.u.toFixed(2), +G.y.toFixed(2)]); } }
-  rivalsTick(dt, G.mode === 'run'); missiles(dt); attack(dt, G.mode === 'run'); fxTick(dt); beamTick(dt, G.mode === 'run'); GN.tick(dt, rdt); debrisTick(dt); boomTick(dt); draw(dt, rdt);
+  rivalsTick(dt, G.mode === 'run'); missiles(dt); attack(dt, G.mode === 'run'); fxTick(dt); beamTick(dt, G.mode === 'run'); GN.tick(dt, rdt); debrisTick(dt); boomTick(dt); draw(dt, rdt); GN.late(dt);
 }
 const isLast = (al) => al.every((r) => r.ko > 0 || r.s > G.s);
 function takeLast(al) { G.outN++; G.outT = Math.max(12, def().out - G.outN * 1.5); if (isLast(al)) { if (G.sh > 0 || G.inv > 0) { stumble('LAST'); return; } if (G.L === 0 && !G.warned) { G.warned = true; G.outT = 9; G.inv = 0; stumble('LAST CHANCE'); return; } G.heat = 1; return caught('You were last'); } const r = al.filter((r) => r.s <= G.s || r.ko > 0).sort((a, b) => a.s - b.s)[0]; r.out = true; r.ko = 1.5; r.kx = r.kz = 0; r.ky = 6; r.kd = 1; for (const q of RV.l) q.lead += def().grow; G.pip = 1.7; G.pipR = r; G.pipS = r.s; toast(`${r.n} is out! ${al.length} left`, 1.4); snd.play.roar(); snd.play.ko(); hud(); }
@@ -279,7 +279,7 @@ function clueTick() { const f = G.clue > 0 && lvl.forks.find((f) => f.s0 > G.s -
 function draw(dt, rdt) {
   const ez = (t) => (dt ? 1 - Math.exp(-dt / t) : 1), k = clamp((G.v - 20) / 26, 0, 1.4), h = heading(lvl.path, G.lane, G.s), acc = clamp((G.v - (G.lv ?? G.v)) / Math.max(dt, 1e-3), -60, 60); G.lv = G.v; const calm = 1 - clamp(G.v / 20, 0, 0.9), nr = G.near_ || 0;
   spot(lvl.path, G.lane, G.s + 2, G.u, 0, hp); spot(lvl.path, G.lane, G.s - 2, G.u, 0, fw); const slope = Math.atan2(hp.y - fw.y, 4), tr = turnRate();
-  G.pitch += (clamp(0.09 + 0.27 * k + acc * 0.003, -0.2, 0.42) - slope * 0.85 - G.pitch) * ez(0.13); G.roll += (clamp(G.vu * 0.05 + tr * 0.32, -0.7, 0.7) - G.roll) * ez(0.1); G.yaw += (clamp(-G.vu * 0.016, -0.32, 0.32) - G.yaw) * ez(0.11);
+  G.pitch += (clamp(0.09 + 0.27 * k + acc * 0.003, -0.2, 0.42) - slope * 0.85 - G.pitch) * ez(0.13); const ny = G.mode === 'run' ? GN.noseYaw() : null; G.roll += (clamp(G.vu * 0.05 + tr * 0.32, -0.7, 0.7) * (ny === null ? 1 : 0.55) - G.roll) * ez(0.1); G.yaw += ((ny ?? clamp(-G.vu * 0.016, -0.32, 0.32)) - G.yaw) * ez(ny === null ? 0.11 : 0.05);
   const b = Math.sin(G.clock * 1.7) * 0.055 + Math.sin(G.clock * 2.9) * 0.014, p = pod, rl = G.rollT > 0 ? G.rollD * Math.PI * 2 * smooth(1 - G.rollT / 0.46) : 0; p.root.position.copy(pos); p.root.position.y += b * (0.35 + 0.65 * calm); p.root.rotation.y = h; p.body.rotation.set(G.pitch, G.yaw, G.roll + rl + (G.inv > 0.4 && G.heat > 5 ? Math.sin(G.clock * 34) * 0.16 : 0) + (G.mode === 'lost' ? Math.sin(G.clock * 26) * 0.2 : 0));
   G.lean += (clamp(0.35 + 0.75 * k + acc * 0.008, 0, 1) * (G.mode === 'menu' ? 0 : 1) - G.lean) * ez(0.16); G.look += (clamp(G.vu * 0.09 + tr * 0.9, -1, 1) - G.look) * ez(0.16); for (const m of p.morph) { m.morphTargetInfluences[0] = G.lean; m.morphTargetInfluences[1] = Math.max(0, -G.look); m.morphTargetInfluences[2] = Math.max(0, G.look); } WR.tick(G.lean, Math.max(0, -G.look), Math.max(0, G.look));
   p.mt.line.emissiveIntensity = 0.7 + (G.fast ? 1.4 : 0); p.bub.visible = G.sh > 0 || (G.fast && G.mode === 'run'); p.bub.material.uniforms.k.value = G.sh > 0 ? 0.6 + 0.2 * Math.sin(G.clock * 5) + (G.sh > 1 ? 0.35 : 0) : 0.32; p.bub.material.uniforms.c.value.set(G.sh > 0 ? '#5ff2e6' : '#ffffff');
