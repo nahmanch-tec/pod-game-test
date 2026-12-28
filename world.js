@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './v/addons/RoundedBoxGeometry.js';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=24';
+import { NEW } from './more.js?v=25';
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 /* each world can have its own roads, walls and scenery */
 export const SKIN = {};
@@ -62,7 +62,7 @@ export class Level {
   constructor(def, kit, M, scene) {
     this.def = def; this.skin = SKIN[def.world]; this.M = M; this.kit = kit; this.root = new THREE.Group(); scene.add(this.root); this.path = new Path(def.sections); this.len = this.path.len; this.chunks = []; this.obs = []; this.coins = []; this.items = []; this.rings = []; this.forks = []; this.rooms = []; this.plants = []; this.warps = []; this.holes = new Set(); this.todo = []; this.R = rng(def.seed);
     for (const q of def.sections) this.section(q);
-    this.finishS = this.len - 14; this.obs.sort((a, b) => a.s - b.s); this.pick(); this.build(); this.towers(); this.addCoins();
+    this.finishS = this.len - 14; this.obs.sort((a, b) => a.s - b.s); this.ammo(); this.pick(); this.build(); this.towers(); this.addCoins();
   }
   section(q) {
     const s0 = q.s0;
@@ -93,6 +93,8 @@ export class Level {
     this.obs.push({ k, s, L, ...a, id: this.obs.length });
   }
   frameAt(o, s, L, u, y) { spot(this.path, L, s, u, y, o.position); o.rotation.y = heading(this.path, L, s); return o; }
+  /* boxes of bullets, where the road is free */
+  ammo() { let q = 0; for (let s = 150; s < this.finishS - 60; s += 4) { if (this.forks.some((f) => s > f.s0 - 14 && s < f.s1 + 14) || this.warps.some((f) => s > f.s0 - 10 && s < f.s1 + 10) || this.obs.some((o) => !o.L && Math.abs(o.s - s) < 13) || this.items.some((i) => !i.L && Math.abs(i.s - s) < 14) || this.rings.some((r) => !r.L && Math.abs(r.s - s) < 9)) continue; this.items.push({ k: 'bullet', s, L: null, u: [-2.4, 2.4, 0][q++ % 3], y: 1.5 }); s += 210; } }
   build() {
     const { M, root } = this, mk = (g, m, p, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = m !== M.red; p.add(o); return o; };
     for (const r of this.rings) { const g = new THREE.Group(); r.o = g; if (r.k === 'boost') { mk(new THREE.TorusGeometry(r.R, 0.09, 12, 72), M.whiteGlow, g); mk(new THREE.TorusGeometry(r.R * 1.14, 0.025, 8, 72), M.whiteGlow, g); for (let i = 0; i < 3; i++) { const c = mk(new THREE.TorusGeometry(r.R * (0.42 + i * 0.17), 0.018, 6, 48), M.whiteGlow, g); c.position.z = 0.35 * i; } } else if (r.k === 'giant') { mk(new THREE.TorusGeometry(r.R, 0.55, 20, 140), M.brush, g); mk(new THREE.TorusGeometry(r.R - 0.62, 0.09, 8, 140), M.goldGlow, g); mk(new THREE.TorusGeometry(r.R + 0.9, 0.12, 8, 140), M.brush, g); } else { mk(new THREE.TorusGeometry(r.R, 0.085, 14, 80), M.gold, g); mk(new THREE.TorusGeometry(r.R - 0.13, 0.02, 6, 80), M.goldGlow, g); } fuse(g); this.frameAt(g, r.s, r.L, r.u, r.y); root.add(g); }
@@ -105,6 +107,7 @@ export class Level {
       if (it.k === 'life') { orb(); const s = new THREE.Shape(); s.moveTo(0, -0.42); s.bezierCurveTo(-0.62, 0.0, -0.46, 0.46, -0.2, 0.42); s.quadraticCurveTo(-0.03, 0.4, 0, 0.2); s.quadraticCurveTo(0.03, 0.4, 0.2, 0.42); s.bezierCurveTo(0.46, 0.46, 0.62, 0.0, 0, -0.42); const q = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3 }); q.translate(0, 0, -0.08); mk(q, M.whiteGlow, g); }
       if (it.k === 'box') { mk(box(0.95, 0.95, 0.95, 0.14), M.medal, g); g.scale.setScalar(1.3); for (const [x, y, z] of [[1.0, 0.17, 1.0], [0.17, 1.0, 1.0], [1.0, 1.0, 0.17]]) mk(box(x, y, z, 0.05), M.gold, g); for (const a of [0, 1, 2, 3]) { const c = mk(new THREE.TorusGeometry(0.17, 0.05, 8, 24), M.gold, g, Math.cos(a * 1.5708) * 0.17, 0.62, Math.sin(a * 1.5708) * 0.17); c.rotation.y = -a * 1.5708; } }
       if (it.k === 'rocket') orb();
+      if (it.k === 'bullet') { for (const x of [-0.27, 0, 0.27]) { mk(new THREE.CylinderGeometry(0.105, 0.105, 0.5, 14), M.gold, g, x, -0.13); mk(new THREE.SphereGeometry(0.105, 14, 10).scale(1, 2.1, 1), M.brush, g, x, 0.12); mk(new THREE.CylinderGeometry(0.125, 0.125, 0.06, 14), M.gold, g, x, -0.4); } orb(); }
       if (it.k === 'lift') { ex([[0, 0.62], [-0.5, 0.06], [-0.2, 0.06], [-0.2, -0.5], [0.2, -0.5], [0.2, 0.06], [0.5, 0.06]], M.whiteGlow); orb(); g.scale.setScalar(1.45); }
       if (it.k === 'crystal') { const c = mk(new THREE.OctahedronGeometry(0.42), M.crystal, g); c.scale.set(0.72, 1.3, 0.72); }
       if (it.k === 'shield') { const s = new THREE.Shape(); s.moveTo(0, -0.34); s.quadraticCurveTo(0.27, -0.16, 0.27, 0.2); s.lineTo(0, 0.31); s.lineTo(-0.27, 0.2); s.quadraticCurveTo(-0.27, -0.16, 0, -0.34); const q = new THREE.ExtrudeGeometry(s, { depth: 0.2, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 }); q.translate(0, 0, -0.1); q.scale(1.45, 1.45, 1); mk(q, M.shellPlain, g); orb(); }
