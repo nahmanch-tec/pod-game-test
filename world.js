@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './v/addons/RoundedBoxGeometry.js';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
+import { NEW } from './more.js';
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const V3 = THREE.Vector3;
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -36,8 +37,8 @@ function bend(geo, path, L, s0) {
   for (let i = 0; i < P.count; i++) { const z = P.getZ(i), k = Math.round(z * 50); let f = cache.get(k); if (!f) { spot(path, L, s0 + z, 0, 0, v); const h = heading(path, L, s0 + z); f = [v.x, v.y, v.z, Math.sin(h), Math.cos(h)]; cache.set(k, f); } const x = P.getX(i), nx = N.getX(i), nz = N.getZ(i); p[i * 3] = f[0] + x * f[4]; p[i * 3 + 1] = f[1] + P.getY(i); p[i * 3 + 2] = f[2] - x * f[3]; q[i * 3] = nx * f[4] + nz * f[3]; q[i * 3 + 1] = N.getY(i); q[i * 3 + 2] = -nx * f[3] + nz * f[4]; }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 3)); for (const k of ['uv', 'uv1']) if (geo.attributes[k]) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.computeBoundingSphere(); return g;
 }
-const LEN = { deck: 24, colon: 24, hall: 24, gdeck: 12, tube: 12, frame: 1, plat: 0 };
-export const ROOM = { deck: [4.7, 4.9, 9], colon: [3.7, 4.4, 5.6], hall: [4.7, 4.3, 5.7], gdeck: [2.7, 4.4, 9], tube: [2.9, 3.7, 5.9], air: [6.2, 5.2, 9], high: [3.4, 4.4, 9], warp: [4.6, 4.8, 9] };
+const LEN = { deck: 24, colon: 24, hall: 24, gdeck: 12, tube: 12, glass: 15, frame: 1, plat: 0 };
+export const ROOM = { deck: [4.7, 4.9, 9], colon: [3.7, 4.4, 5.6], hall: [4.7, 4.3, 5.7], gdeck: [2.7, 4.4, 9], glass: [3.8, 4.6, 9], tube: [2.9, 3.7, 5.9], air: [6.2, 5.2, 9], cloud: [4.7, 5.2, 9], high: [3.4, 4.4, 9], warp: [4.6, 4.8, 9] };
 
 export function makeKit(glb, tex, mats) {
   const K = {}; glb.updateMatrixWorld(true);
@@ -48,7 +49,7 @@ export function makeKit(glb, tex, mats) {
 }
 
 /* join all still parts that share a material: fewer things for the phone to draw */
-function fuse(g, keep = []) {
+export function fuse(g, keep = []) {
   g.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), by = new Map(), X = new THREE.Matrix4(), walk = (o) => { for (const c of [...o.children]) { if (keep.includes(c)) continue; walk(c); if (c.isMesh) { const k = by.get(c.material) || []; let q = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone(); for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); q.applyMatrix4(X.multiplyMatrices(inv, c.matrixWorld)); k.push([q, c]); by.set(c.material, k); } } }; walk(g);
   for (const c of [...g.children]) if (!keep.includes(c)) g.remove(c); for (const [m, l] of by) { const o = new THREE.Mesh(mergeGeometries(l.map((q) => q[0])), m); o.castShadow = l.some((q) => q[1].castShadow); o.renderOrder = l[0][1].renderOrder; g.add(o); } for (const k of keep) if (!k.isMesh) fuse(k); return g;
 }
@@ -57,7 +58,7 @@ let COIN; const coinGeo = () => (COIN ||= (() => { const R = 0.5, g = new THREE.
 
 export class Level {
   constructor(def, kit, M, scene) {
-    this.def = def; this.M = M; this.kit = kit; this.root = new THREE.Group(); scene.add(this.root); this.path = new Path(def.sections); this.len = this.path.len; this.chunks = []; this.obs = []; this.coins = []; this.items = []; this.rings = []; this.forks = []; this.rooms = []; this.plants = []; this.warps = []; this.todo = []; this.R = rng(def.seed);
+    this.def = def; this.M = M; this.kit = kit; this.root = new THREE.Group(); scene.add(this.root); this.path = new Path(def.sections); this.len = this.path.len; this.chunks = []; this.obs = []; this.coins = []; this.items = []; this.rings = []; this.forks = []; this.rooms = []; this.plants = []; this.warps = []; this.holes = new Set(); this.todo = []; this.R = rng(def.seed);
     for (const q of def.sections) this.section(q);
     this.finishS = this.len - 14; this.obs.sort((a, b) => a.s - b.s); this.pick(); this.build(); this.towers(); this.addCoins();
   }
@@ -65,16 +66,16 @@ export class Level {
     const s0 = q.s0;
     if (q.fork) { const F = { s0, s1: q.s1, lanes: q.fork.map((l) => ({ ...l, s0, s1: q.s1 })) }; this.forks.push(F); for (const L of F.lanes) { const a = s0 + q.len * 0.13, b = q.s1 - q.len * 0.13; let s = a; const step = LEN[L.t]; if (step) { const n = Math.floor((b - a) / step); s = a + (b - a - n * step) / 2; for (let i = 0; i < n; i++) this.piece(L.t, L, s + i * step); } else for (let k = 0; k < 4; k++) { const z = lerp(a, b, (k + 0.5) / 4); this.piece('plat', L, z, (k % 2 ? 1 : -1) * 11, -2.2 - (k % 3)); } for (const e of L.put || []) this.put(e, L, s0); } }
     else if (q.t === 'warp') this.warps.push(q);
-    else if (q.t !== 'air') { const st = LEN[q.t]; for (let s = s0; s < q.s1 - 0.5; s += st) this.piece(q.t, null, s); }
+    else if (q.t !== 'air' && q.t !== 'cloud') { const st = LEN[q.t]; for (let s = s0; s < q.s1 - 0.5; s += st) this.piece(q.t, null, s); }
     else for (let s = s0 + 16; s < q.s1 - 8; s += 34) this.piece('plat', null, s, ((((s - s0) / 34) | 0) % 2 ? 1 : -1) * (14 + this.R() * 4), -1.5 - this.R() * 3);
     this.rooms.push({ s0, s1: q.s1, t: q.t || 'air' }); if (q.frame) this.piece('frame', null, s0); for (const e of q.put || []) this.put(e, null, s0);
   }
   room(s, L) { if (L) return ROOM[L.room || L.t] || ROOM.air; for (const r of this.rooms) if (s < r.s1) return ROOM[r.t]; return ROOM.deck; }
-  piece(t, L, s, u, y) { if (u !== undefined) { this.todo.push({ t, L, s: s - 9, e: s + 9, c: s, u, y, r: this.R() * 9 }); return; } const n = { colon: 1, hall: 1, frame: 1, deck: 2, gdeck: 3, tube: 2 }[t], j = this.join; if (j && j.t === t && j.L === L && Math.abs(j.e - s) < 0.01 && j.at.length < n) { j.at.push(s); j.e += LEN[t]; } else { this.join = { t, L, at: [s], s, e: s + LEN[t], r: this.R() * 9 }; this.todo.push(this.join); } }
+  piece(t, L, s, u, y) { if (u !== undefined) { this.todo.push({ t, L, s: s - 9, e: s + 9, c: s, u, y, r: this.R() * 9 }); return; } const n = { colon: 1, hall: 1, frame: 1, deck: 2, gdeck: 3, tube: 2, glass: 2 }[t], j = this.join; if (j && j.t === t && j.L === L && Math.abs(j.e - s) < 0.01 && j.at.length < n) { j.at.push(s); j.e += LEN[t]; } else { this.join = { t, L, at: [s], s, e: s + LEN[t], r: this.R() * 9 }; this.todo.push(this.join); } }
   pick() { this.todo.sort((a, b) => a.s - b.s); }
   make(j) {
     const gr = new THREE.Group(), list = this.kit.K[j.t], c = new V3(), pl = [];
-    if (j.at) { for (const q of list) { const l = j.at.map((s) => bend(q.g, this.path, j.L, s)), g = l.length > 1 ? mergeGeometries(l) : l[0]; g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.kit.mat(j.t, q.m)); m.own = true; this.flags(m, q.m); gr.add(m); } if (j.t === 'colon') for (const s of j.at) for (const [x, z] of [[4.7, 6], [4.7, 18], [-4.7, 12]]) { const p = spot(this.path, j.L, s + z, -x, 0.5, new V3()); pl.push([p.x, p.y, p.z, 1.1, j.r + x + z]); } }
+    if (j.at) { for (const q of list) { const l = j.at.map((s) => bend(q.g, this.path, j.L, s)), g = l.length > 1 ? mergeGeometries(l) : l[0]; g.computeBoundingSphere(); const m = new THREE.Mesh(g, this.kit.mat(j.t, q.m)); m.own = true; this.flags(m, q.m); gr.add(m); } if (j.t === 'glass') { const l = []; for (const s of j.at) for (let i = 0; i < 3; i++) for (const n of [-1, 0, 1]) if (!this.holes.has(Math.round(s + i * 5 + 2.5) + ',' + n)) l.push(bend(this.kit.K.pane[i][n + 1], this.path, j.L, s)); const g = mergeGeometries(l), m = new THREE.Mesh(g, this.kit.tile); g.computeBoundingSphere(); m.own = true; m.renderOrder = 3; gr.add(m); } if (j.t === 'colon') for (const s of j.at) for (const [x, z] of [[4.7, 6], [4.7, 18], [-4.7, 12]]) { const p = spot(this.path, j.L, s + z, -x, 0.5, new V3()); pl.push([p.x, p.y, p.z, 1.1, j.r + x + z]); } }
     else { spot(this.path, j.L, j.c, j.u, j.y, c); const h = heading(this.path, j.L, j.c); for (const q of list) { const m = new THREE.Mesh(q.g, this.kit.mat(j.t, q.m)); m.position.copy(c); m.rotation.y = h; gr.add(m); this.flags(m, q.m); } for (let i = 0; i < 6; i++) { const a = i < 5 ? (Math.PI * 2 * i) / 5 + 0.3 : 0, r = i < 5 ? 5.6 : 0, x = r * Math.cos(a), z = -r * Math.sin(a); pl.push([c.x + x * Math.cos(h) + z * Math.sin(h), c.y + 0.5, c.z - x * Math.sin(h) + z * Math.cos(h), 1.2, j.r + i]); } }
     if (pl.length) { const q = this.kit.K.plant[0], X = new THREE.Object3D(), m = new THREE.InstancedMesh(q.g, this.kit.mat('plant', 'leaf'), pl.length); pl.forEach((p, i) => { X.position.set(p[0], p[1], p[2]); X.rotation.y = p[4]; X.scale.setScalar(p[3]); X.updateMatrix(); m.setMatrixAt(i, X.matrix); }); m.computeBoundingSphere(); m.castShadow = m.receiveShadow = true; gr.add(m); }
     this.root.add(gr); j.g = gr; return j;
@@ -84,7 +85,8 @@ export class Level {
   put(e, L, base) {
     const [k, d, a = {}] = e, s = base + d;
     if (k === 'coins') { const n = a.n || 8, st = a.st || 2.6; for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0; this.coins.push({ s: s + i * st * 0.88, L, u: lerp(a.u0 ?? a.u ?? 0, a.u1 ?? a.u ?? 0, a.w ? 0.5 - 0.5 * Math.cos(t * Math.PI * 2 * a.w) : t), y: lerp(a.y0 ?? a.y ?? 1.4, a.y1 ?? a.y ?? 1.4, t) + (a.arc || 0) * Math.sin(t * Math.PI) }); } return; }
-    if (k === 'ring' || k === 'boost' || k === 'giant') { this.rings.push({ k, s, L, u: a.u || 0, y: a.y ?? 1.9, R: k === 'giant' ? 9 : k === 'boost' ? 2.1 : 1.85 }); return; }
+    if (k === 'hole') for (const l of a.lanes) this.holes.add(Math.round(s) + ',' + l);
+    if (k === 'ring' || k === 'boost' || k === 'giant') { this.rings.push({ k, t: a.t, s, L, u: a.u || 0, y: a.y ?? 1.9, R: k === 'giant' ? 9 : k === 'boost' ? 2.1 : 1.85 }); return; }
     if (['shield', 'magnet', 'crystal', 'capsule', 'rocket', 'energy', 'slow', 'box', 'life', 'lift'].includes(k)) { this.items.push({ k, s, L, u: a.u || 0, y: a.y ?? 1.5 }); return; }
     this.obs.push({ k, s, L, ...a, id: this.obs.length });
   }
@@ -108,10 +110,10 @@ export class Level {
       if (it.k === 'capsule') { mk(new THREE.CapsuleGeometry(0.36, 0.5, 10, 28), M.bubble, g); for (const s of [-1, 1]) { const c = mk(new THREE.SphereGeometry(0.385, 28, 12, 0, 6.3, 0, 1.45), M.gold, g, 0, s * 0.27); if (s < 0) c.rotation.x = Math.PI; } mk(new THREE.TorusGeometry(0.17, 0.02, 8, 32), M.turq, g); g.scale.setScalar(1.35); }
       if (it.k === 'check') { for (const s of [-1, 1]) { mk(box(0.4, 6.4, 0.4), M.white, g, s * 5.2, 3.1); mk(box(0.06, 5.9, 0.06, 0.01), M.turq, g, s * 4.95, 3.1); } mk(box(10.8, 0.4, 0.4), M.white, g, 0, 6.4); mk(box(9.8, 0.06, 0.06, 0.01), M.turq, g, 0, 6.17); it.y = 0; it.u = 0; }
       fuse(g); this.frameAt(g, it.s, it.L, it.u, it.y); it.ry = g.rotation.y; root.add(g); }
-    { const g = new THREE.Group(); this.portal = g; mk(new THREE.TorusGeometry(5.1, 0.42, 20, 120), M.brush, g, 0, 3.6); mk(new THREE.TorusGeometry(4.55, 0.1, 10, 120), M.goldGlow, g, 0, 3.6); mk(new THREE.TorusGeometry(5.75, 0.09, 8, 120), M.goldGlow, g, 0, 3.6); mk(new THREE.CircleGeometry(4.5, 64), M.veil, g, 0, 3.6); fuse(g); this.frameAt(g, this.finishS, null, 0, 0); root.add(g); this.piece('plat', null, this.len + 6, 0, -0.35); }
+    { const g = new THREE.Group(); this.portal = g; mk(new THREE.TorusGeometry(5.1, 0.42, 20, 120), M.brush, g, 0, 3.6); mk(new THREE.TorusGeometry(4.55, 0.1, 10, 120), M.goldGlow, g, 0, 3.6); mk(new THREE.TorusGeometry(5.75, 0.09, 8, 120), M.goldGlow, g, 0, 3.6); mk(new THREE.CircleGeometry(4.5, 64), M.veil, g, 0, 3.6); fuse(g); this.frameAt(g, this.finishS, null, 0, 0); root.add(g); if (this.def.gold) { g.children.forEach((c) => (c.visible = false)); } this.piece('plat', null, this.len + 6, 0, -0.35); }
   }
   makeObs(o, mk) {
-    const { M, root } = this, g = new THREE.Group(); o.o = g; const w = o.w ?? this.room(o.s, o.L)[0] + 1.25; o.w = w;
+    const { M, root } = this, g = new THREE.Group(); o.o = g; const w = o.w ?? this.room(o.s, o.L)[0] + 1.25; o.w = w; if (NEW[o.k]) { NEW[o.k].make(o, mk, g); this.frameAt(g, o.s, o.L, 0, 0); g.updateMatrixWorld(true); root.add(g); return; }
     if (o.k === 'wall') { /* a still wall with one opening */ const [a, b] = o.open, h = o.h || 5.6; for (const [x0, x1] of [[-w, a], [b, w]]) if (x1 - x0 > 0.3) { mk(box(x1 - x0, h, 0.5, 0.07), M.white, g, -(x0 + x1) / 2, h / 2); for (const y of [0.3, 0.55, 0.8]) mk(box(x1 - x0 + 0.03, 0.2, 0.56, 0.02), M.red, g, -(x0 + x1) / 2, h * y); } for (const x of o.open) mk(box(0.24, h + 0.03, 0.6, 0.03), M.red, g, -x, h / 2); mk(box(w * 2, 0.35, 0.62, 0.06), M.dark, g, 0, h + 0.1); }
     if (o.k === 'low') { const h = o.h || 1.9; mk(box(w * 2, h, 0.7, 0.08), M.white, g, 0, h / 2); mk(box(w * 2 + 0.03, 0.2, 0.78, 0.05), M.red, g, 0, h - 0.08); mk(box(w * 2 + 0.02, 0.16, 0.74, 0.02), M.red, g, 0, h * 0.5); }
     if (o.k === 'high') { mk(box(w * 2, 3.4, 0.7, 0.08), M.white, g, 0, 4.4); for (const y of [2.82, 3.7]) mk(box(w * 2 + 0.03, 0.22, 0.78, 0.05), M.red, g, 0, y); for (const x of [-1, 1]) mk(box(0.4, 6.1, 0.8, 0.08), M.dark, g, x * w, 3.05); }
@@ -139,6 +141,7 @@ export class Level {
     return {};
   }
   shapes(o, t) {
+    if (NEW[o.k]) return NEW[o.k].shapes ? NEW[o.k].shapes(o, t) : [];
     const w = o.w, q = this.state(o, t);
     switch (o.k) {
       case 'wall': return [[-w - 3, o.open[0], 0, o.h || 5.6], [o.open[1], w + 3, 0, o.h || 5.6]];
@@ -162,13 +165,13 @@ export class Level {
   }
   tick(t, s, lane) {
     this.lay(s, lane); let nw = 2;
-    for (const o of this.obs) { const v = o.s - s < 340 && o.s - s > (o.k === 'tower' ? -4.7 : -14) && !o.gone; if (!o.o) { if (!v || nw-- <= 0) continue; this.makeObs(o, this.mk); } o.o.visible = v; if (!v) { if (o.s < s - 14) { this.drop(o); } continue; } const q = this.state(o, t); if (o.k === 'slide' || o.k === 'post') o.mv.position.x = q.x; else if (o.k === 'arm') o.mv.rotation.z = q.a; else if (o.k === 'laser') o.mv.position.y = q.y; else if (o.k === 'mine') { o.mv.position.set(-q.x, q.y, 0); o.mv.rotation.set(t * 1.1, t * 1.7, 0); } else if (o.k === 'tower') { o.mv.rotation.z = -o.side * -1.5708 * q.f * -1; o.mv.position.y = -1.2 + 8.5 * q.f; } else if (o.k === 'gate') { o.pn[0].position.x = -q.gap; o.pn[1].position.x = q.gap; } else if (o.k === 'fall') { o.mv.position.y = q.y; const a = o.t0 !== undefined; o.tg.scale.setScalar(a && q.y > o.r ? 1 + 0.12 * Math.sin(t * 14) : 1); if (q.y > o.r) o.mv.rotation.set(t * 1.3, t * 0.7, 0); } }
+    for (const o of this.obs) { const N = NEW[o.k], bk = N?.back || 14, v = o.s - s < 340 && o.s - s > (o.k === 'tower' ? -4.7 : -bk) && !o.gone; if (!o.o) { if (!v || nw-- <= 0) continue; this.makeObs(o, this.mk); } o.o.visible = v; if (!v) { if (o.s < s - bk) { this.drop(o); } continue; } if (N) { N.pose?.(o, t, s, this); continue; } const q = this.state(o, t); if (o.k === 'slide' || o.k === 'post') o.mv.position.x = q.x; else if (o.k === 'arm') o.mv.rotation.z = q.a; else if (o.k === 'laser') o.mv.position.y = q.y; else if (o.k === 'mine') { o.mv.position.set(-q.x, q.y, 0); o.mv.rotation.set(t * 1.1, t * 1.7, 0); } else if (o.k === 'tower') { o.mv.rotation.z = -o.side * -1.5708 * q.f * -1; o.mv.position.y = -1.2 + 8.5 * q.f; } else if (o.k === 'gate') { o.pn[0].position.x = -q.gap; o.pn[1].position.x = q.gap; } else if (o.k === 'fall') { o.mv.position.y = q.y; const a = o.t0 !== undefined; o.tg.scale.setScalar(a && q.y > o.r ? 1 + 0.12 * Math.sin(t * 14) : 1); if (q.y > o.r) o.mv.rotation.set(t * 1.3, t * 0.7, 0); } }
     for (const c of this.chunks) { const near = c.s - s < 72; if (near !== c.near) { c.near = near; for (const m of c.g.children) m.castShadow = near && m.receiveShadow; } c.g.visible = c.s - s < 430 && c.e - s > -20; } this.towerTick(s); this.warpTick(t, s); for (const r of this.rings) { r.o.visible = r.s - s < 420 && r.s - s > -20 && !r.gone; } this.portal.visible = this.finishS - s < 420;
     for (const i of this.items) { i.o.visible = !i.got && i.s - s < 260 && i.s - s > -12; i.o.children.length && (i.o.rotation.y = i.ry + (i.k === 'crystal' || i.k === 'capsule' ? t * 1.4 : 0.55 * Math.sin(t * 2.4 + i.s))); }
   }
   addCoins() { const n = this.coins.length, m = (this.cm = new THREE.InstancedMesh(coinGeo(), this.M.coin, n)); m.frustumCulled = false; m.castShadow = true; this.root.add(m); for (const c of this.coins) { c.p = spot(this.path, c.L, c.s, c.u, c.y, new V3()); c.h = heading(this.path, c.L, c.s); } this.X = new THREE.Object3D(); }
   coinTick(t, s) { const X = this.X; let k = 0; for (const c of this.coins) { if (c.got || c.s - s > 230 || c.s - s < -14) continue; X.position.copy(c.p); X.rotation.set(0, c.h + t * 2.2 + c.s * 0.16, 0); X.scale.setScalar(c.k ?? 1); X.updateMatrix(); this.cm.setMatrixAt(k++, X.matrix); } this.cm.count = k; this.cm.instanceMatrix.needsUpdate = true; }
-  drop(o) { if (!o.o) return; if (!o.keep) o.o.traverse((m) => m.isMesh && m.geometry.dispose()); o.o.removeFromParent(); o.o = o.mv = o.tg = o.tg2 = o.pn = null; }
+  drop(o) { if (!o.o) return; if (!o.keep) o.o.traverse((m) => m.isMesh && m.geometry.dispose()); o.o.removeFromParent(); o.o = o.mv = o.tg = o.tg2 = o.pn = o.list = o.wn = o.ir = o.wh = null; }
   /* warp: a tube of light, outside of the normal world */
   warpTick(t, s) {
     const w = this.warps.find((q) => q.s1 > s - 30 && q.s0 < s + 420); if (this.wp && this.wp.q !== w) { this.wp.g.traverse((m) => m.isMesh && m.geometry.dispose()); this.wp.g.removeFromParent(); this.wp = null; } if (!w) return;
@@ -177,7 +180,7 @@ export class Level {
   }
   towers() {
     this.tw = []; const R = this.R, p = this.path, v = new V3(), all = []; for (let s = -40; s < this.len + 330; s += 6) { p.at(s, T1); all.push([T1.x, T1.z, T1.y]); } for (const F of this.forks) for (const L of F.lanes) for (let s = F.s0; s < F.s1; s += 6) { spot(p, L, s, 0, 0, v); all.push([v.x, v.z, v.y]); }
-    const put = []; let tries = 0; const want = Math.round(this.len / 27); while (put.length < want && tries++ < 4000) { const s = -20 + R() * (this.len + 300), side = R() < 0.5 ? -1 : 1, d = 36 + R() * R() * 210; spot(p, null, s, side * d, 0, v); if (all.some((a) => Math.hypot(a[0] - v.x, a[1] - v.z) < 33) || put.some((a) => Math.hypot(a[0] - v.x, a[1] - v.z) < 48)) continue; put.push([v.x, v.z]); const k = 1 + ((R() * 3) | 0), H = [0, 150, 176, 128][k], top = v.y + (R() < 0.3 ? -14 + R() * 10 : 14 + R() * 62); this.tw.push({ k, s, m: new THREE.Matrix4().makeRotationY(R() * 3).setPosition(v.x, top - H, v.z) }); }
+    const put = []; let tries = 0; const want = Math.round((this.len / 27) * (this.def.city || 1)); while (put.length < want && tries++ < 4000) { const s = -20 + R() * (this.len + 300), side = R() < 0.5 ? -1 : 1, d = 36 + R() * R() * 210; spot(p, null, s, side * d, 0, v); if (all.some((a) => Math.hypot(a[0] - v.x, a[1] - v.z) < 33) || put.some((a) => Math.hypot(a[0] - v.x, a[1] - v.z) < 48)) continue; put.push([v.x, v.z]); const k = 1 + ((R() * 3) | 0), H = [0, 150, 176, 128][k], top = v.y + (R() < 0.3 ? -14 + R() * 10 : 14 + R() * 62); this.tw.push({ k, s, m: new THREE.Matrix4().makeRotationY(R() * 3).setPosition(v.x, top - H, v.z) }); }
     this.ti = [1, 2, 3].map((k) => this.kit.K['tower' + k].map((q) => { const m = new THREE.InstancedMesh(q.g, this.kit.mat('tower' + k, q.m), this.tw.length); m.frustumCulled = false; this.root.add(m); return m; })); this.tn = -99;
   }
   towerTick(s) { if (Math.abs(s - this.tn) < 12) return; this.tn = s; this.ti.forEach((l, i) => { let n = 0; for (const t of this.tw) if (t.k === i + 1 && t.s - s < 460 && t.s - s > -30) { for (const m of l) m.setMatrixAt(n, t.m); n++; } for (const m of l) { m.count = n; m.instanceMatrix.needsUpdate = true; } }); }
