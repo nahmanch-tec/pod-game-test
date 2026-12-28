@@ -1,12 +1,12 @@
-import { initUI, STAGE } from './ui.js?v=19';
+import { initUI, STAGE } from './ui.js?v=20';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=19';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=19';
-import * as snd from './audio.js?v=19';
-import { initW2 } from './w2.js?v=19';
-import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=19';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=20';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=20';
+import * as snd from './audio.js?v=20';
+import { initW2 } from './w2.js?v=20';
+import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=20';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE;
 /* ---------- saved on this phone only */
 const KEY = 'podgame2', save = { coins: 80, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, bag: { life: 2, shield: 1, energy: 1, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -183,7 +183,7 @@ export const G = { mode: 'load', L: 0, s: 0, u: 0, y: 1.6, tu: 0, ty: 1.6, vu: 0
 const cache_ = {}, def = () => LEVELS[G.L];
 function toLevel(i, seed) { if (lvl && lvl.def.id === LEVELS[i].id && !seed) return; lvl?.dispose(); G.L = i; lvl = new Level(makeLevel({ ...LEVELS[i], seed: seed || LEVELS[i].seed }), kit, M, scene); for (const p of puffs) p.s = -999; { const T = lvl.def.tint, w = lvl.def.world ? T?.rock || '#6a5ea0' : '#ddd8ce', c = new THREE.Color(); for (let q = 0; q < DB.n; q++) DB.m.setColorAt(q, c.set(q % 4 === 0 ? '#e0351c' : w)); DB.m.instanceColor.needsUpdate = true; } }
 function reset(first) {
-  Object.assign(G, { s: 24, u: 0, y: MID, tu: 0, ty: MID, vu: 0, vy: 0, v: 28, vb: 39, t: 0, w: 0, lane: null, boost: 0.7, hold: false, free: 0, coins: 0, cr: 0, ko: 0, mult: 1, multT: 0, best: 1, score: 0, sh: 0, mag: 0, slow: 0, clue: 0, chain: 0, chainT: 0, inv: 1, prize: false, gap: 34, heat: 0, rk: 0, rollT: 0, ts: 1, slowmo: 0, pace: 24, outT: def().out + 3, outN: 0, near: 0, press: 0, held: 0, burst: 0, used: {}, tip: 0, hiS: -99, af: 0, vmax: 0, smash: 0, close_: 99, lives: 0, camS: null, intro: first ? 2.3 : 0, log: [], pip: 0, shake: 0, said: 0, warned: false, warp: false }); BE.t = 0; BE.next = def().beam; for (const m of MS) m.on = false; Object.assign(G, { atk: null, tgt: 0, stun: 0, cool: 0, slamIn: 13, shotIn: 24 }); for (const r of RV.l) r.slam = false;
+  Object.assign(G, { s: 24, u: 0, y: MID, tu: 0, ty: MID, vu: 0, vy: 0, v: 28, vb: 39, t: 0, w: 0, lane: null, boost: 0.7, hold: false, free: 0, coins: 0, cr: 0, ko: 0, mult: 1, multT: 0, best: 1, score: 0, sh: 0, mag: 0, slow: 0, clue: 0, chain: 0, chainT: 0, inv: 1, prize: false, gap: 34, heat: 0, rk: 0, rollT: 0, ts: 1, slowmo: 0, pace: 24, outT: def().out + 3, outN: 0, near: 0, press: 0, held: 0, burst: 0, used: {}, tip: 0, hiS: -99, af: 0, vmax: 0, smash: 0, close_: 99, lives: 0, camS: null, intro: first ? 2.3 : 0, log: [], pip: 0, shake: 0, said: 0, warned: false, warp: false }); BE.t = 0; BE.next = def().beam; for (const m of MS) m.on = false; Object.assign(G, { rk: def().world === 2 ? 2 : 0, atk: null, tgt: 0, stun: 0, cool: 0, slamIn: 13, shotIn: 24 }); for (const r of RV.l) r.slam = false;
   for (const o of lvl.obs) { o.t0 = undefined; o.md = 9; o.done = o.warned = o.gone = o.touch = o.land = o.seen = false; } for (const c of lvl.coins) { c.got = c.fly = false; if (c.p0) c.p.copy(c.p0); } for (const r of lvl.rings) { r.done = r.gone = false; } for (const i of lvl.items) i.got = false;
   trail.length = 0; puffs.forEach((p) => (p.s = -999)); rivalsReset(); lvl.lay(G.s, null, true); bagDraw(); hud(true); step(0);
 }
