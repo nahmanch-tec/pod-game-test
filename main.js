@@ -1,17 +1,17 @@
-import { initUI, STAGE } from './ui.js?v=17';
+import { initUI, STAGE } from './ui.js?v=18';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=17';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=17';
-import * as snd from './audio.js?v=17';
-import { initW2 } from './w2.js?v=17';
-import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=17';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=18';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=18';
+import * as snd from './audio.js?v=18';
+import { initW2 } from './w2.js?v=18';
+import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=18';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE;
 /* ---------- saved on this phone only */
 const KEY = 'podgame2', save = { coins: 80, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, bag: { life: 2, shield: 1, energy: 1, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(save, o, { bag: { ...save.bag, ...o.bag }, opt: { ...save.opt, ...o.opt } }); /* from the version before */ if (o.pass && !o.passes) save.passes = [0]; if (!o.st) { save.st = {}; for (const k in o.stars || {}) if (k !== 'X') save.st[k] = o.stars[k] & 2 ? 2 : 1; } if (o.elite && !save.pods.includes('elite')) save.pods.push('elite'); } } catch {}
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, buzz = (p) => { if (save.opt.vib) try { navigator.vibrate?.(p); } catch {} };
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, buzz = (p) => { if (save.opt.vib) try { window.RP_BUZZ ? window.RP_BUZZ(p) : navigator.vibrate?.(p); } catch {} };
 /* ---------- picture */
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.18; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.3, 1800), pipCam = new THREE.PerspectiveCamera(58, 1, 0.3, 700); scene.fog = new THREE.Fog('#dfe7ef', 170, 1050);
