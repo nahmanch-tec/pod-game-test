@@ -1,15 +1,15 @@
-import { initUI, STAGE } from './ui.js?v=23';
+import { initUI, STAGE } from './ui.js?v=24';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=23';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=23';
-import * as snd from './audio.js?v=23';
-import { initW2 } from './w2.js?v=23';
-import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=23';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=24';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=24';
+import * as snd from './audio.js?v=24';
+import { initW2 } from './w2.js?v=24';
+import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=24';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE;
 /* ---------- saved on this phone only */
-const KEY = 'podgame2', save = { coins: 80, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, bag: { rocket: 0, bullet: 0, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
+const KEY = 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, bag: { rocket: 0, bullet: 0, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(save, o, { bag: { ...save.bag, ...o.bag }, opt: { ...save.opt, ...o.opt } }); /* from the version before */ if (o.pass && !o.passes) save.passes = [0]; if (!o.st) { save.st = {}; for (const k in o.stars || {}) if (k !== 'X') save.st[k] = o.stars[k] & 2 ? 2 : 1; } if (o.elite && !save.pods.includes('elite')) save.pods.push('elite'); } } catch {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, buzz = (p) => { if (save.opt.vib) try { window.RP_BUZZ ? window.RP_BUZZ(p) : navigator.vibrate?.(p); } catch {} };
 /* ---------- picture */
@@ -332,7 +332,7 @@ const SCR = ['pause', 'side']; let back = 'menu', cur = 'menu';
 /* the round buttons and all the pages: ui.js draws the pages */
 function show(n) { cur = n; for (const s of SCR) $(s).hidden = s !== n; $('hud').hidden = n !== null; UI.render(STAGE.includes(n) ? n : null); }
 const PRICE = { rocket: 15, life: 250, shield: 80, energy: 60, slow: 90, clue: 60, magnet: 50 };
-const UI = initUI({ save, keep, LEVELS, ITEMS, PRICE, snd, act: { show: (n) => { if (G.mode === 'lost' || G.mode === 'won') { if (['menu', 'worlds', 'levels', 'done'].includes(n)) return home(n); } show(n); }, play: (i) => play(i), skin, revive, tune: () => { if (G.mode === 'menu') snd.music(true); }, opt: () => { back = 'menu'; show('opt'); }, optClose: () => { if (back === 'pause') snd.hush(true); show(back); }, paused: () => back === 'pause', arrows: () => arrows(), steer: (v) => { save.steer = v; keep(); sideDraw(); }, side: () => { sideNext = null; sideDraw(); show('side'); }, hear: () => snd.hush(false) } });
+const UI = initUI({ save, keep, LEVELS, ITEMS, PRICE, snd, act: { show: (n) => { if (G.mode === 'lost' || G.mode === 'won') { if (['menu', 'worlds', 'levels', 'done'].includes(n)) return home(n); } show(n); }, play: (i) => play(i), skin, revive, tune: () => { if (G.mode === 'menu') snd.music(true); }, opt: () => { back = 'menu'; show('opt'); }, optClose: () => { if (back === 'pause') snd.hush(true); show(back); }, paused: () => back === 'pause', arrows: () => arrows(), steer: (v) => { save.steer = v; keep(); sideDraw(); }, fresh: () => { try { localStorage.removeItem(KEY); } catch {} location.reload(); }, hear: () => snd.hush(false) } });
 UI_.size = UI.size; snd.pick(save.track); const pause = () => { if (G.mode !== 'run') return; G.mode = 'pause'; letGo(); thumb(0); show('pause'); snd.hush(true); }, resume = () => { G.mode = 'run'; show(null); snd.hush(false); snd.play.tap(); }, home = (to) => { snd.hush(false); snd.music(true); reset(false); G.mode = 'menu'; G.v = 0; for (const r of RV.l) { r.out = true; r.ko = 0; } show(typeof to === 'string' ? to : 'menu'); step(0); };
 const on = (i, f) => $(i).addEventListener('click', f); on('pauseB', pause); on('resume', resume); on('home1', () => home()); on('restart', () => { snd.hush(false); again(); }); for (const b of document.querySelectorAll('[data-opt]')) b.addEventListener('click', () => { snd.start(); back = b.dataset.opt; show('opt'); }); on('sideX', () => { save.sideSet = true; keep(); snd.play.tap(); const f = sideNext; sideNext = null; if (f) f(); else show('opt'); }); sideDraw();
 /* the settings page is in ui.js; test numbers are not for players */ Object.assign(save.opt, { all: false, fps: false, cam: true }); snd.set({ sound: save.opt.sound, music: save.opt.music }); $('fps').hidden = !save.opt.fps;
