@@ -1,12 +1,12 @@
-import { initUI, STAGE } from './ui.js?v=20';
+import { initUI, STAGE } from './ui.js?v=21';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=20';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=20';
-import * as snd from './audio.js?v=20';
-import { initW2 } from './w2.js?v=20';
-import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=20';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=21';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=21';
+import * as snd from './audio.js?v=21';
+import { initW2 } from './w2.js?v=21';
+import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=21';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE;
 /* ---------- saved on this phone only */
 const KEY = 'podgame2', save = { coins: 80, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, bag: { life: 2, shield: 1, energy: 1, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
