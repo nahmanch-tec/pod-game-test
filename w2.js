@@ -2,8 +2,8 @@
 // Blue crystals are the world. Red crystals are always danger.
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=22';
-import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=22';
+import { NEW } from './more.js?v=23';
+import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=23';
 const V3 = THREE.Vector3, std = (o) => new THREE.MeshStandardMaterial(o), X = {}; let E;
 /* ---------- noise */
 const H = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
