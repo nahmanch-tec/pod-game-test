@@ -42,4 +42,4 @@ async function begin() { const k = track, b = await load(k); if (!b || !wantM ||
 export function music(v) { wantM = v; if (!C) return; if (!v) return halt(); if (!src) begin(); }
 /** choose a track. hear: play it now, also outside a race */
 export function pick(k, hear) { track = T_(k)[0]; if (!C) return; const was = !!src; halt(0.12); if (hear || was) { wantM = true; begin(); } }
-export const heard = () => !!src;
+export const heard = () => !!src, live = () => !!C && C.state === 'running';
