@@ -1,5 +1,5 @@
 // All sounds are made live by the phone. No recordings, so nothing to license.
-let C, out, sfx, mus, air, N, hum = {}, wind = {}, on = { sound: true, music: true }, beat = 0, next = 0, heat = 0, playing = false, timer;
+let C, out, sfx, mus, air, N, hum = {}, wind = {}, on = { sound: true, music: true }, heat = 0;
 const SC = [0, 2, 4, 7, 9], hz = (n) => 220 * 2 ** (n / 12);
 export function start() {
   if (C) { C.resume(); return; } const X = window.AudioContext || window.webkitAudioContext; if (!X) return; C = new X(); out = C.createDynamicsCompressor(); out.threshold.value = -14; out.connect(C.destination); [sfx, mus, air] = [0.9, 0.5, 0.8].map((v) => { const g = C.createGain(); g.gain.value = v; g.connect(out); return g; });
@@ -7,7 +7,7 @@ export function start() {
   const w = C.createBufferSource(); w.buffer = N; w.loop = true; wind.f = C.createBiquadFilter(); wind.f.type = 'bandpass'; wind.f.Q.value = 0.7; wind.g = C.createGain(); wind.g.gain.value = 0; w.connect(wind.f).connect(wind.g).connect(air); w.start();
   hum.g = C.createGain(); hum.g.gain.value = 0; hum.f = C.createBiquadFilter(); hum.f.type = 'lowpass'; hum.f.frequency.value = 420; hum.o = [1, 1.503, 2.01].map((k) => { const o = C.createOscillator(); o.type = 'triangle'; o.k = k; o.connect(hum.f); o.start(); return o; }); hum.f.connect(hum.g).connect(air); set(on);
 }
-export function set(o) { Object.assign(on, o); if (!C) return; const t = C.currentTime; sfx.gain.setTargetAtTime(on.sound ? 0.9 : 0, t, 0.03); air.gain.setTargetAtTime(on.sound ? 0.8 : 0, t, 0.03); mus.gain.setTargetAtTime(on.music ? 0.42 : 0, t, 0.05); }
+export function set(o) { Object.assign(on, o); if (!C) return; const t = C.currentTime; sfx.gain.setTargetAtTime(on.sound ? 0.9 : 0, t, 0.03); air.gain.setTargetAtTime(on.sound ? 0.8 : 0, t, 0.03); mus.gain.setTargetAtTime(on.music ? 0.5 : 0, t, 0.05); }
 export function hush(v) { if (C) v ? C.suspend() : C.resume(); }
 /** speed 0..1.2, called every frame: air gets higher and stronger with speed */
 export function fly(k, turn, run) { if (!C) return; const t = C.currentTime; wind.f.frequency.setTargetAtTime(260 + 1500 * k * k + 300 * turn, t, 0.12); wind.g.gain.setTargetAtTime(run ? 0.02 + 0.20 * k * k : 0, t, 0.12); hum.g.gain.setTargetAtTime(run ? 0.05 + 0.03 * k : 0, t, 0.15); for (const o of hum.o) o.frequency.setTargetAtTime((62 + 58 * k) * o.k, t, 0.1); heat = k; }
@@ -27,12 +27,19 @@ export const play = {
   smash() { hiss(0.5, 0.75, 3200, 140, 0.6, 'lowpass'); tone(150, 0.4, 0.45, 'square', 40); for (let i = 0; i < 4; i++) tone(1800 + Math.random() * 2400, 0.12, 0.05, 'triangle', 0, 0.04 + i * 0.05); }, ko() { tone(90, 0.6, 0.55, 'sine', 30); hiss(0.7, 0.6, 2400, 200, 0.7); [24, 31, 36].forEach((n, i) => tone(hz(n), 0.35, 0.12, 'square', 0, 0.1 + i * 0.06)); }, bump() { tone(140, 0.16, 0.35, 'square', 70); hiss(0.12, 0.35, 3000, 900, 1); }, fire() { hiss(0.6, 0.5, 600, 5000, 0.8); tone(240, 0.4, 0.2, 'sawtooth', 900); }, boom() { hiss(1.2, 0.9, 900, 50, 0.5, 'lowpass'); tone(70, 1.0, 0.7, 'sine', 24); }, roll() { hiss(0.4, 0.4, 700, 3400, 1.6); },
   roar() { for (const f of [46, 61, 69]) tone(f, 1.6, 0.30, 'sawtooth', f * 0.62); hiss(1.5, 0.45, 260, 90, 2, 'lowpass'); }, tick(l) { tone(l ? 1320 : 880, 0.09, 0.2, 'square'); }, lock() { for (let i = 0; i < 4; i++) tone(1240, 0.06, 0.12, 'square', 0, i * 0.12); }, zap() { tone(2200, 0.35, 0.28, 'sawtooth', 160); hiss(0.4, 0.5, 6000, 500, 0.7); }, warp() { tone(80, 1.4, 0.3, 'sawtooth', 1200); hiss(1.6, 0.5, 200, 7000, 0.6); }, stunt(n) { tone(hz(26 + Math.min(n, 12) * 2), 0.12, 0.12, 'square'); tone(hz(33 + Math.min(n, 12) * 2), 0.2, 0.09, 'square', 0, 0.06); },
   win() { [12, 16, 19, 24, 28, 31, 36, 40].forEach((n, i) => tone(hz(n), 1.4, 0.11, 'triangle', 0, i * 0.09)); }, lose() { [19, 15, 12, 7].forEach((n, i) => tone(hz(n), 0.6, 0.11, 'triangle', 0, i * 0.13)); } };
-/* music: 160 beats per minute. Hard drums and a dark bass, and it gets wilder when the hunter is near */
-let danger = 0; export const mood = (d) => { danger = d; };
+/* music: 4 tracks, made for this game (src/music/make.py). Only the chosen one is loaded. Each file has half a second extra on both ends, so the loop has no gap */
+export const TRACKS = [['overdrive', 'Overdrive', 'Fast drums, heavy bass', 174, 64], ['iron', 'Iron Chase', 'Metal guitars', 150, 64], ['neon', 'Neon Run', 'Electric night drive', 140, 56], ['titan', 'Last Titan', 'War drums and brass', 160, 64]];
+const PRE = 0.5, buf = {}; let track = 'overdrive', src = null, low, danger = 0, wantM = false, t0 = 0;
+const T_ = (k) => TRACKS.find((t) => t[0] === k) || TRACKS[0], loopLen = (k) => (T_(k)[4] * 4 * 60) / T_(k)[3];
+const load = (k) => (buf[k] ||= fetch(`a/${k}.m4a`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((a) => new Promise((y, n) => C.decodeAudioData(a, y, n))).then((b) => { /* old tracks leave the memory of the phone */ for (const q in buf) if (q !== k && q !== track) delete buf[q]; return b; }).catch(() => { delete buf[k]; return null; }));
+export function ready() { if (C) load(track); }
+/** the hunter is near: the music gets brighter and louder */
+export const mood = (d, run) => { danger = d; if (low && src) { const t = C.currentTime; low.frequency.setTargetAtTime(run ? 7000 + 13000 * Math.min(1, d + heat * 0.4) : 5200, t, 0.25); src.g.gain.setTargetAtTime(run ? 0.86 + 0.24 * Math.min(1, d) : 0.5, t, 0.25); } };
 /* the beat, so that the gates of level 5 move with the music */
-export const pulse = () => (C && playing && C.state === 'running' ? (beat - (next - C.currentTime) / (60 / 160 / 4)) / 4 : null); let key = 0, form = 0; export function theme(n) { key = [0, 3, -2, -4, 1, 0][n] || 0; form = n; }
-export function music(v) { if (v === playing) return; playing = v; clearInterval(timer); if (!v || !C) { playing = false; return; } next = C.currentTime + 0.05; beat = 0; timer = setInterval(() => { if (C.state !== 'running') return; if (next < C.currentTime - 0.4) next = C.currentTime + 0.05; while (next < C.currentTime + 0.22) { step(next - C.currentTime); next += 60 / 160 / 4; beat++; } }, 60); }
-const BASS = [0, 0, 12, 0, 0, 3, 0, 10, 0, 0, 12, 0, 7, 0, 5, 3], ROOT = [0, 0, -4, -2], LEAD = [24, 27, 31, 34, 36, 34, 31, 27];
-function kick(w, v) { tone(170, 0.16, v, 'sine', 42, w, mus); } function snare(w, v) { hiss(0.13, v, 2600, 1500, 0.8, 'bandpass', w, mus); tone(210, 0.09, v * 0.5, 'triangle', 130, w, mus); }
-function step(w) { const b = beat % 16, bar = (beat / 16) | 0, rt = ROOT[(bar >> 1) % 4] + key, d = danger; if (b === 0 || b === 10 || (bar % 4 === 3 && b === 13)) kick(w, 0.75); if (b === 4 || b === 12) snare(w, 0.42); if (b % 2 === 0) hiss(0.035, 0.10 + 0.05 * heat, 9000, 8000, 1, 'highpass', w, mus); if (d > 0.45 && b % 4 === 3) hiss(0.03, 0.09, 9500, 9000, 1, 'highpass', w, mus);
-  const n = BASS[b]; if (b % 2 === 0 || d > 0.5) tone(hz(rt - 24 + n), 0.13, 0.26 + 0.12 * d, 'sawtooth', hz(rt - 24 + n) * 0.985, w, mus); if (bar > 3 && b % 2 === 0) tone(hz(rt + LEAD[((beat / 2) * [1, 3, 1, 5, 7, 1][form] + (bar % 2) * 3) % 8 | 0]), 0.11, 0.055 + 0.03 * heat, 'square', 0, w, mus); if (bar % 8 === 7 && b === 0) hiss(1.4, 0.22, 400, 7000, 0.7, 'bandpass', w, mus); if (d > 0.6 && b % 8 === 0) tone(hz(rt - 11), 0.5, 0.10, 'sawtooth', hz(rt - 12), w, mus); if (beat % 32 === 0) for (const q of [0, 7, 15]) tone(hz(rt + q), 2.6, 0.04, 'sawtooth', 0, w, mus); }
+export const pulse = () => (src && C.state === 'running' ? ((C.currentTime - t0) * T_(track)[3]) / 60 : null); export function theme() {}
+function halt(f = 0.25) { if (!src) return; const s = src, t = C.currentTime; src = null; s.g.gain.cancelScheduledValues(t); s.g.gain.setTargetAtTime(0, t, f / 3); s.stop(t + f * 1.6); }
+async function begin() { const k = track, b = await load(k); if (!b || !wantM || k !== track || src || !C) return; if (!low) { low = C.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 9000; low.Q.value = 0.3; low.connect(mus); } const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; s.loop = true; s.loopStart = PRE; s.loopEnd = PRE + loopLen(k); g.gain.value = 0.86; s.g = g; s.connect(g).connect(low); s.start(0, PRE); t0 = C.currentTime; src = s; }
+export function music(v) { wantM = v; if (!C) return; if (!v) return halt(); if (!src) begin(); }
+/** choose a track. hear: play it now, also outside a race */
+export function pick(k, hear) { track = T_(k)[0]; if (!C) return; const was = !!src; halt(0.12); if (hear || was) { wantM = true; begin(); } }
+export const heard = () => !!src;
