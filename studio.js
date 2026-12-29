@@ -2,8 +2,8 @@
    Everything is the real game. Nothing is posted by itself.
    1 missions: MISSION   2 recording: record()   3 moments: note() and top()   4 clips: plan() and render()   5 shapes: SHAPE   6 pages: UI */
 import { Muxer, ArrayBufferTarget } from './v/mp4-muxer.js';
-import { HOOKS, CTAS, DANGER } from './words.js?v=54';
-import { captions, allText, NETS } from './captions.js?v=54';
+import { HOOKS, CTAS, DANGER } from './words.js?v=55';
+import { captions, allText, NETS } from './captions.js?v=55';
 /* only one Studio at a time, so two tabs never mix the videos */
 const LOCK = 'racepod-studio' + (/[?&]test/.test(location.search) ? '-test' : ''), mine = () => new Promise((ok) => navigator.locks.request(LOCK, { ifAvailable: true }, (l) => { ok(!!l); return l ? new Promise(() => {}) : null; }));
 if (!(await mine())) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#14122f;color:#fff;display:grid;place-items:center;text-align:center;font:800 26px/1.4 Fig,sans-serif;padding:30px'; d.innerHTML = 'The Studio is already open in another tab.<br>Please use that tab, or close it and reload this page.'; document.body.append(d); await new Promise(() => {}); }
@@ -35,6 +35,7 @@ const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), cv = () => renderer.do
 for (const k in snd.play) snd.play[k] = (...a) => { if (TAPE) TAPE.push([k, a]); };
 /* the small screen: filming goes in jumps, so the pictures wait in a row and are shown evenly, 30 in a second */
 const PV = { c: document.createElement('canvas'), q: [], free: [], n: 0, t: 0, on: false }; PV.c.width = 640; PV.c.height = 360;
+/* let the screen draw, or it looks stuck */ const breath = () => document.hidden ? sleep() : new Promise((r) => { const t = setTimeout(r, 40); requestAnimationFrame(() => { clearTimeout(t); r(); }); });
 const pvAdd = (i) => { if (i % 2 || UI.tab !== 'new' || document.hidden) return; if (PV.q.length > 100) PV.free.push(...PV.q.splice(0, 40)); let c = PV.free.pop(); if (!c) { if (PV.n >= 110) return; PV.n++; c = document.createElement('canvas'); c.width = 640; c.height = 360; } c.getContext('2d', { alpha: false }).drawImage(cv(), 0, (SQ - (SQ * 9) / 16) / 2, SQ, (SQ * 9) / 16, 0, 0, 640, 360); PV.q.push(c); if (!PV.on) { PV.on = true; PV.wait = 24; requestAnimationFrame(pvShow); } };
 function pvShow(now) { if (!UI.busy || job?.kind !== 'rec') { PV.on = false; PV.free.push(...PV.q.splice(0)); return; } requestAnimationFrame(pvShow); /* first a small stock, then an even speed; a little faster when the stock grows */ if (PV.wait > 0 && PV.q.length < PV.wait) return; PV.wait = 0; const gap = PV.q.length > 60 ? 21 : PV.q.length > 34 ? 27 : 33; if (now - PV.t < gap - 4) return; PV.t = now; const c = PV.q.shift(); if (!c) { PV.wait = 12; return; } PV.c.getContext('2d', { alpha: false }).drawImage(c, 0, 0); PV.free.push(c); }
 const CROP = { tall: { w: (SQ * 9) / 16, h: SQ }, wide: { w: SQ, h: (SQ * 9) / 16 } };
@@ -61,7 +62,7 @@ async function race(id, level, look, M, maxT, tick) {
       if (back > 0) { back -= 1 / FPS; for (const c of [...lv().coins, ...lv().items]) if (c.s > G.s - 1 && c.s < G.s + 10) c.got = true; /* nothing between the camera and the hunter */ G.gap = Math.min(G.gap, 12); } else if (t > nextB && G.mode === 'run' && !G.lane && !GN().SP.k && !lv().obs.some((o) => !o.gone && !o.done && !o.L && o.s > G.s && o.s - G.s < G.v * 1.0)) { back = 3; nextB = t + 24; mo.push({ t: t + 1.5, k: 'mon', w: 26, a: t, b: t + 3 }); }
       if (GN().SP.k !== kind) { kind = GN().SP.k; if (kind) mo.push({ t: t + 0.8, k: 'sp', n: kind, w: 34 }); } for (const o of lv().obs) if (!sent.has(o) && (o.L || null) === (G.lane || null) && o.s - G.s < 0.5 && o.s - G.s > -2) { sent.add(o); if (DANGER[o.k] && back <= 0) mo.push({ t: t - 0.35, k: 'ob', n: o.k, w: DANGER[o.k][1] }); }
       TAPE.length = 0; step(1 / FPS); for (const [k, a] of TAPE) { if (['win', 'lose', 'tap', 'check', 'coin', 'load', 'tick', 'buy', 'no'].includes(k)) continue; ev.push([+t.toFixed(3), k, a]); if (HARD[k]) mo.push({ t, k: k === 'graze' ? 'near' : k, w: HARD[k] }); } if (i % 6 === 0) sp.push([+t.toFixed(2), +G.v.toFixed(1)]);
-      camera(back > 0); pvAdd(i); tall.add(i); wide.add(i); while (Math.max(tall.busy(), wide.busy()) > 6) await sleep(); if (i % 4 === 0) tick(t, mo.filter((m) => m.w >= 20).length); await sleep();
+      camera(back > 0); pvAdd(i); tall.add(i); wide.add(i); while (Math.max(tall.busy(), wide.busy()) > 6) await sleep(); if (i % 4 === 0) tick(t, mo.filter((m) => m.w >= 20).length); await (i % 2 ? sleep() : breath());
       if (G.mode !== 'run' && !after) { after = i; mo.push({ t: t + 0.4, k: G.mode === 'lost' ? 'lose' : 'win', w: G.mode === 'lost' ? 40 : 22 }); } if (after && i - after > 2.6 * FPS) { i++; break; }
     }
     TAPE = null; const r = { id, look, end: after ? G.mode : 'stop', sec: i / FPS, n: i, ev, sp, mo, tall: await tall.end(), wide: await wide.end() }; if (r.tall.off.length !== i || r.wide.off.length !== i) throw Error('Some pictures are missing'); return r;
