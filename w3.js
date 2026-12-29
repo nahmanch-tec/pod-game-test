@@ -2,9 +2,9 @@
 // Turquoise and magenta are the world. Red is always danger.
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { wet } from './post.js?v=55';
-import { NEW } from './more.js?v=55';
-import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=55';
+import { wet } from './post.js?v=56';
+import { NEW } from './more.js?v=56';
+import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=56';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 const join = (l) => mergeGeometries(l.map(flat)), bx = (w, h, d, x = 0, y = 0, z = 0, ry = 0) => new THREE.BoxGeometry(w, h, d).rotateY(ry).translate(x, y, z), cyl = (r, l, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, l, n);

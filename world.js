@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './v/addons/RoundedBoxGeometry.js';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=55';
+import { NEW } from './more.js?v=56';
+import { CITY } from './w1.js?v=56';
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 /* each world can have its own roads, walls and scenery */
 export const SKIN = {};
@@ -184,11 +185,11 @@ export class Level {
     this.M.warp.uniforms.t.value = t; this.M.warp.uniforms.z.value = s - w.s0;
   }
   towers() {
-    if (this.skin) return this.skin.towers(this);
+    if (this.skin) return this.skin.towers(this); if (CITY.on) return CITY.towers(this);
     this.tw = []; const R = this.R, p = this.path, v = new V3(), all = []; for (let s = -40; s < this.len + 330; s += 6) { p.at(s, T1); all.push([T1.x, T1.z, T1.y]); } for (const F of this.forks) for (const L of F.lanes) for (let s = F.s0; s < F.s1; s += 6) { spot(p, L, s, 0, 0, v); all.push([v.x, v.z, v.y]); }
     const put = []; let tries = 0; const want = Math.round((this.len / 27) * (this.def.city || 1)); while (put.length < want && tries++ < 4000) { const s = -20 + R() * (this.len + 300), side = R() < 0.5 ? -1 : 1, d = 36 + R() * R() * 210; spot(p, null, s, side * d, 0, v); if (all.some((a) => Math.hypot(a[0] - v.x, a[1] - v.z) < 33) || put.some((a) => Math.hypot(a[0] - v.x, a[1] - v.z) < 48)) continue; put.push([v.x, v.z]); const k = 1 + ((R() * 3) | 0), H = [0, 150, 176, 128][k], top = v.y + (R() < 0.3 ? -14 + R() * 10 : 14 + R() * 62); this.tw.push({ k, s, m: new THREE.Matrix4().makeRotationY(R() * 3).setPosition(v.x, top - H, v.z) }); }
     this.ti = [1, 2, 3].map((k) => this.kit.K['tower' + k].map((q) => { const m = new THREE.InstancedMesh(q.g, this.kit.mat('tower' + k, q.m), this.tw.length); m.frustumCulled = false; this.root.add(m); return m; })); this.tn = -99;
   }
-  towerTick(s) { if (Math.abs(s - this.tn) < 12) return; this.tn = s; this.ti.forEach((l, i) => { let n = 0; for (const t of this.tw) if (t.k === i + 1 && t.s - s < 460 && t.s - s > -30) { for (const m of l) m.setMatrixAt(n, t.m); n++; } for (const m of l) { m.count = n; m.instanceMatrix.needsUpdate = true; } }); }
+  towerTick(s) { if (this.scr) return CITY.tick(this, s); if (Math.abs(s - this.tn) < 12) return; this.tn = s; this.ti.forEach((l, i) => { let n = 0; for (const t of this.tw) if (t.k === i + 1 && t.s - s < 460 && t.s - s > -30) { for (const m of l) m.setMatrixAt(n, t.m); n++; } for (const m of l) { m.count = n; m.instanceMatrix.needsUpdate = true; } }); }
   dispose() { this.skin?.off(); for (const o of this.obs) this.drop(o); this.lay(-9999, null, true); this.root.removeFromParent(); this.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !Object.values(this.kit.K).some((l) => l.some((q) => q.g === o.geometry)) && o.geometry !== COIN) o.geometry.dispose(); }); }
 }

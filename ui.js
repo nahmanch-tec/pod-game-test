@@ -1,5 +1,5 @@
-import { KITS, BOOSTS, UP } from './guns.js?v=55';
-import { HELMETS, OUTFITS } from './wear.js?v=55';
+import { KITS, BOOSTS, UP } from './guns.js?v=56';
+import { HELMETS, OUTFITS } from './wear.js?v=56';
 /* All the screens outside the race: home, worlds, levels, win, lose, shop, garage, daily gift.
    Drawn on a stage 390 high, then made bigger or smaller for the phone. */
 const I = (n) => `a/ui/${n}.webp`, num = (n) => Math.round(n).toLocaleString('en-US');

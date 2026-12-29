@@ -1,6 +1,6 @@
 /* The party after the race: the first three stand on the stage, with their own pods, riders and weapons */
 import * as THREE from 'three';
-import { FXP, wet, studioEnv } from './post.js?v=55';
+import { FXP, wet, studioEnv } from './post.js?v=56';
 const V3 = THREE.Vector3, sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, rnd = (k) => (Math.random() - 0.5) * 2 * k;
 const METAL = [['#ffb81f', '#ffd35a'], ['#b9c6dc', '#dfe9ff'], ['#d0703a', '#ff9c5c']];
 export function initPodium({ renderer, cam, pod, GN, WR, SKIN, FOES, rails }) {
@@ -35,7 +35,7 @@ export function initPodium({ renderer, cam, pod, GN, WR, SKIN, FOES, rails }) {
     for (const e of cones) e.rotation.z = -e.userData.a + Math.sin(t * 0.8 + e.position.x) * 0.16;
     conf.userData.l.forEach((c, i) => { c.y -= c.s * dt * 1.4; if (c.y < 0) c.y += 11.5; c.a += c.w * dt; o.position.set(c.x + Math.sin(c.a * 0.6) * 0.3, c.y, c.z); o.rotation.set(c.a, c.a * 0.7, i); o.scale.setScalar(sm((t - 1) / 0.6)); o.updateMatrix(); conf.setMatrixAt(i, o.matrix); }); conf.instanceMatrix.needsUpdate = true;
     fw.l.forEach((f, j) => { f.t += dt; if (f.t > 1.9 || !f.on) { if (f.t < 0) return; f.on = true; f.t = 0; f.x = rnd(24); f.y = 13 + Math.random() * 7; f.z = -34 - Math.random() * 8; f.R = 4.5 + Math.random() * 3.5; f.c.set(['#ffc21a', '#ff3f8f', '#3fe0d6', '#8a7bff', '#ff7a2a'][(Math.random() * 5) | 0]); } const k = 1 - Math.exp(-f.t * 3), a = Math.max(0, 1 - f.t / 1.9) ** 1.3 * 1.8; for (let i = 0; i < 90; i++) { const n = (j * 90 + i) * 3, d = f.d[i]; fw.p[n] = f.x + d.x * f.R * k; fw.p[n + 1] = f.y + d.y * f.R * k - f.t * f.t * 0.9; fw.p[n + 2] = f.z + d.z * f.R * k; fw.c[n] = f.c.r * a; fw.c[n + 1] = f.c.g * a; fw.c[n + 2] = f.c.b * a; } }); fw.o.geometry.attributes.position.needsUpdate = fw.o.geometry.attributes.color.needsUpdate = true;
-    const k = sm(t / 2.4), as = cam.aspect, D = 17.2 * Math.max(1, 1.75 / as); cam.position.set(Math.sin(-0.9 * (1 - k) + Math.sin(t * 0.25) * 0.09) * D, 2.3 + 2.4 * (1 - k), Math.cos(-0.9 * (1 - k) + Math.sin(t * 0.25) * 0.09) * D); cam.lookAt(0, 2.2, 0); if (cam.fov !== 34) { cam.fov = 34; cam.updateProjectionMatrix(); }
+    const k = sm(t / 2.4), as = cam.aspect, D = 20.6 * Math.max(1, 1.75 / as); cam.position.set(Math.sin(-0.9 * (1 - k) + Math.sin(t * 0.25) * 0.09) * D, 2.3 + 2.4 * (1 - k), Math.cos(-0.9 * (1 - k) + Math.sin(t * 0.25) * 0.09) * D); cam.lookAt(0, 1.35, 0); if (cam.fov !== 34) { cam.fov = 34; cam.updateProjectionMatrix(); }
   }
   return { open, tick, close: () => { on = false; }, scene: () => (on ? S : null), at: (i, v) => { const [x, h, z] = S.userData['h' + i]; return v.set(x, -0.42, z + 2.1).project(cam); }, cam };
 }
