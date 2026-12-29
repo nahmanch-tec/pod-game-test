@@ -2,8 +2,8 @@
 // Blue crystals are the world. Red crystals are always danger.
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=47';
-import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=47';
+import { NEW } from './more.js?v=48';
+import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=48';
 const V3 = THREE.Vector3, std = (o) => new THREE.MeshStandardMaterial(o), X = {}; let E;
 /* ---------- noise */
 const H = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
@@ -14,12 +14,12 @@ export function gem(h, r, tip = 0.32, n = 6, seed = 1) {
   const quad = (A, B, C, D, v0, v1) => { p.push(...A, ...C, ...B, ...A, ...D, ...C); { const m = Math.max(0.6, h / 5), w = Math.max(0.25, r / 2.2); uv.push(0, v0 * m, w, v1 * m, w, v0 * m, 0, v0 * m, 0, v1 * m, w, v1 * m); } }; for (let i = 0; i < n; i++) { const j = (i + 1) % n; quad(a[i], a[j], b[j], b[i], 0, 0.16); quad(b[i], b[j], c[j], c[i], 0.16, 1 - tip); p.push(...c[i], ...top, ...c[j]); uv.push(0, 0, 0.12, 0.3, 0.25, 0); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
 }
-const Q = new THREE.Quaternion(), UP = new V3(0, 1, 0), MX = new THREE.Matrix4(), tilt = (g, x, y, z, dx, dy, dz, spin = 0) => g.rotateY(spin).applyMatrix4(MX.compose(new V3(x, y, z), Q.setFromUnitVectors(UP, new V3(dx, dy, dz).normalize()), new V3(1, 1, 1)));
+const Q = new THREE.Quaternion(), UP = new V3(0, 1, 0), MX = new THREE.Matrix4(); export const tilt = (g, x, y, z, dx, dy, dz, spin = 0) => g.rotateY(spin).applyMatrix4(MX.compose(new V3(x, y, z), Q.setFromUnitVectors(UP, new V3(dx, dy, dz).normalize()), new V3(1, 1, 1)));
 /** a group of crystals that grows out of one point */
-function cluster(seed, n, h, r, open = 0.7) { const R = rng(seed), l = []; for (let i = 0; i < n; i++) { const a = R() * 6.28, k = i ? 0.35 + R() * 0.55 : 1, o = i ? open * (0.4 + R()) : 0.12; l.push(tilt(gem(h * k, r * (0.55 + 0.45 * k), 0.3, 6, seed + i), Math.cos(a) * r * 0.5 * (i ? 1 : 0), 0, Math.sin(a) * r * 0.5 * (i ? 1 : 0), Math.cos(a) * o, 1, Math.sin(a) * o, R() * 6)); } return mergeGeometries(l); }
+export function cluster(seed, n, h, r, open = 0.7) { const R = rng(seed), l = []; for (let i = 0; i < n; i++) { const a = R() * 6.28, k = i ? 0.35 + R() * 0.55 : 1, o = i ? open * (0.4 + R()) : 0.12; l.push(tilt(gem(h * k, r * (0.55 + 0.45 * k), 0.3, 6, seed + i), Math.cos(a) * r * 0.5 * (i ? 1 : 0), 0, Math.sin(a) * r * 0.5 * (i ? 1 : 0), Math.cos(a) * o, 1, Math.sin(a) * o, R() * 6)); } return mergeGeometries(l); }
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 /** a rough stone made from a ball */
-function stone(r, seed, d = 3, k = 0.22, sy = 1) { const g = flat(new THREE.IcosahedronGeometry(r, d)), P = g.attributes.position, U = g.attributes.uv, v = new V3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); const n = 1 + k * (vn(v.x * 1.9 + seed, v.y * 1.9 + v.z * 1.7) + 0.5 * vn(v.x * 4.3 + v.z * 3.1, v.y * 4.1 + seed)); v.multiplyScalar(r * n); P.setXYZ(i, v.x, v.y * sy, v.z); U.setXY(i, (v.x + v.z) / 5, v.y / 5); } g.computeVertexNormals(); return g; }
+export function stone(r, seed, d = 3, k = 0.22, sy = 1) { const g = flat(new THREE.IcosahedronGeometry(r, d)), P = g.attributes.position, U = g.attributes.uv, v = new V3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); const n = 1 + k * (vn(v.x * 1.9 + seed, v.y * 1.9 + v.z * 1.7) + 0.5 * vn(v.x * 4.3 + v.z * 3.1, v.y * 4.1 + seed)); v.multiplyScalar(r * n); P.setXYZ(i, v.x, v.y * sy, v.z); U.setXY(i, (v.x + v.z) / 5, v.y / 5); } g.computeVertexNormals(); return g; }
 
 /* ---------- textures, drawn here */
 const canvas = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };

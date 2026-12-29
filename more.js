@@ -67,7 +67,7 @@ export const NEW = {
 };
 
 /* ---------- a time of day for each level */
-const LOOK = {
+export const LOOK = {
   morning: { top: '#3f8ada', mid: '#ffe0c0', low: '#f6e6da', sunC: '#ffd9a8', sun: '#ffdcae', si: 4.7, fog: '#eedfd2', n: 150, f: 900, env: 0.62, ex: 1.16, dir: [0.74, 0.5, -0.42], sd: [0.45, 0.16, 0.88], k: 0.55, puff: '#ffffff', win: 0 },
   noon: { top: '#1f6fd0', mid: '#a9d8f4', low: '#d6ecf6', sunC: '#fff4d8', sun: '#fff0d6', si: 5.0, fog: '#c3e2f3', n: 200, f: 1050, env: 0.7, ex: 1.14, dir: [0.6, 0.75, -0.3], sd: [-0.5, 0.5, 0.7], k: 0.8, puff: '#ffffff', win: 0 },
   gold: { top: '#3d6fc0', mid: '#ffb45e', low: '#e8b48c', sunC: '#ffb35c', sun: '#ffbe78', si: 5.4, fog: '#f3bf90', n: 120, f: 780, env: 0.55, ex: 1.12, dir: [0.8, 0.36, -0.3], sd: [0.3, 0.1, 0.95], k: 0.6, puff: '#ffdcb8', win: 0 },
@@ -77,6 +77,11 @@ const LOOK = {
   river: { top: '#04386e', mid: '#5fe0e0', low: '#1c9cc0', sunC: '#e6fff4', sun: '#e2fbff', si: 4.8, fog: '#1d86a8', n: 130, f: 760, env: 0.36, ex: 1.38, dir: [0.6, 0.75, -0.3], sd: [-0.3, 0.35, 0.88], k: 0.55, puff: '#9defee', win: 0 },
   tempest: { top: '#0d0620', mid: '#b03fc0', low: '#3a1260', sunC: '#ff9af0', sun: '#f0b0ff', si: 3.9, fog: '#4e1c74', n: 90, f: 600, env: 0.32, ex: 1.72, dir: [0.5, 0.8, -0.35], sd: [0.3, 0.2, 0.93], k: 0.8, puff: '#9040b0', win: 0 },
   heart: { top: '#22041c', mid: '#ff6a50', low: '#5a1848', sunC: '#ffd08a', sun: '#ffb890', si: 4.4, fog: '#6a2458', n: 110, f: 680, env: 0.36, ex: 1.8, dir: [0.7, 0.55, -0.45], sd: [0, 0.1, 1], k: 0.65, puff: '#e06a6a', win: 0 },
+  white: { top: '#1f7fd6', mid: '#cfeaff', low: '#e4f2fb', sunC: '#fff6e0', sun: '#fff2dc', si: 4.4, fog: '#cde6f6', n: 130, f: 900, env: 0.62, ex: 1.0, dir: [0.6, 0.62, -0.4], sd: [-0.35, 0.35, 0.87], k: 0.75, puff: '#ffffff', win: 0 },
+  tunnel: { top: '#06306e', mid: '#5fb8ee', low: '#1c62a8', sunC: '#dff4ff', sun: '#d8efff', si: 3.6, fog: '#2f7cbc', n: 80, f: 620, env: 0.5, ex: 1.14, dir: [0.5, 0.75, -0.35], sd: [0, 0.3, 0.95], k: 0.4, puff: '#9fd4f4', win: 0 },
+  dawn: { top: '#4a6fd0', mid: '#ffc4d8', low: '#f4c8dc', sunC: '#ffe0b8', sun: '#ffd8c4', si: 4.2, fog: '#f0c4d8', n: 120, f: 860, env: 0.56, ex: 1.04, dir: [0.75, 0.42, -0.4], sd: [0.25, 0.09, 0.96], k: 0.7, puff: '#ffe4ee', win: 0 },
+  blizzard: { top: '#5a7488', mid: '#b4c8d6', low: '#a4bccc', sunC: '#eef6fc', sun: '#dcebf6', si: 2.6, fog: '#a8bfce', n: 24, f: 250, env: 0.62, ex: 1.04, dir: [0.4, 0.8, -0.35], sd: [0.2, 0.5, 0.8], k: 1, puff: '#e4eef4', win: 0 },
+  polar: { top: '#070a38', mid: '#1fa890', low: '#16306e', sunC: '#a8ffe0', sun: '#b8d4ff', si: 3.2, fog: '#1f3f7c', n: 90, f: 720, env: 0.46, ex: 1.24, dir: [0.5, 0.7, -0.4], sd: [0, 0.12, 1], k: 0.6, puff: '#5fd8b8', win: 0 },
   power: { top: '#020a10', mid: '#0d5a62', low: '#06161e', sunC: '#a8fff4', sun: '#cfeeff', si: 2.5, fog: '#0a2a34', n: 60, f: 520, env: 0.5, ex: 1.32, dir: [0.35, 0.88, -0.35], sd: [0, 0.2, 0.95], k: 0.2, puff: '#3f9aa0', win: 0 },
   rail: { top: '#020818', mid: '#123f96', low: '#071330', sunC: '#a8ccff', sun: '#cfe0ff', si: 2.7, fog: '#0b2558', n: 70, f: 560, env: 0.5, ex: 1.34, dir: [0.45, 0.82, -0.35], sd: [0, 0.2, 0.95], k: 0.2, puff: '#4a74c8', win: 0 },
   plasma: { top: '#0a0418', mid: '#5a2aa0', low: '#180a34', sunC: '#e4c8ff', sun: '#e2d0ff', si: 2.6, fog: '#2a1458', n: 70, f: 560, env: 0.48, ex: 1.34, dir: [0.4, 0.85, -0.35], sd: [0, 0.2, 0.95], k: 0.2, puff: '#8a5ac8', win: 0 },
