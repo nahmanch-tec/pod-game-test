@@ -1,6 +1,6 @@
 /* The party after the race: the first three stand on the stage, with their own pods, riders and weapons */
 import * as THREE from 'three';
-import { FXP, wet, studioEnv } from './post.js?v=58';
+import { FXP, wet, studioEnv } from './post.js?v=59';
 const V3 = THREE.Vector3, sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, rnd = (k) => (Math.random() - 0.5) * 2 * k;
 const METAL = [['#ffb81f', '#ffd35a'], ['#b9c6dc', '#dfe9ff'], ['#d0703a', '#ff9c5c']];
 export function initPodium({ renderer, cam, pod, GN, WR, SKIN, FOES, rails }) {
@@ -30,6 +30,8 @@ export function initPodium({ renderer, cam, pod, GN, WR, SKIN, FOES, rails }) {
   }
   /** three: the first three, best first */
   let next = null; async function prepare(three) { if (!S) stage(); next = await Promise.all(three.map(build)); }
+  /* everything is made ready behind the home page, so the stage opens at once after the race */
+  let warmed = null; const warm = (three) => (warmed ||= (async () => { if (!S) { stage(); await new Promise((r) => setTimeout(r, 60)); } const G = []; for (const q of three) { G.push(await build(q)); await new Promise((r) => setTimeout(r, 40)); } const w = new THREE.Group(); G.forEach((g) => w.add(g)); w.position.y = -60; S.add(w); try { await renderer.compileAsync(S, cam); } catch {} return w; })());
   function start() { for (const e of list) S.remove(e.g); list = []; next.forEach((g, i) => { const [x, h, z] = S.userData['h' + i]; const q = new THREE.Group(); q.add(g); q.scale.setScalar(i ? 1.42 : 1.62); q.position.set(x, h + (i ? 1.2 : 1.32), z); q.rotation.y = [0.32, 0.52, -0.42][i]; S.add(q); list.push({ g: q, y: q.position.y, r: q.rotation.y, i }); }); next = null; t = 0; on = true; }
   const open = async (three) => { await prepare(three); start(); };
   function tick(dt) {
@@ -39,5 +41,5 @@ export function initPodium({ renderer, cam, pod, GN, WR, SKIN, FOES, rails }) {
     fw.l.forEach((f, j) => { f.t += dt; if (f.t > 1.9 || !f.on) { if (f.t < 0) return; f.on = true; f.t = 0; f.x = rnd(24); f.y = 13 + Math.random() * 7; f.z = -34 - Math.random() * 8; f.R = 4.5 + Math.random() * 3.5; f.c.set(['#ffc21a', '#ff3f8f', '#3fe0d6', '#8a7bff', '#ff7a2a'][(Math.random() * 5) | 0]); } const k = 1 - Math.exp(-f.t * 3), a = Math.max(0, 1 - f.t / 1.9) ** 1.3 * 1.8; for (let i = 0; i < 90; i++) { const n = (j * 90 + i) * 3, d = f.d[i]; fw.p[n] = f.x + d.x * f.R * k; fw.p[n + 1] = f.y + d.y * f.R * k - f.t * f.t * 0.9; fw.p[n + 2] = f.z + d.z * f.R * k; fw.c[n] = f.c.r * a; fw.c[n + 1] = f.c.g * a; fw.c[n + 2] = f.c.b * a; } }); fw.o.geometry.attributes.position.needsUpdate = fw.o.geometry.attributes.color.needsUpdate = true;
     const k = sm(t / 2.4), as = cam.aspect, D = 20.6 * Math.max(1, 1.75 / as); cam.position.set(Math.sin(-0.9 * (1 - k) + Math.sin(t * 0.25) * 0.09) * D, 2.3 + 2.4 * (1 - k), Math.cos(-0.9 * (1 - k) + Math.sin(t * 0.25) * 0.09) * D); cam.lookAt(0, 1.35, 0); if (cam.fov !== 34) { cam.fov = 34; cam.updateProjectionMatrix(); }
   }
-  return { open, prepare, start, tick, close: () => { on = false; }, scene: () => (on ? S : null), at: (i, v) => { const [x, h, z] = S.userData['h' + i]; return v.set(x, -0.42, z + 2.1).project(cam); }, cam };
+  return { open, prepare, start, warm, ground: () => S, tick, close: () => { on = false; }, scene: () => (on ? S : null), at: (i, v) => { const [x, h, z] = S.userData['h' + i]; return v.set(x, -0.42, z + 2.1).project(cam); }, cam };
 }
