@@ -25,7 +25,7 @@ void main(){vec2 q=u-.5,r=q*vec2(asp,1.);float d=dot(r,r);vec3 c=texture2D(a,u).
   let W = 0, H = 0, flip = 0; const size = (w, h) => { if (w === W && h === H) return; W = w; H = h; main.setSize(w, h); const s = (t, k) => t.setSize(Math.max(2, Math.round(w / k)), Math.max(2, Math.round(h / k))); s(D[0], 2); s(D[1], 4); P.forEach((t) => s(t, 8)); B.forEach((t, i) => s(t, 4 << i)); U.forEach((t, i) => s(t, 4 << i)); };
   renderer.autoClear = true;
   renderer.render = (s, c) => {
-    if (!FXP.on || s !== scene || renderer.getRenderTarget()) return raw(s, c); const sh = renderer.shadowMap.autoUpdate;
+    if (!FXP.on || (s !== scene && s !== FXP.scene2) || renderer.getRenderTarget()) return raw(s, c); const sh = renderer.shadowMap.autoUpdate;
     if (c !== cam) { renderer.getViewport(v4); const p = renderer.getPixelRatio(), w = Math.max(2, Math.round(v4.z * p)), h = Math.max(2, Math.round(v4.w * p)); if (pip.width !== w || pip.height !== h) pip.setSize(w, h); const k = WET.wetOn.value; WET.wetOn.value = 0; renderer.setRenderTarget(pip); raw(s, c); WET.wetOn.value = k; pass(plain, pip, null); return; }
     renderer.getDrawingBufferSize(V); size(V.x, V.y); WET.wetOn.value = WET.tPrev.value && FXP.low < 2 ? 1 : 0; renderer.setRenderTarget(main); raw(s, c); const I = renderer.info.render, calls = I.calls, tr = I.triangles; renderer.shadowMap.autoUpdate = false;
     pass(first, main, D[0]); pass(down, D[0], D[1]); flip ^= 1; pass(down, D[1], P[flip]); WET.tPrev.value = P[flip].texture;

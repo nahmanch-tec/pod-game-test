@@ -35,7 +35,9 @@ export const play = {
 /* music: 4 tracks, made for this game (src/music/make.py). Only the chosen one is loaded. Each file has half a second extra on both ends, so the loop has no gap */
 export const TRACKS = [['overdrive', 'Overdrive', 'Fast drums, heavy bass', 174, 64], ['iron', 'Iron Chase', 'Metal guitars', 150, 64], ['neon', 'Neon Run', 'Electric night drive', 140, 56], ['titan', 'Last Titan', 'War drums and brass', 160, 64]];
 const PRE = 0.5, buf = {}; let track = 'overdrive', src = null, low, danger = 0, wantM = false, t0 = 0;
-const T_ = (k) => TRACKS.find((t) => t[0] === k) || TRACKS[0], loopLen = (k) => (T_(k)[4] * 4 * 60) / T_(k)[3];
+/* every level has its own song (src/music/gen.py): name, speed, number of bars */
+const SONGS = [['v11', '', '', 128, 32], ['v12', '', '', 124, 32], ['v13', '', '', 132, 32], ['v14', '', '', 130, 32], ['v15', '', '', 136, 32], ['v21', '', '', 140, 32], ['v22', '', '', 112, 32], ['v23', '', '', 144, 32], ['v24', '', '', 118, 32], ['v25', '', '', 148, 32], ['v31', '', '', 138, 32], ['v32', '', '', 145, 32], ['v33', '', '', 134, 32], ['v34', '', '', 156, 32], ['v35', '', '', 142, 32], ['v41', '', '', 170, 32], ['v42', '', '', 174, 32], ['v43', '', '', 166, 32], ['v44', '', '', 172, 32], ['v45', '', '', 178, 32], ['v51', '', '', 150, 32], ['v52', '', '', 160, 32], ['v53', '', '', 140, 32], ['v54', '', '', 166, 32], ['v55', '', '', 170, 32], ['vx', '', '', 182, 32]], ALL = [...TRACKS, ...SONGS];
+const T_ = (k) => ALL.find((t) => t[0] === k) || TRACKS[0], loopLen = (k) => (T_(k)[4] * 4 * 60) / T_(k)[3];
 const load = (k) => (buf[k] ||= fetch(`a/${k}.m4a`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((a) => new Promise((y, n) => C.decodeAudioData(a, y, n))).then((b) => { /* old tracks leave the memory of the phone */ for (const q in buf) if (q !== k && q !== track) delete buf[q]; return b; }).catch(() => { delete buf[k]; return null; }));
 export function ready() { if (C) load(track); }
 /** the hunter is near: the music gets brighter and louder */

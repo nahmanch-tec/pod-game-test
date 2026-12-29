@@ -39,5 +39,5 @@ export function initWear({ pod, env, save }) {
   }
   const w = [0, 0, 0];
   function tick(a, l, r) { if (!body) return; w[0] = a; w[1] = l; w[2] = r; for (const m of body.g.children) for (let i = 0; i < 3; i++) m.morphTargetInfluences[i] = w[i]; const e = head.matrix.elements, M = body.hm; for (let i = 0; i < 16; i++) { let v = M[0][i]; for (let k = 0; k < 3; k++) v += (M[k + 1][i] - M[0][i]) * w[k]; e[i] = v; } head.matrixWorldNeedsUpdate = true; }
-  return { equip, tick, ready: () => body && body.n + '|' + save.helmet };
+  return { load, equip, tick, ready: () => body && body.n + '|' + save.helmet };
 }

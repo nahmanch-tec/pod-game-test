@@ -111,5 +111,5 @@ export function initGuns(X) {
   function paint(line) { mat.acc.color.set(line); mat.glow.color.set(line).multiplyScalar(1.6); col.set(FLAME[save.pod] || line); hot.copy(col).lerp(new THREE.Color('#fff'), 0.35).multiplyScalar(1.5); core.color.copy(col).lerp(new THREE.Color('#fff'), 0.6).multiplyScalar(1.5); flM.uniforms.c.value.copy(col).convertLinearToSRGB(); vivid.copy(col).multiplyScalar(1.25); }
   function reset(n) { trig = false; aimR.visible = false; SP.k = ''; G.fly = 0; Object.assign(G, { sp: 0.35, bul: save.kit ? 60 : 0, koN: 0 }); for (const q of TR) q.t = 0; for (const r of RV.l) r.shot = 0; for (const q of RG) { q.t = 0; q.o.visible = false; } heatG = 0; }
   equip();
-  return { equip, tick, late, noseYaw, paint, reset, special, ready, orbit, ammo, trigger: (v) => { trig = !!v; }, firing: () => trig, kit: () => kit, SP };
+  return { mat, load, equip, tick, late, noseYaw, paint, reset, special, ready, orbit, ammo, trigger: (v) => { trig = !!v; }, firing: () => trig, kit: () => kit, SP };
 }
