@@ -1,5 +1,5 @@
 /* What to write when you post a clip. Every sentence is about something that is really in this clip. */
-import { DANGER } from './words.js?v=52';
+import { DANGER } from './words.js?v=53';
 export const NETS = [['tt', 'TikTok'], ['ig', 'Instagram'], ['yt', 'YouTube Shorts'], ['fb', 'Facebook']];
 const SP = { storm: 'missile storm', dragon: 'two dragon guns', bass: 'bass drop attack', wing: 'night wings' };
 const cap = (s) => s[0].toUpperCase() + s.slice(1), low = (s) => s.toLowerCase();
@@ -13,6 +13,7 @@ export function captions(c, n, w, l) {
   const s1 = P(S), s2 = S.find((x, i) => G[i] !== G[S.indexOf(s1)]) || 'No brakes. No second chance.';
   const q = P(['Would you survive this?', 'Guns or speed?', 'Which pod would you fly?', 'What would you do here?', 'Could you finish first?', 'Shoot or run?', 'Who do you know who would finish last?', 'What was the craziest moment?'], 1), send = P(['Send this to the friend who always loses.', 'Tag someone who would crash here.', 'Send it to your fastest friend.', 'Show this to someone who thinks he can drive.'], 2), soon = P(['RacePod is coming to iPhone and Android. Follow to play first.', 'We are making this game right now. Follow to see the next level.', 'RacePod is not out yet. Follow so you don’t miss day 1.'], 1);
   const tag = c.ko > 1 ? '#actiongame' : F.has('lose') ? '#gamefail' : sp ? '#scifi' : '#racinggame';
-  return { tt: `${hook}${stop} ${s1} ${q}\n\n#racepod #mobilegame #gaming ${tag} #indiegame`, ig: `${hook}${stop}\n\n${s1} ${s2}\n\n${q} ${send}\n\n${soon}\n\n#racepod #mobilegame #gamingreels ${tag} #indiegame`, yt: `${hook} | RacePod ${lv}`.slice(0, 95), ytd: `${s1} ${s2}\n${q} Write it in the comments.\n\n${soon}\n\n#racepod #mobilegame #shorts`, fb: `${hook}${stop}\n\n${s1}\n${q} ${send}\n\n${soon}\n\n#racepod #mobilegame` };
+  /* one emoji for the feeling, one for the thing. Never more */ const e1 = F.has('lose') ? '😭' : P(c.ko > 1 ? ['😈', '😤', '🔥'] : c.near > 1 ? ['😱', '😅', '🫣'] : F.has('mon') ? ['😱', '👀', '😨'] : ['🔥', '👀', '😮']), e2 = sp === 'dragon' ? '🐉' : sp === 'bass' ? '🔊' : sp ? '🚀' : F.has('win') ? '🏁' : F.has('lose') ? '💀' : c.ko ? '💥' : '🏎️';
+  return { tt: `${hook}${stop} ${e1} ${s1} ${q}\n\n#racepod #mobilegame #gaming ${tag} #indiegame`, ig: `${hook}${stop} ${e1}\n\n${s1} ${s2} ${e2}\n\n${q} ${send}\n\n${soon}\n\n#racepod #mobilegame #gamingreels ${tag} #indiegame`, yt: `${hook} ${e1} | RacePod ${lv}`.slice(0, 95), ytd: `${s1} ${s2}\n${q} Write it in the comments.\n\n${soon}\n\n#racepod #mobilegame #shorts`, fb: `${hook}${stop} ${e1}\n\n${s1} ${e2}\n${q} ${send}\n\n${soon}\n\n#racepod #mobilegame` };
 }
 export const allText = (t) => `TIKTOK\n\n${t.tt}\n\n\n--------------------\nINSTAGRAM\n\n${t.ig}\n\n\n--------------------\nYOUTUBE SHORTS, TITLE\n\n${t.yt}\n\nYOUTUBE SHORTS, TEXT\n\n${t.ytd}\n\n\n--------------------\nFACEBOOK\n\n${t.fb}\n`;

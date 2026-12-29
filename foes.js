@@ -54,7 +54,10 @@ export function initFoes(X) {
     if (clear && same(r, G) && ds > 5 && ds < 42 && Math.random() < 0.6) { meT = R_ ? 8 + 6 * Math.random() : 17; r.gun = { me: true, u: G.u, i: 0, w: 0.75 }; snd.play.lock(); return; }
     const t = RV.l.filter((q) => q !== r && alive(q) && same(q, r) && Math.abs(q.s - r.s) > 1.5 && Math.abs(q.s - r.s) < 46).sort((p, q) => Math.abs(p.s - r.s) - Math.abs(q.s - r.s))[0]; if (t) r.gun = { t, i: 0, w: 0.15, kill: Math.random() < 0.3 && G.outT > 5 };
   }
+  /* the name above a pod. It waits for Nate's yes: X.names() */
+  function tag(r) { const k = document.createElement('canvas'); k.width = 256; k.height = 72; const x = k.getContext('2d'); x.font = 'italic 900 42px Fig, sans-serif'; const w = Math.min(248, x.measureText(r.f.n).width + 46); x.fillStyle = 'rgba(10,12,34,.78)'; x.beginPath(); x.roundRect(128 - w / 2, 6, w, 60, 30); x.fill(); x.fillStyle = r.f.c; x.beginPath(); x.arc(128 - w / 2 + 24, 36, 9, 0, 7); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(r.f.n, 138, 38); const T = new THREE.CanvasTexture(k); T.colorSpace = THREE.SRGBColorSpace; const m = new THREE.SpriteMaterial({ map: T, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false }); m.color.setScalar(0.92); r.tag = new THREE.Sprite(m); r.tag.renderOrder = 11; scene.add(r.tag); }
   function tick(dt, run, cam) {
+    for (const r of RV.l) { const on = X.names() && run && !r.out && r.ko <= 0 && G.intro <= 0 && r.s > G.s + 2; if (on && !r.tag && r.f) tag(r); if (r.tag) { r.tag.visible = on; if (on) { const D = r.p.distanceTo(cam.position), z = Math.max(1.9, D * 0.128); r.tag.visible = D < 62; r.tag.position.copy(r.p); r.tag.position.y += 1.75 + z * 0.16; r.tag.scale.set(z, z * 0.281, 1); r.tag.material.opacity = Math.min(1, (62 - D) / 12); } } }
     meT -= dt; line.visible = false; const L = RV.l.filter((r) => r.hi && !r.out).sort((p, q) => p.p.distanceToSquared(cam.position) - q.p.distanceToSquared(cam.position)), max = X.low() ? 2 : 5;
     for (const r of RV.l) { if (!r.hi) continue; const i = L.indexOf(r), on = r.ok && i >= 0 && i < max && !(r.out && r.ko <= 0) && r.p.distanceTo(cam.position) < 75; if (on !== r.hi.visible) { r.hi.visible = on; X.lod(r, on); } r.hi.position.copy(r.q.position); r.hi.quaternion.copy(r.q.quaternion); r.kick = Math.max(0, (r.kick || 0) - dt * 9);
       const q = r.gun, back = q && (q.me ? G.s < r.s : q.t.s < r.s) ? Math.PI : 0; r.turn = (r.turn || 0) + (back - (r.turn || 0)) * (1 - Math.exp(-dt / 0.07)); r.arms.rotation.y = r.turn; r.arms.position.set(0, 0, 0).z = -0.09 * r.kick * (r.turn > 1.5 ? -1 : 1); for (const s of r.spn) s.rotation.z += dt * (q ? 26 : 1.5); r.hi.updateMatrixWorld(); brain(r, dt, run);
@@ -62,5 +65,5 @@ export function initFoes(X) {
     bullets(dt);
   }
   const reset = () => { for (const B of BL) B.t = 0; for (const r of RV.l) { r.gun = null; r.gt = 3 + Math.random() * 4; r.hp = 1; r.turn = 0; } for (let i = 0; i < N; i++) { core.setMatrixAt(i, Z0); glow.setMatrixAt(i, Z0); } core.instanceMatrix.needsUpdate = glow.instanceMatrix.needsUpdate = true; meT = 0; };
-  RV.l.forEach((r, i) => dress(r, i)); return { tick, reset, ready: () => Promise.all(RV.l.map((r) => r.load)), GUN, rails };
+  /* the riders are loaded after the home page is there */ let dressed = false; const start = () => { if (!dressed) { dressed = true; RV.l.forEach((r, i) => dress(r, i)); } }; return { start, tick, reset, ready: () => { start(); return Promise.all(RV.l.map((r) => r.load)); }, GUN, rails };
 }
