@@ -3,7 +3,9 @@ let AT = null; /* a chosen moment, when the sound is made later for a video */ c
 let C, out, sfx, mus, air, N, hum = {}, wind = {}, on = { sound: true, music: true }, heat = 0;
 const SC = [0, 2, 4, 7, 9], hz = (n) => 220 * 2 ** (n / 12);
 let X_ = null;
-export function start() {
+/* the Studio page is silent: the game never plays out loud there. The sound of the videos is made apart, in offline() */
+const SILENT = /[?&]studio/.test(location.search);
+export function start() { if (SILENT && !X_) return;
   if (C) { C.resume(); return; } const X = window.AudioContext || window.webkitAudioContext; if (!X) return; C = X_ || new X(); out = C.createDynamicsCompressor(); out.threshold.value = -14; out.connect(C.destination); [sfx, mus, air] = [0.9, 0.5, 0.8].map((v) => { const g = C.createGain(); g.gain.value = v; g.connect(out); return g; });
   N = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const d = N.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const w = C.createBufferSource(); w.buffer = N; w.loop = true; wind.f = C.createBiquadFilter(); wind.f.type = 'bandpass'; wind.f.Q.value = 0.7; wind.g = C.createGain(); wind.g.gain.value = 0; w.connect(wind.f).connect(wind.g).connect(air); w.start();
