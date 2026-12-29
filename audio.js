@@ -44,3 +44,6 @@ export function music(v) { wantM = v; if (!C) return; if (!v) return halt(); if 
 /** choose a track. hear: play it now, also outside a race */
 export function pick(k, hear) { track = T_(k)[0]; if (!C) return; const was = !!src; halt(0.12); if (hear || was) { wantM = true; begin(); } }
 export const heard = () => !!src, live = () => !!C && C.state === 'running';
+/** for Record mode: the sound of the game as a stream, and the music from a chosen bar */
+export function tap() { if (!C) return null; const d = C.createMediaStreamDestination(); out.connect(d); return d.stream; }
+export async function cue(k, bar) { track = k; wantM = true; halt(0.02); const b = await load(k); if (!b) return; src = null; if (!low) { low = C.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 9000; low.Q.value = 0.3; low.connect(mus); } const s = C.createBufferSource(), g = C.createGain(); s.buffer = b; s.loop = true; s.loopStart = PRE; s.loopEnd = PRE + loopLen(k); g.gain.value = 0.86; s.g = g; s.connect(g).connect(low); s.start(0, PRE + (bar * 240) / T_(k)[3]); t0 = C.currentTime; src = s; }

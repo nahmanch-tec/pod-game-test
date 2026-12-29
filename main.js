@@ -1,19 +1,19 @@
-import { initUI, STAGE } from './ui.js?v=30';
+import { initUI, STAGE } from './ui.js?v=31';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=30';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=30';
-import * as snd from './audio.js?v=30';
-import { initW2 } from './w2.js?v=30';
-import { initGuns } from './guns.js?v=30';
-import { initWear } from './wear.js?v=30';
-import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=30';
-const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE;
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=31';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=31';
+import * as snd from './audio.js?v=31';
+import { initW2 } from './w2.js?v=31';
+import { initGuns } from './guns.js?v=31';
+import { initWear } from './wear.js?v=31';
+import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=31';
+const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&]film/.test(location.search);
 /* ---------- saved on this phone only */
 const KEY = 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(save, o, { bag: { ...save.bag, ...o.bag }, opt: { ...save.opt, ...o.opt } }); /* from the version before */ if (o.pass && !o.passes) save.passes = [0]; if (!o.st) { save.st = {}; for (const k in o.stars || {}) if (k !== 'X') save.st[k] = o.stars[k] & 2 ? 2 : 1; } if (o.elite && !save.pods.includes('elite')) save.pods.push('elite'); if (save.dragon && !save.kits.includes('dragon')) save.kits.push('dragon'); if (save.dragon && !save.helmets.includes('dragon')) save.helmets.push('dragon'); } } catch {}
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, buzz = (p) => { if (save.opt.vib) try { window.RP_BUZZ ? window.RP_BUZZ(p) : navigator.vibrate?.(p); } catch {} };
+const keep = () => { if (FILM) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, buzz = (p) => { if (save.opt.vib) try { window.RP_BUZZ ? window.RP_BUZZ(p) : navigator.vibrate?.(p); } catch {} };
 /* ---------- picture */
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.18; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 0.3, 1800), pipCam = new THREE.PerspectiveCamera(58, 1, 0.3, 700); scene.fog = new THREE.Fog('#dfe7ef', 170, 1050);
@@ -378,13 +378,14 @@ minDraw();
 const paint = () => { renderer.render(scene, cam); perf.c = renderer.info.render.calls; perf.k = renderer.info.render.triangles; pipDraw(); mapDraw(); };
 /* ---------- the clock, and the speed test */
 const perf = { n: 0, t: 0, slow: 0, all: 0, allT: 0, c: 0, k: 0 }; const perfText = () => `Speed test: ${Math.round(perf.all / Math.max(0.1, perf.allT))} pictures per second, ${perf.c} calls, ${Math.round(perf.k / 1000)}k triangles, sharpness ${PR.toFixed(2)}`;
-let last = 0; function frame(now) { requestAnimationFrame(frame); if (TEST) return; const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (G.mode === 'load') return; if (G.mode !== 'pause' && !document.hidden) { const n = Math.max(1, Math.ceil(raw / 0.018)), dt = Math.min(raw, 0.2) / n; for (let i = 0; i < n; i++) step(dt); if (!STAGE.includes(cur)) paint(); } if (G.mode === 'run') { perf.n++; perf.t += raw; perf.all++; perf.allT += raw; if (perf.t > 1) { const f = perf.n / perf.t; $('fps').textContent = `${Math.round(f)} fps, ${perf.c} calls, ${Math.round(perf.k / 1000)}k`; if (f < 52) { if (++perf.slow >= 2 && PR > 0.85) { PR = Math.max(0.85, PR * 0.85); size(); perf.slow = 0; if (PR < 1.3 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } } } else perf.slow = 0; perf.n = perf.t = 0; } } }
+let last = 0; function frame(now) { requestAnimationFrame(frame); if (TEST || FILM) return; const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (G.mode === 'load') return; if (G.mode !== 'pause' && !document.hidden) { const n = Math.max(1, Math.ceil(raw / 0.018)), dt = Math.min(raw, 0.2) / n; for (let i = 0; i < n; i++) step(dt); if (!STAGE.includes(cur)) paint(); } if (G.mode === 'run') { perf.n++; perf.t += raw; perf.all++; perf.allT += raw; if (perf.t > 1) { const f = perf.n / perf.t; $('fps').textContent = `${Math.round(f)} fps, ${perf.c} calls, ${Math.round(perf.k / 1000)}k`; if (f < 52) { if (++perf.slow >= 2 && PR > 0.85) { PR = Math.max(0.85, PR * 0.85); size(); perf.slow = 0; if (PR < 1.3 && sun.shadow.mapSize.x > 1024) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } } } else perf.slow = 0; perf.n = perf.t = 0; } } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); snd.hush(true); } else if (G.mode !== 'pause') snd.hush(false); }); document.addEventListener('contextmenu', (e) => e.preventDefault()); document.addEventListener('gesturestart', (e) => e.preventDefault());
 /* when the picture is turned, long pages follow the finger here */
 for (const n of SCR) { const o = $(n); let x = null, v = 0; o.addEventListener('pointerdown', (e) => { x = ROT ? e.clientX : null; v = 0; }); o.addEventListener('pointermove', (e) => { if (x === null) return; v = e.clientX - x; o.scrollTop += v; x = e.clientX; }); for (const q of ['pointerup', 'pointercancel']) o.addEventListener(q, () => { if (x === null) return; x = null; const go = () => { if (Math.abs(v) < 0.5 || x !== null) return; o.scrollTop += v; v *= 0.93; requestAnimationFrame(go); }; go(); }); }
 /* music from the first second: at once in the app; a web browser waits for the first touch anywhere */
 const tune1 = () => { snd.start(); if (G.mode === 'menu') snd.music(true); }, EV1 = ['pointerdown', 'pointerup', 'touchend', 'keydown'], firstTouch = () => { if (snd.live()) { EV1.forEach((q) => removeEventListener(q, firstTouch, true)); if (snd.heard()) return; } tune1(); }; EV1.forEach((e) => addEventListener(e, firstTouch, true));
 /* phones allow music only after a touch: this first touch opens the game and starts the music together */
-function tapStart() { if (window.__TEST && !window.__TAP) return; setTimeout(() => { if (snd.live()) return; const t = $('tap'); t.hidden = false; t.addEventListener('click', () => { t.hidden = true; tune1(); }, { once: true }); }, 250); }
+function tapStart() { if (FILM || (window.__TEST && !window.__TAP)) return; setTimeout(() => { if (snd.live()) return; const t = $('tap'); t.hidden = false; t.addEventListener('click', () => { t.hidden = true; tune1(); }, { once: true }); }, 250); }
 load().then(() => { size(); toLevel(0); home(); try { tune1(); } catch { /* waits for a touch */ } renderer.compile(scene, cam); warmed(); $('load').hidden = true; tapStart(); requestAnimationFrame(frame); }).catch((e) => { console.error(e); $('loadT').textContent = 'The game could not load. Please close it and open it again.'; $('bar').style.width = 0; });
-if (TEST) Object.assign(window, { UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
+if (TEST || FILM) Object.assign(window, { snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
+if (FILM) { const t = setInterval(() => { if ($('load').hidden) { clearInterval(t); import('./film.js?' + Date.now()); } }, 100); }
