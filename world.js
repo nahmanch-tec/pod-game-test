@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './v/addons/RoundedBoxGeometry.js';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=45';
+import { NEW } from './more.js?v=46';
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 /* each world can have its own roads, walls and scenery */
 export const SKIN = {};
@@ -83,7 +83,7 @@ export class Level {
     this.root.add(gr); j.g = gr; return j;
   }
   lay(s, lane, all) { let n = all ? 99 : 1; for (const j of this.todo) { if (j.s > s + 430) break; if (j.g || j.e < s - 24 || (!j.at && j.s > s + 290)) continue; if (j.L && lane && j.L.name !== lane && j.L.s0 < s) continue; this.chunks.push(this.make(j)); if (--n <= 0) break; } for (let i = this.chunks.length - 1; i >= 0; i--) { const j = this.chunks[i]; if (j.e < s - 24 || j.s > s + 520) { j.g.traverse((o) => { if (o.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); j.g.removeFromParent(); j.g = null; j.near = undefined; this.chunks.splice(i, 1); } } }
-  flags(m, n) { const t = n === 'pane' || n === 'turq' || n === 'edge' || n === 'lamp'; m.castShadow = !t; m.receiveShadow = !t; if (n === 'pane') m.renderOrder = 3; }
+  flags(m, n) { const t = n === 'pane' || n === 'turq' || n === 'edge' || n === 'lamp' || n === 'na' || n === 'nb' || n === 'ga' || n === 'gb'; m.castShadow = !t; m.receiveShadow = !t; if (n === 'pane') m.renderOrder = 3; }
   put(e, L, base) {
     const [k, d, a = {}] = e, s = base + d;
     if (k === 'coins') { const n = a.n || 8, st = a.st || 2.6; for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0; this.coins.push({ s: s + i * st * 0.88, L, u: lerp(a.u0 ?? a.u ?? 0, a.u1 ?? a.u ?? 0, a.w ? 0.5 - 0.5 * Math.cos(t * Math.PI * 2 * a.w) : t), y: lerp(a.y0 ?? a.y ?? 1.4, a.y1 ?? a.y ?? 1.4, t) + (a.arc || 0) * Math.sin(t * Math.PI) }); } return; }

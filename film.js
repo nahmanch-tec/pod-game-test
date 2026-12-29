@@ -51,7 +51,7 @@ function shoot3d() {
 const FONT = (z) => `italic 900 ${z}px Fig, "Avenir Next", sans-serif`, popz = (x) => (x > 0.22 ? 1 : x < 0.16 ? 0.55 + 0.6 * Math.sin((Math.min(1, x / 0.16) * Math.PI) / 2) : 1.15 - (0.15 * (x - 0.16)) / 0.06);
 function word(t, y, z, col, k = 1) { if (!t) return; X.save(); X.font = FONT(z); const w = X.measureText(t).width, q = Math.min(1, (W - 130) / w) * k; X.translate(W / 2, y); X.scale(q, q); X.textAlign = 'center'; X.textBaseline = 'middle'; X.lineJoin = 'round'; X.strokeStyle = '#0b0d1c'; X.lineWidth = z * 0.2; X.strokeText(t, 0, z * 0.06); X.strokeText(t, 0, 0); X.fillStyle = col; X.fillText(t, 0, 0); X.restore(); }
 function compose() {
-  const x = sT, beat = 0.022 * Math.exp(-(((clock * BPM) / 60) % 2) * 3.2), z = 1.035 + 0.1 * Math.exp(-x / 0.09) + 0.022 * x + beat + 0.075 * hit, jx = hit * 26 * Math.sin(clock * 97), jy = hit * 22 * Math.sin(clock * 83); X.filter = 'saturate(1.42) contrast(1.16) brightness(.95)'; X.save(); X.translate(W / 2 + jx, H * 0.52 + jy); X.scale(z, z); X.drawImage(renderer.domElement, -W / 2, -H * 0.52, W, H); X.restore(); X.filter = 'none';
+  const x = sT, beat = 0.022 * Math.exp(-(((clock * BPM) / 60) % 2) * 3.2), z = 1.035 + 0.1 * Math.exp(-x / 0.09) + 0.022 * x + beat + 0.075 * hit, jx = hit * 26 * Math.sin(clock * 97), jy = hit * 22 * Math.sin(clock * 83); X.filter = 'saturate(1.08) contrast(1.03)'; X.save(); X.translate(W / 2 + jx, H * 0.52 + jy); X.scale(z, z); X.drawImage(renderer.domElement, -W / 2, -H * 0.52, W, H); X.restore(); X.filter = 'none';
   if (x < 0.07 && clock > 0.1) { X.fillStyle = `rgba(255,255,255,${0.5 * (1 - x / 0.07)})`; X.fillRect(0, 0, W, H); }
   if (hit > 0.55) { X.fillStyle = `rgba(255,236,180,${(hit - 0.55) * 0.5})`; X.fillRect(0, 0, W, H); }
   if (S.end) {
