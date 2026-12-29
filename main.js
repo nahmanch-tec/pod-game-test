@@ -1,15 +1,15 @@
-import { initUI, STAGE } from './ui.js?v=34';
+import { initUI, STAGE } from './ui.js?v=35';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=34';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=34';
-import * as snd from './audio.js?v=34';
-import { initW2 } from './w2.js?v=34';
-import { initGuns } from './guns.js?v=34';
-import { initWear } from './wear.js?v=34';
-import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=34';
-const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&]film/.test(location.search);
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=35';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=35';
+import * as snd from './audio.js?v=35';
+import { initW2 } from './w2.js?v=35';
+import { initGuns } from './guns.js?v=35';
+import { initWear } from './wear.js?v=35';
+import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=35';
+const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const KEY = 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(save, o, { bag: { ...save.bag, ...o.bag }, opt: { ...save.opt, ...o.opt } }); /* from the version before */ if (o.pass && !o.passes) save.passes = [0]; if (!o.st) { save.st = {}; for (const k in o.stars || {}) if (k !== 'X') save.st[k] = o.stars[k] & 2 ? 2 : 1; } if (o.elite && !save.pods.includes('elite')) save.pods.push('elite'); if (save.dragon && !save.kits.includes('dragon')) save.kits.push('dragon'); if (save.dragon && !save.helmets.includes('dragon')) save.helmets.push('dragon'); } } catch {}
@@ -388,4 +388,4 @@ const tune1 = () => { snd.start(); if (G.mode === 'menu') snd.music(true); }, EV
 function tapStart() { if (FILM || (window.__TEST && !window.__TAP)) return; setTimeout(() => { if (snd.live()) return; const t = $('tap'); t.hidden = false; t.addEventListener('click', () => { t.hidden = true; tune1(); }, { once: true }); }, 250); }
 load().then(() => { size(); toLevel(0); home(); try { tune1(); } catch { /* waits for a touch */ } renderer.compile(scene, cam); warmed(); $('load').hidden = true; tapStart(); requestAnimationFrame(frame); }).catch((e) => { console.error(e); $('loadT').textContent = 'The game could not load. Please close it and open it again.'; $('bar').style.width = 0; });
 if (TEST || FILM) Object.assign(window, { snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
-if (FILM) { const t = setInterval(() => { if ($('load').hidden) { clearInterval(t); import('./film.js?' + Date.now()); } }, 100); }
+if (FILM) { const t = setInterval(() => { if ($('load').hidden) { clearInterval(t); import((/[?&]studio/.test(location.search) ? './studio.js?' : './film.js?') + Date.now()); } }, 100); }
