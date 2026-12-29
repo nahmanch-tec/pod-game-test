@@ -1,5 +1,5 @@
 // Levels made for two thumbs: the pod flies close to the road and only goes left and right. Same seed, same track.
-import { rng } from './world.js?v=50';
+import { rng } from './world.js?v=51';
 export const LANE = { deck: 3.1, hall: 3.1, colon: 2.5, gdeck: 1.85, tube: 1.9, glass: 3.1, cloud: 3.1, air: 3.4, warp: 3.2, high: 2.1, none: 2.1 }, MID = 1.4;
 const T = (a, r) => a[(r() * a.length) | 0], other = (l, r) => { let n = l; while (n === l) n = ((r() * 3) | 0) - 1; return n; };
 /* each pattern starts at metre d and gives back where it ends. g: metres between two dangers. c.l is the free lane, so coins always show a safe way */
@@ -153,4 +153,4 @@ export const LEVELS = [
   { id: 'X', rage: [10, 14], name: 'No Escape', seed: 5, len: 15000, k0: 0.15, k1: 1.4, v0: 39, v1: 51, out: 20, skill: -5, grow: 2.6, heat: 4, beam: 10, endless: true, warp: 1000, drum: 3100, city: 1.2, sky: ['morning', 'noon', 'gold', 'storm', 'night', 'morning', 'noon', 'gold', 'storm', 'night'].map((n, i) => [i * 1500, n]), road: ['deck', 'glass', 'deck', 'gdeck', 'air', 'deck', 'glass', 'tube', 'hall', 'colon'], ok: { deck: all, glass: ['holes', 'shuts', 'balls'], hall: ['bar', 'pists', 'gate', 'duo'] } }];
 
 /* Nate, December 29: "too easy". Faster, tighter, better rivals; a second hit comes sooner, and the monster waits less. World 1 grows the most; level 1 grows softly, because it teaches */
-for (const l of LEVELS) { if (l.endless) continue; const [v, w, g, h, o, s, k] = l.learn ? [5, 9, 20, 2, 6, 7, 0.4] : !l.world ? [5, 7, 12, 1.2, 5, 4, 0.2] : [3, 4, 7, 0.5, 4, 3, 0.1]; l.v0 += v; l.v1 += w; l.gap -= g; l.heat += h; l.out -= o; l.skill += s; l.k0 += k; l.k1 = Math.min(1, l.k1 + k); }
+for (const l of LEVELS) { if (l.endless) continue; const [v, w, g, h, o, s, k] = l.learn ? [4.5, 8, 17, 1.6, 5, 6, 0.3] : !l.world ? [5, 7, 12, 1.2, 5, 4, 0.2] : [3, 4, 7, 0.5, 4, 3, 0.1]; l.v0 += v; l.v1 += w; l.gap -= g; l.heat += h; l.out -= o; l.skill += s; l.k0 += k; l.k1 = Math.min(1, l.k1 + k); }

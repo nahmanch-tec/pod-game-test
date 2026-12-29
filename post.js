@@ -5,6 +5,7 @@ export const FXP = { on: true, speed: { value: 0 }, bloom: { value: 0.6 }, vig: 
 /** what a wet floor sees: the last picture, soft */
 export const WET = { tPrev: { value: null }, wetOn: { value: 0 } };
 export function initPost(renderer, scene, cam) {
+  if (!renderer.extensions.has('EXT_color_buffer_half_float') && !renderer.extensions.has('EXT_color_buffer_float')) { FXP.on = false; FXP.samples = () => {}; return; }
   const raw = renderer.render.bind(renderer), V = new THREE.Vector2(), v4 = new THREE.Vector4(), T = THREE, o = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, generateMipmaps: false };
   const main = new T.WebGLRenderTarget(4, 4, { ...o, depthBuffer: true, samples: 4 }), pip = new T.WebGLRenderTarget(4, 4, { ...o, depthBuffer: true, samples: 0 }), D = [0, 1].map(() => new T.WebGLRenderTarget(4, 4, o)), P = [new T.WebGLRenderTarget(4, 4, o), new T.WebGLRenderTarget(4, 4, o)], B = Array.from({ length: 5 }, () => new T.WebGLRenderTarget(4, 4, o)), U = Array.from({ length: 4 }, () => new T.WebGLRenderTarget(4, 4, o));
   const vs = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mk = (fs, un, x = {}) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 u;uniform sampler2D a;uniform vec2 px;' + fs, uniforms: { a: { value: null }, px: { value: new T.Vector2() }, ...un }, depthTest: false, depthWrite: false, ...x });
@@ -13,7 +14,7 @@ export function initPost(renderer, scene, cam) {
   const pick = mk('uniform float th;void main(){vec3 c=texture2D(a,u).rgb*th;float m=max(c.r,max(c.g,c.b)),k=max(0.,m-1.05);k=k*k/(k+.55);gl_FragColor=vec4(c/max(m,1e-4)*min(k,7.),1.);}', { th: { value: 1 } }), up = mk('uniform sampler2D b;void main(){vec3 c=texture2D(a,u).rgb*4.;c+=(texture2D(a,u+vec2(px.x,0)).rgb+texture2D(a,u-vec2(px.x,0)).rgb+texture2D(a,u+vec2(0,px.y)).rgb+texture2D(a,u-vec2(0,px.y)).rgb)*2.;c+=texture2D(a,u+px).rgb+texture2D(a,u-px).rgb+texture2D(a,u+vec2(px.x,-px.y)).rgb+texture2D(a,u+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(texture2D(b,u).rgb+c/16.*.95,1.);}', { b: { value: null } });
   const fin = mk(`uniform sampler2D gl,sf;uniform float speed,bloom,vig,sat,hit,asp;uniform vec3 tint;
 void main(){vec2 q=u-.5,r=q*vec2(asp,1.);float d=dot(r,r);vec3 c=texture2D(a,u).rgb;
- float m=smoothstep(.02,.5,d)*speed;if(m>.01){vec3 s=vec3(0.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<6;i++)s+=texture2D(sf,.5+q*(1.-.04*(float(i)+j)*(.4+m))).rgb;c=mix(c,s/6.,min(.8,m));}
+ float m=smoothstep(.02,.5,d)*speed;if(m>.01){vec3 s=vec3(0.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<9;i++)s+=texture2D(sf,.5+q*(1.-.027*(float(i)+j)*(.4+m))).rgb;c=mix(c,s/9.,min(.8,m));}
  vec3 b=texture2D(gl,u).rgb;c+=b*bloom/toneMappingExposure;c*=tint;c*=1.-vig*smoothstep(.12,.95,d);c=mix(c,c*vec3(1.5,.45,.4),hit*smoothstep(.08,.6,d));if(!(c.r+c.g+c.b<1e5))c=vec3(1.);gl_FragColor=vec4(max(c,0.),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
