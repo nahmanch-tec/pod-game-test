@@ -1,21 +1,21 @@
-import { initUI, STAGE } from './ui.js?v=53';
+import { initUI, STAGE } from './ui.js?v=54';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=53';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=53';
-import * as snd from './audio.js?v=53';
-import { initW2 } from './w2.js?v=53';
-import { initW3 } from './w3.js?v=53';
-import { initW4 } from './w4.js?v=53';
-import { initW5 } from './w5.js?v=53';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=53';
-import { initGuns } from './guns.js?v=53';
-import { initHunter } from './hunter.js?v=53';
-import { initFoes, FOES } from './foes.js?v=53';
-import { initPodium } from './podium.js?v=53';
-import { initWear } from './wear.js?v=53';
-import { NEW, initMore, sky as setSky, sunDir, LOOK } from './more.js?v=53';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=54';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=54';
+import * as snd from './audio.js?v=54';
+import { initW2 } from './w2.js?v=54';
+import { initW3 } from './w3.js?v=54';
+import { initW4 } from './w4.js?v=54';
+import { initW5 } from './w5.js?v=54';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=54';
+import { initGuns } from './guns.js?v=54';
+import { initHunter } from './hunter.js?v=54';
+import { initFoes, FOES } from './foes.js?v=54';
+import { initPodium } from './podium.js?v=54';
+import { initWear } from './wear.js?v=54';
+import { NEW, initMore, sky as setSky, sunDir, LOOK } from './more.js?v=54';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -34,7 +34,7 @@ let kit, pod, GN, WR, lvl, envs = [], warmed;
 /* ---------- loading with a real progress bar */
 const FILES = { pod: 'a/pod.glb', rival: 'a/rival.glb', sky: 'a/sky.glb', in: 'a/env_in.hdr', out: 'a/env_out.hdr' }, IMG = ['sky.jpg', 'floor.webp', 'floor_n.webp', 'wall.webp', 'leaf.webp', 'cloth.webp', 'cloth_n.webp', 'head.webp', ...['deck', 'colon', 'hall', 'frame', 'gdeck', 'tube', 'plat'].map((n) => `ao_${n}.webp`)];
 async function load() {
-  let done = 0; const all = 5 + IMG.length, tick = () => { $('bar').style.width = (++done / all) * 100 + '%'; }, buf = {}, T = {};
+  let done = 0; const all = 5 + IMG.length, tick = () => { $('bar').style.width = (++done / all) * 88 + '%'; }, buf = {}, T = {};
   /* only the things for the first race are in this list. Everything else comes after, while you are on the home page */ const get = async (k, u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); buf[k] = await r.arrayBuffer(); tick(); };
   const img = (n) => new Promise((ok, no) => new THREE.TextureLoader().load('a/' + n, (t) => { T[n] = t; tick(); ok(); }, undefined, () => no(new Error(n))));
   await Promise.all([...Object.entries(FILES).map(([k, u]) => get(k, u)), ...IMG.map(img)]);
@@ -204,7 +204,7 @@ function reset(first) {
 }
 /* every level plays its own song; the pages play the one from Settings */
 const songOf = (i) => 'v' + LEVELS[i].id.replace('.', '').toLowerCase();
-let ready3 = null; function play(i) { snd.start(); FO.start(); if (ready3 && !FILM) { $('load').hidden = false; $('bar').style.width = '90%'; ready3.then(() => { $('load').hidden = true; play(i); }); return; } if (!save.sideSet && !TEST_SKIP) { sideNext = () => play(i); show('side'); return; } if (LEVELS[i].endless) toLevel(i, TEST ? 5 : 1 + ((Math.random() * 1e6) | 0)); else toLevel(i); reset(true); G.mode = 'run'; if (!LEVELS[i].endless) save.last = i; show(null); snd.pick(songOf(i)); snd.music(true); snd.play.roar(); toast('RUN!', 1.3); }
+let ready3 = null, booted = false, bootW = []; function play(i) { snd.start(); if (!booted) { $('load').hidden = false; bootW = [() => play(i)]; return; } FO.start(); if (ready3 && !FILM) { $('load').hidden = false; $('bar').style.width = '90%'; ready3.then(() => { $('load').hidden = true; play(i); }); return; } if (!save.sideSet && !TEST_SKIP) { sideNext = () => play(i); show('side'); return; } if (LEVELS[i].endless) toLevel(i, TEST ? 5 : 1 + ((Math.random() * 1e6) | 0)); else toLevel(i); reset(true); G.mode = 'run'; if (!LEVELS[i].endless) save.last = i; show(null); snd.pick(songOf(i)); snd.music(true); snd.play.roar(); toast('RUN!', 1.3); }
 function again() { reset(false); G.mode = 'run'; show(null); snd.music(true); toast('GO!', 0.7); }
 const pos = new V3(), cp_ = new V3(), look_ = new V3(), WORDS = ['', 'NICE', 'WILD', 'CRAZY', 'INSANE', 'UNREAL', 'GODLIKE'];
 const room = () => lvl.room(G.s, G.lane);
@@ -365,7 +365,7 @@ const SCR = ['pause', 'side']; let back = 'menu', cur = 'menu';
 /* the round buttons and all the pages: ui.js draws the pages */
 function show(n) { cur = n; for (const s of SCR) $(s).hidden = s !== n; $('hud').hidden = n !== null; UI.render(STAGE.includes(n) ? n : null); }
 const PRICE = { rocket: 15, bullet: 35, life: 250, shield: 80, energy: 60, slow: 90, clue: 60, magnet: 50 };
-const UI = initUI({ save, keep, LEVELS, ITEMS, PRICE, snd, act: { show: (n) => { if (G.mode === 'lost' || G.mode === 'won') { if (['menu', 'worlds', 'levels', 'done'].includes(n)) return home(n); } show(n); }, play: (i) => play(i), skin, equip: () => GN.equip(), wear: () => WR.equip(), revive, tune: () => { if (G.mode === 'menu') snd.music(true); }, track: (k) => { if (G.mode === 'menu') snd.pick(k, true); }, opt: () => { back = 'menu'; show('opt'); }, optClose: () => { if (back === 'pause') snd.hush(true); show(back); }, paused: () => back === 'pause', arrows: () => arrows(), steer: (v) => { save.steer = v; keep(); sideDraw(); }, fresh: () => { try { localStorage.removeItem(KEY); } catch {} location.reload(); }, hear: () => snd.hush(false) } });
+const UI = initUI({ save, keep, LEVELS, ITEMS, PRICE, snd, act: { show: (n) => { if (G.mode === 'lost' || G.mode === 'won') { if (['menu', 'worlds', 'levels', 'done'].includes(n)) return home(n); } show(n); }, play: (i) => play(i), skin, equip: () => GN?.equip(), wear: () => WR?.equip(), revive, tune: () => { if (G.mode === 'menu') snd.music(true); }, track: (k) => { if (G.mode === 'menu') snd.pick(k, true); }, opt: () => { back = 'menu'; show('opt'); }, optClose: () => { if (back === 'pause') snd.hush(true); show(back); }, paused: () => back === 'pause', arrows: () => arrows(), steer: (v) => { save.steer = v; keep(); sideDraw(); }, fresh: () => { try { localStorage.removeItem(KEY); } catch {} location.reload(); }, hear: () => snd.hush(false) } });
 UI_.size = UI.size; snd.pick(save.track); const pause = () => { if (FILM || G.mode !== 'run') return; G.mode = 'pause'; letGo(); thumb(0); show('pause'); snd.hush(true); }, resume = () => { G.mode = 'run'; show(null); snd.hush(false); snd.play.tap(); }, home = (to) => { snd.hush(false); snd.pick(save.track); snd.music(true); reset(false); G.mode = 'menu'; G.v = 0; for (const r of RV.l) { r.out = true; r.ko = 0; } show(typeof to === 'string' ? to : 'menu'); step(0); };
 const on = (i, f) => $(i).addEventListener('click', f); on('pauseB', pause); on('resume', resume); on('home1', () => home()); on('restart', () => { snd.hush(false); again(); }); for (const b of document.querySelectorAll('[data-opt]')) b.addEventListener('click', () => { snd.start(); back = b.dataset.opt; show('opt'); }); on('sideX', () => { save.sideSet = true; keep(); snd.play.tap(); const f = sideNext; sideNext = null; if (f) f(); else show('opt'); }); sideDraw();
 /* the settings page is in ui.js; test numbers are not for players */ Object.assign(save.opt, { all: false, fps: false, cam: true }); snd.set({ sound: save.opt.sound, music: save.opt.music }); $('fps').hidden = !save.opt.fps;
@@ -411,6 +411,8 @@ for (const n of SCR) { const o = $(n); let x = null, v = 0; o.addEventListener('
 const tune1 = () => { snd.start(); if (G.mode === 'menu') snd.music(true); }, EV1 = ['pointerdown', 'pointerup', 'touchend', 'keydown'], firstTouch = () => { if (snd.live()) { EV1.forEach((q) => removeEventListener(q, firstTouch, true)); if (snd.heard()) return; } tune1(); }; EV1.forEach((e) => addEventListener(e, firstTouch, true));
 /* phones allow music only after a touch: this first touch opens the game and starts the music together */
 function tapStart() { if (FILM || (window.__TEST && !window.__TAP)) return; setTimeout(() => { if (snd.live()) return; const t = $('tap'); t.hidden = false; t.addEventListener('click', () => { t.hidden = true; tune1(); }, { once: true }); }, 250); }
-load().then(() => { if (TRY) { for (const l of LEVELS.slice(0, TRY - 1)) save.st[l.id] = 3; save.last = TRY - 1; } size(); toLevel(0); home(); try { tune1(); } catch { /* waits for a touch */ } /* the home page is a picture: show it now, and get the 3D ready behind it */ if (TEST) { renderer.compile(scene, cam); warmed(); FO.start(); } else ready3 = renderer.compileAsync(scene, cam).then(() => warmed(), () => warmed()).then(() => { ready3 = null; }); $('load').hidden = true; setTimeout(() => FO.start(), 900); tapStart(); requestAnimationFrame(frame); }).catch((e) => { console.error(e); $('loadT').textContent = 'The game could not load. Please close it and open it again.'; $('bar').style.width = 0; });
+/* the home page is a picture and buttons: it opens at once, the 3D comes behind it */
+if (!TEST && !FILM) { size(); G.mode = 'menu'; show('menu'); $('load').hidden = true; }
+load().then(() => { booted = true; if (TRY) { for (const l of LEVELS.slice(0, TRY - 1)) save.st[l.id] = 3; save.last = TRY - 1; } size(); toLevel(0); home(STAGE.includes(cur) ? cur : 'menu'); try { tune1(); } catch { /* waits for a touch */ } /* the home page is a picture: show it now, and get the 3D ready behind it */ if (TEST) { renderer.compile(scene, cam); warmed(); FO.start(); } else ready3 = renderer.compileAsync(scene, cam).then(() => warmed(), () => warmed()).then(() => { ready3 = null; }); $('load').hidden = true; setTimeout(() => FO.start(), 900); tapStart(); for (const f of bootW.splice(0)) f(); requestAnimationFrame(frame); }).catch((e) => { console.error(e); $('load').hidden = false; $('loadT').textContent = 'The game could not load. Please close it and open it again.'; $('bar').style.width = 0; });
 if (TEST || FILM) Object.assign(window, { FO_: () => FO, PO_: () => PO, me3: () => meSpec(), FOES, snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, FXP, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
 if (FILM) { const t = setInterval(() => { if ($('load').hidden) { clearInterval(t); import((/[?&]studio/.test(location.search) ? './studio.js?' : './film.js?') + Date.now()); } }, 100); }
