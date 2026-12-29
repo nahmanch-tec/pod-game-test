@@ -1,18 +1,18 @@
-import { initUI, STAGE } from './ui.js?v=46';
+import { initUI, STAGE } from './ui.js?v=47';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=46';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=46';
-import * as snd from './audio.js?v=46';
-import { initW2 } from './w2.js?v=46';
-import { initW3 } from './w3.js?v=46';
-import { initGuns } from './guns.js?v=46';
-import { initWear } from './wear.js?v=46';
-import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=46';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=47';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=47';
+import * as snd from './audio.js?v=47';
+import { initW2 } from './w2.js?v=47';
+import { initW3 } from './w3.js?v=47';
+import { initGuns } from './guns.js?v=47';
+import { initWear } from './wear.js?v=47';
+import { NEW, initMore, sky as setSky, sunDir } from './more.js?v=47';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
-const KEY = 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
+const KEY = 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { Object.assign(save, o, { bag: { ...save.bag, ...o.bag }, opt: { ...save.opt, ...o.opt } }); /* from the version before */ if (o.pass && !o.passes) save.passes = [0]; if (!o.st) { save.st = {}; for (const k in o.stars || {}) if (k !== 'X') save.st[k] = o.stars[k] & 2 ? 2 : 1; } if (o.elite && !save.pods.includes('elite')) save.pods.push('elite'); if (save.dragon && !save.kits.includes('dragon')) save.kits.push('dragon'); if (save.dragon && !save.helmets.includes('dragon')) save.helmets.push('dragon'); } } catch {}
 const keep = () => { if (FILM) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} }, buzz = (p) => { if (save.opt.vib) try { window.RP_BUZZ ? window.RP_BUZZ(p) : navigator.vibrate?.(p); } catch {} };
 /* ---------- picture */
