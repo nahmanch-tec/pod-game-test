@@ -1,0 +1,50 @@
+// The camera of the game: the race is painted with real light values first, then glow, wet reflections, speed and film colors are added.
+// Everything goes through renderer.render, so the race, the small window, the videos and the tests all get the same picture.
+import * as THREE from 'three';
+export const FXP = { on: true, speed: { value: 0 }, bloom: { value: 0.6 }, vig: { value: 0.3 }, tint: { value: new THREE.Color(1, 1, 1) }, sat: { value: 1 }, hit: { value: 0 }, low: 0 };
+/** what a wet floor sees: the last picture, soft */
+export const WET = { tPrev: { value: null }, wetOn: { value: 0 } };
+export function initPost(renderer, scene, cam) {
+  const raw = renderer.render.bind(renderer), V = new THREE.Vector2(), v4 = new THREE.Vector4(), T = THREE, o = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false, generateMipmaps: false };
+  const main = new T.WebGLRenderTarget(4, 4, { ...o, depthBuffer: true, samples: 4 }), pip = new T.WebGLRenderTarget(4, 4, { ...o, depthBuffer: true, samples: 0 }), D = [0, 1].map(() => new T.WebGLRenderTarget(4, 4, o)), P = [new T.WebGLRenderTarget(4, 4, o), new T.WebGLRenderTarget(4, 4, o)], B = Array.from({ length: 5 }, () => new T.WebGLRenderTarget(4, 4, o)), U = Array.from({ length: 4 }, () => new T.WebGLRenderTarget(4, 4, o));
+  const vs = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', mk = (fs, un, x = {}) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 u;uniform sampler2D a;uniform vec2 px;' + fs, uniforms: { a: { value: null }, px: { value: new T.Vector2() }, ...un }, depthTest: false, depthWrite: false, ...x });
+  /* 13 points, so small lights do not blink */
+  const S13 = 'vec3 g(vec2 o){vec3 c=texture2D(a,u+o*px).rgb;if(!(c.r+c.g+c.b<1e4))c=vec3(1.);return clamp(c,0.,24.);}float w(vec3 c){return 1./(1.+max(c.r,max(c.g,c.b)));}', down = mk(S13 + 'void main(){vec3 A=g(vec2(-1,-1)),B=g(vec2(1,-1)),C=g(vec2(-1,1)),D=g(vec2(1,1)),E=g(vec2(0));vec3 b=(g(vec2(-2,-2))+g(vec2(2,-2))+g(vec2(-2,2))+g(vec2(2,2)))*.25,c=(g(vec2(0,-2))+g(vec2(0,2))+g(vec2(-2,0))+g(vec2(2,0)))*.25;gl_FragColor=vec4((A+B+C+D)*.125+E*.125+b*.125+c*.25,1.);}', {}), first = mk(S13 + 'void main(){vec3 A=g(vec2(-1,-1)),B=g(vec2(1,-1)),C=g(vec2(-1,1)),D=g(vec2(1,1));float p=w(A),q=w(B),r=w(C),s=w(D);gl_FragColor=vec4((A*p+B*q+C*r+D*s)/(p+q+r+s),1.);}', {});
+  const pick = mk('uniform float th;void main(){vec3 c=texture2D(a,u).rgb*th;float m=max(c.r,max(c.g,c.b)),k=max(0.,m-1.05);k=k*k/(k+.55);gl_FragColor=vec4(c/max(m,1e-4)*min(k,7.),1.);}', { th: { value: 1 } }), up = mk('uniform sampler2D b;void main(){vec3 c=texture2D(a,u).rgb*4.;c+=(texture2D(a,u+vec2(px.x,0)).rgb+texture2D(a,u-vec2(px.x,0)).rgb+texture2D(a,u+vec2(0,px.y)).rgb+texture2D(a,u-vec2(0,px.y)).rgb)*2.;c+=texture2D(a,u+px).rgb+texture2D(a,u-px).rgb+texture2D(a,u+vec2(px.x,-px.y)).rgb+texture2D(a,u+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(texture2D(b,u).rgb+c/16.*.95,1.);}', { b: { value: null } });
+  const fin = mk(`uniform sampler2D gl,sf;uniform float speed,bloom,vig,sat,hit,asp;uniform vec3 tint;
+void main(){vec2 q=u-.5,r=q*vec2(asp,1.);float d=dot(r,r);vec3 c=texture2D(a,u).rgb;
+ float m=smoothstep(.02,.5,d)*speed;if(m>.01){vec3 s=vec3(0.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));for(int i=0;i<6;i++)s+=texture2D(sf,.5+q*(1.-.04*(float(i)+j)*(.4+m))).rgb;c=mix(c,s/6.,min(.8,m));}
+ vec3 b=texture2D(gl,u).rgb;c+=b*bloom/toneMappingExposure;c*=tint;c*=1.-vig*smoothstep(.12,.95,d);c=mix(c,c*vec3(1.5,.45,.4),hit*smoothstep(.08,.6,d));if(!(c.r+c.g+c.b<1e5))c=vec3(1.);gl_FragColor=vec4(max(c,0.),1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+ gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11))),gl_FragColor.rgb,sat);gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;}`, { gl: { value: null }, sf: { value: null }, asp: { value: 1 }, speed: FXP.speed, bloom: FXP.bloom, vig: FXP.vig, sat: FXP.sat, hit: FXP.hit, tint: FXP.tint });
+  const plain = mk('void main(){gl_FragColor=vec4(texture2D(a,u).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', {});
+  const tri = new T.BufferGeometry(); tri.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); tri.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); const mesh = new T.Mesh(tri, down), sc = new T.Scene(), oc = new T.Camera(); mesh.frustumCulled = false; sc.add(mesh);
+  const pass = (m, src, to) => { mesh.material = m; m.uniforms.a.value = src.texture; m.uniforms.px.value.set(1 / src.width, 1 / src.height); renderer.setRenderTarget(to); raw(sc, oc); };
+  let W = 0, H = 0, flip = 0; const size = (w, h) => { if (w === W && h === H) return; W = w; H = h; main.setSize(w, h); const s = (t, k) => t.setSize(Math.max(2, Math.round(w / k)), Math.max(2, Math.round(h / k))); s(D[0], 2); s(D[1], 4); P.forEach((t) => s(t, 8)); B.forEach((t, i) => s(t, 4 << i)); U.forEach((t, i) => s(t, 4 << i)); };
+  renderer.autoClear = true;
+  renderer.render = (s, c) => {
+    if (!FXP.on || s !== scene || renderer.getRenderTarget()) return raw(s, c); const sh = renderer.shadowMap.autoUpdate;
+    if (c !== cam) { renderer.getViewport(v4); const p = renderer.getPixelRatio(), w = Math.max(2, Math.round(v4.z * p)), h = Math.max(2, Math.round(v4.w * p)); if (pip.width !== w || pip.height !== h) pip.setSize(w, h); const k = WET.wetOn.value; WET.wetOn.value = 0; renderer.setRenderTarget(pip); raw(s, c); WET.wetOn.value = k; pass(plain, pip, null); return; }
+    renderer.getDrawingBufferSize(V); size(V.x, V.y); WET.wetOn.value = WET.tPrev.value && FXP.low < 2 ? 1 : 0; renderer.setRenderTarget(main); raw(s, c); const I = renderer.info.render, calls = I.calls, tr = I.triangles; renderer.shadowMap.autoUpdate = false;
+    pass(first, main, D[0]); pass(down, D[0], D[1]); flip ^= 1; pass(down, D[1], P[flip]); WET.tPrev.value = P[flip].texture;
+    pick.uniforms.th.value = renderer.toneMappingExposure; pass(pick, D[1], B[0]); const n = FXP.low > 0 ? 4 : 5; for (let i = 1; i < n; i++) pass(down, B[i - 1], B[i]); let last = B[n - 1]; for (let i = n - 2; i >= 0; i--) { up.uniforms.b.value = B[i].texture; pass(up, last, U[i]); last = U[i]; }
+    fin.uniforms.gl.value = last.texture; fin.uniforms.sf.value = D[0].texture; fin.uniforms.asp.value = W / H; pass(fin, main, null); renderer.shadowMap.autoUpdate = sh; I.calls = calls; I.triangles = tr;
+  };
+  const cp = renderer.compile.bind(renderer); renderer.compile = (s, c) => { if (!FXP.on) return cp(s, c); renderer.setRenderTarget(main); const r = cp(s, c); renderer.setRenderTarget(null); return r; };
+  FXP.samples = (n) => { if (main.samples !== n) { main.samples = n; main.dispose(); } };
+}
+/** make a floor wet: it mirrors the lights in front of you, softly, stronger far away */
+export function wet(m, k = 0.5, rough = null) {
+  if (m.userData.wet) return m; m.userData.wet = 1; if (rough !== null) m.roughness = rough; const was = m.onBeforeCompile, key = m.customProgramCacheKey?.bind(m); const uK = { value: k }; m.userData.wetK = uK;
+  m.onBeforeCompile = (s, r) => { was?.call(m, s, r); Object.assign(s.uniforms, { tPrev: WET.tPrev, wetOn: WET.wetOn, wetK: uK }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wVp;').replace('#include <project_vertex>', '#include <project_vertex>\nwVp=mvPosition.xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 wVp;uniform sampler2D tPrev;uniform float wetOn,wetK;uniform mat4 projectionMatrix;\nvec4 wetS(vec3 p){vec4 c=projectionMatrix*vec4(p,1.);vec2 q=c.xy/c.w*.5+.5;float e=step(0.,c.w)*smoothstep(0.,.08,q.x)*smoothstep(1.,.92,q.x)*smoothstep(1.,.9,q.y)*step(0.,q.y);return vec4(min(texture2D(tPrev,clamp(q,.002,.998)).rgb,vec3(9.)),e);}').replace('#include <opaque_fragment>', `if(wetOn>.5){vec3 vd=normalize(-wVp),rn=normalize(mix(normalize(vNormal)*faceDirection,normal,.35)),rd=reflect(-vd,rn);float fr=pow(clamp(1.-dot(rn,vd),0.,1.),4.),up=smoothstep(.6,.9,dot(rn,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz))),far=length(wVp);vec4 s1=wetS(wVp+rd*(2.+far*.25)),s2=wetS(wVp+rd*(6.+far*.8)),s3=wetS(wVp+rd*(16.+far*2.));vec4 s=s1*.3+s2*.4+s3*.3;float w=s1.a*.3+s2.a*.4+s3.a*.3;vec3 rc=(s1.rgb*s1.a*.3+s2.rgb*s2.a*.4+s3.rgb*s3.a*.3)/max(w,.001);outgoingLight=mix(outgoingLight,rc,clamp(wetK*(.22+.95*fr)*up*w,0.,.92));}\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'wet' + (key ? key() : ''); m.needsUpdate = true; return m;
+}
+/** the light of a photo studio for the pods: big white lamps above and at the sides, the colors of this level around */
+export function studioEnv(renderer, q) {
+  const s = new THREE.Scene(), C = (c, k = 1) => new THREE.Color(c).multiplyScalar(k), g = new THREE.SphereGeometry(20, 32, 24), P = g.attributes.position, c = [], a = C(q.top, 0.7), b = C(q.mid, 0.95), d = C(q.low, 0.35), t = new THREE.Color(); for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 20; y > 0 ? t.copy(b).lerp(a, Math.min(1, y * 1.7) ** 0.7) : t.copy(b).multiplyScalar(0.8).lerp(d, Math.min(1, -y * 4)); c.push(t.r, t.g, t.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const lamp = (x, y, z, w, h, col, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: C(col, k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  lamp(-5, 10, -6, 9, 4.5, '#ffffff', 9); lamp(6.5, 8, -7, 2.2, 6, '#ffffff', 7); lamp(-13, 2, -5, 1.6, 9, q.sunC, 7); lamp(13, 1.5, -4, 1.4, 10, q.sunC, 8); lamp(0, 7, 13, 16, 3, q.sunC, 8); lamp(0, -9, -4, 14, 10, '#000000', 1);
+  const pm = new THREE.PMREMGenerator(renderer), r = pm.fromScene(s, 0.012, 0.1, 60); pm.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); return r;
+}

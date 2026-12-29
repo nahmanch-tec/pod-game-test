@@ -1,10 +1,11 @@
 // World 5, Lava Frontier: charcoal bridges over a lava river, basalt columns, a volcano that never sleeps, and 15 dangers.
 // Lava light is orange and stays under the road. Red bands and red marks on the road are always danger. Turquoise is the way through.
 import * as THREE from 'three';
-import { NEW } from './more.js?v=49';
-import { SKIN, spot, heading, fuse, clamp, lerp, smooth, rng } from './world.js?v=49';
-import { gem, stone, tilt, X2 } from './w2.js?v=49';
-import { flat, join, bx, cyl, uvk, vn, block, canvas, long, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH } from './w4.js?v=49';
+import { wet } from './post.js?v=50';
+import { NEW } from './more.js?v=50';
+import { SKIN, spot, heading, fuse, clamp, lerp, smooth, rng } from './world.js?v=50';
+import { gem, stone, tilt, X2 } from './w2.js?v=50';
+import { flat, join, bx, cyl, uvk, vn, block, canvas, long, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH } from './w4.js?v=50';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const DEEP = 8.5;
 /** a tile noise and the lava picture: black crust, with orange and yellow rivers between the plates */
@@ -111,6 +112,7 @@ export function initW5(e) {
   Y.fl3 = basic({ color: new THREE.Color(2.6, 1.9, 0.8), opacity: 0.95, ...D });
   { const R = rng(4), n = 260, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = R() * 48 - 24; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); Y.ash = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.13, color: new THREE.Color(2.4, 1.0, 0.25), map: canvas(32, 32, (c) => { const r = c.createRadialGradient(16, 16, 1, 16, 16, 15); r.addColorStop(0, '#fff'); r.addColorStop(0.4, 'rgba(255,255,255,.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 32, 32); }), transparent: true, depthWrite: false })); Y.ash.frustumCulled = false; Y.ash.visible = false; scene.add(Y.ash); }
   Y.volc = volcano(); Y.volc.visible = false; Y.volc.traverse((m) => { m.frustumCulled = false; }); scene.add(Y.volc);
+  wet(Y.deck, 0.6);
   pieces(kit.K); const old = kit.mat; kit.mat = (mod, m) => (/^w5/.test(mod) ? Y[m] || e.M[m] || old(mod, m) : old(mod, m)); SKIN[5].tile = std({ color: '#8a5a40', map: veil, roughness: 0.05, transparent: true, opacity: 0.42, envMapIntensity: 1.6, depthWrite: false });
   const all = new THREE.Group(), geo = new THREE.BoxGeometry(0.01, 0.01, 0.01); geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(72).fill(1), 3)); for (const m of [...Object.values(Y), SKIN[5].tile]) if (m?.isMaterial) { const o = new THREE.Mesh(geo, m); o.receiveShadow = !m.transparent; all.add(o); } scene.add(all); return () => { all.removeFromParent(); geo.dispose(); };
 }

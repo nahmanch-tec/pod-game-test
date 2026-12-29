@@ -2,8 +2,9 @@
 // Turquoise and magenta are the world. Red is always danger.
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=49';
-import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=49';
+import { wet } from './post.js?v=50';
+import { NEW } from './more.js?v=50';
+import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=50';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 const join = (l) => mergeGeometries(l.map(flat)), bx = (w, h, d, x = 0, y = 0, z = 0, ry = 0) => new THREE.BoxGeometry(w, h, d).rotateY(ry).translate(x, y, z), cyl = (r, l, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, l, n);
@@ -128,6 +129,7 @@ export function initW3(e) {
   Y.ft = fire(); Y.core = new THREE.MeshBasicMaterial({ color: '#dff4ff', map: Y.ft }); Y.hot = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff7a4a').multiplyScalar(1.7), map: Y.ft }); Y.hotS = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff6a3a').multiplyScalar(1.6), opacity: 0.8, side: THREE.DoubleSide, ...D }); Y.zap = new THREE.MeshBasicMaterial({ color: '#ff5a4a', transparent: true }); Y.zapD = new THREE.MeshBasicMaterial({ color: '#ff3a2a', opacity: 0.22, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, ...D }); Y.cone = new THREE.MeshBasicMaterial({ color: '#ff3a22', opacity: 0.12, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, ...D });
   const halo = canvas(128, 128, (c) => { const g = c.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.3, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }); Y.haloM = new THREE.MeshBasicMaterial({ map: halo, color: '#8fd4ff', opacity: 0.9, blending: THREE.AdditiveBlending, fog: false, ...D }); Y.haloS = new THREE.MeshBasicMaterial({ color: '#9fdcff', opacity: 0.22, blending: THREE.AdditiveBlending, ...D }); Y.core.fog = false;
   { const R = rng(4), n = 180, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = R() * 52 - 26; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); Y.dust = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.09, color: '#bffcf4', transparent: true, opacity: 0.8, depthWrite: false })); Y.dust.frustumCulled = false; Y.dust.visible = false; scene.add(Y.dust); }
-  pieces(kit.K); const old = kit.mat; kit.mat = (mod, m) => (/^w3/.test(mod) ? Y[m] || e.M[m] || old(mod, m) : old(mod, m)); SKIN[3].tile = std({ color: '#38d6e6', emissive: '#0a8fb0', emissiveIntensity: 0.5, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.42, envMapIntensity: 1.6, depthWrite: false });
+  wet(Y.road, 0.75);
+  pieces(kit.K); const old = kit.mat; kit.mat = (mod, m) => (/^w3/.test(mod) ? Y[m] || e.M[m] || old(mod, m) : old(mod, m)); SKIN[3].tile = std({ color: '#1a7f96', emissive: '#0a6f98', emissiveIntensity: 0.25, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.42, envMapIntensity: 1.6, depthWrite: false });
   const all = new THREE.Group(), geo = new THREE.BoxGeometry(0.01, 0.01, 0.01); for (const m of [...Object.values(Y), SKIN[3].tile]) if (m?.isMaterial) { const o = new THREE.Mesh(geo, m); o.receiveShadow = !m.transparent; all.add(o); } scene.add(all); return () => { all.removeFromParent(); geo.dispose(); };
 }
