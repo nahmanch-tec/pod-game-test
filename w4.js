@@ -2,9 +2,9 @@
 // Ice and snow are the world. Red bands on the ice are always danger.
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW, LOOK } from './more.js?v=48';
-import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=48';
-import { gem, stone, tilt, X2 } from './w2.js?v=48';
+import { NEW, LOOK } from './more.js?v=49';
+import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=49';
+import { gem, stone, tilt, X2 } from './w2.js?v=49';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 const join = (l) => mergeGeometries(l.map(flat)), bx = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), cyl = (r, l, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, l, n);
@@ -117,3 +117,4 @@ export function initW4(e) {
   pieces(kit.K); const old = kit.mat; kit.mat = (mod, m) => (/^w4/.test(mod) ? Y[m] || e.M[m] || old(mod, m) : old(mod, m)); SKIN[4].tile = std({ color: '#d8f2ff', map: im, roughness: 0.04, transparent: true, opacity: 0.72, envMapIntensity: 1.9, depthWrite: false });
   const all = new THREE.Group(), geo = new THREE.BoxGeometry(0.01, 0.01, 0.01); geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(72).fill(1), 3)); for (const m of [...Object.values(Y), SKIN[4].tile]) if (m?.isMaterial) { const o = new THREE.Mesh(geo, m); o.receiveShadow = !m.transparent; all.add(o); } scene.add(all); return () => { all.removeFromParent(); geo.dispose(); };
 }
+export { flat, join, bx, cyl, uvk, H, vn, block, canvas, long, wheel, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH };
