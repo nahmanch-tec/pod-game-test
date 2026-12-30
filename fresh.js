@@ -3,8 +3,8 @@
 // They take the place of an old danger, so a level never gets more traps than before.
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=72';
-import { fuse, clamp, lerp, smooth, rng } from './world.js?v=72';
+import { NEW } from './more.js?v=73';
+import { fuse, clamp, lerp, smooth, rng } from './world.js?v=73';
 const PI = Math.PI, V3 = THREE.Vector3; let E;
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 const join = (l) => mergeGeometries(l.map(flat)), bx = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), cyl = (r, l, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, l, n);
