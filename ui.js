@@ -1,5 +1,5 @@
-import { KITS, BOOSTS, UP } from './guns.js?v=84';
-import { HELMETS, OUTFITS } from './wear.js?v=84';
+import { KITS, BOOSTS, UP } from './guns.js?v=85';
+import { HELMETS, OUTFITS } from './wear.js?v=85';
 /* All the screens outside the race: home, worlds, levels, win, lose, shop, garage, daily gift.
    Drawn on a stage 390 high, then made bigger or smaller for the phone. */
 const I = (n) => `a/ui/${n}.webp`, num = (n) => Math.round(n).toLocaleString('en-US');
@@ -39,7 +39,7 @@ export function initUI({ save, keep, LEVELS, ITEMS, PRICE, snd, act }) {
   const X = {
     menu() {
       const n = next(), nav = (a, ic, t, tag, label = '') => b(a, '', `${ic}<span>${t}</span>${tag === true ? '<em>1</em>' : tag ? `<em class="tag">${tag}</em>` : ''}`, label, 'nav'), i = (p) => sv(p, 26, ln(2));
-      return `<img class="bg hero" src="${I('hero5')}" alt="" style="object-position:85% 50%"><i class="bg" style="background:linear-gradient(0deg,rgba(8,6,24,.45) 0%,rgba(8,6,24,0) 26%)"></i><div class="in full">
+      return `<img class="bg hero" src="${I('hero5')}" alt="" style="object-position:85% 50%"><div class="in full">
 <div style="position:absolute;left:var(--ml);top:max(8px,var(--mt));display:flex;gap:10px">${b('shop:coins', 'background:none;padding-left:0', COIN(16) + num(save.coins) + '<i class="plus"></i>', num(save.coins) + ' coins, get more', 'purse')}${b('shop:gems', 'background:none', GEM(16) + num(save.gems) + '<i class="plus"></i>', num(save.gems) + ' crystals, get more', 'purse')}</div>
 ${b('opt', 'position:absolute;right:var(--mr);top:max(14px,var(--mt));background:rgba(12,10,28,.82);color:#fff', sv('<path d="M4 7H11M17 7H20M4 17H7M13 17H20"/><circle cx="14" cy="7" r="2.800"/><circle cx="10" cy="17" r="2.800"/>', 24, ln(2.2)), 'Settings', 'round')}
 <div style="position:absolute;left:var(--ml);top:calc(50% - 137px + var(--mt) / 2);width:320px;pointer-events:none;text-align:left"><h1 class="logo" aria-label="RacePod"><svg width="320" height="66" viewBox="0 0 320 66" aria-hidden="true" style="margin-left:0;transform:translateX(-10px)"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#ffc23a"/><stop offset=".85" stop-color="#f08410"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#dfe3ee"/></linearGradient></defs>${[['#0b0c22', '#0b0c22', 9, 5], ['#d8330f', '#d8330f', 1.5, 4], ['#0b0c22', '#0b0c22', 4, 0], ['url(#lg2)', 'url(#lg1)', 0, 0]].map(([a, c, w, y]) => `<text x="313" y="${54 + y}" text-anchor="end" textLength="304" lengthAdjust="spacingAndGlyphs" style="font:italic 900 70px Fig;letter-spacing:-2px" stroke-width="${w}" stroke-linejoin="round" ${w ? `stroke="${a}"` : ''}><tspan fill="${a}">RACE</tspan><tspan fill="${c}">POD</tspan></text>`).join('')}</svg></h1><p style="margin:1px 0 0;font-size:24px;font-weight:800;text-shadow:-1px -1px 0 #0b0c22,1px -1px 0 #0b0c22,-1px 1px 0 #0b0c22,1px 2px 0 #0b0c22,0 3px 8px rgba(0,0,0,.7)">Don't be last.</p></div>
