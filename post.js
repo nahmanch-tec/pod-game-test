@@ -1,7 +1,7 @@
 // The camera of the game: the race is painted with real light values first, then glow, wet reflections, speed and film colors are added.
 // Everything goes through renderer.render, so the race, the small window, the videos and the tests all get the same picture.
 import * as THREE from 'three';
-export const FXP = { on: true, speed: { value: 0 }, bloom: { value: 0.6 }, vig: { value: 0.3 }, tint: { value: new THREE.Color(1, 1, 1) }, sat: { value: 1 }, hit: { value: 0 }, low: 0, movers: [], shutter: { value: 0.3 }, crisp: { value: 0.3 }, ray: { value: 0 }, sunP: { value: new THREE.Vector2(0.5, 0.6) } };
+export const FXP = { on: true, speed: { value: 0 }, bloom: { value: 0.5 }, vig: { value: 0.3 }, tint: { value: new THREE.Color(1, 1, 1) }, sat: { value: 1 }, hit: { value: 0 }, low: 0, movers: [], shutter: { value: 0.05 }, crisp: { value: 0.45 }, ray: { value: 0 }, sunP: { value: new THREE.Vector2(0.5, 0.6) } };
 /** what a wet floor sees: the last picture, soft */
 export const WET = { tPrev: { value: null }, wetOn: { value: 0 } };
 export function initPost(renderer, scene, cam) {
@@ -24,14 +24,14 @@ void main(){vec3 c=tm(texture2D(a,u).rgb);if(!(c.r+c.g+c.b<4.))c=vec3(1.);vec3 y
  m1/=9.;vec3 sd=sqrt(max(m2/9.-m1*m1,0.));vec3 v=was(u+bo,bz);vec2 q=u+v.xy;float sp=length(v.xy/px);
  if(live<.5||q.x<0.||q.y<0.||q.x>1.||q.y>1.){gl_FragColor=vec4(it(c),v.z);return;}
  vec3 h=yc(tm(hist(q))),e=sd*mix(1.35,1.,min(1.,sp*.03))+.004;vec3 d=h-m1,k=abs(d/e);float mx=max(k.x,max(k.y,k.z));if(mx>1.)h=m1+d/mx;
- /* a calm weight: bright sparks do not win */float wn=mix(.09,.16,min(1.,sp*.02)),w1=wn/(1.+y.x),w2=(1.-wn)/(1.+h.x);vec3 r=rg((y*w1+h*w2)/(w1+w2));gl_FragColor=vec4(it(clamp(r,0.,.985)),v.z);}`, { hs: { value: null }, ...MU });
+ /* a calm weight: bright sparks do not win */float wn=mix(.09,.6,smoothstep(8.,42.,sp)),w1=wn/(1.+y.x),w2=(1.-wn)/(1.+h.x);vec3 r=rg((y*w1+h*w2)/(w1+w2));gl_FragColor=vec4(it(clamp(r,0.,.985)),v.z);}`, { hs: { value: null }, ...MU });
   const pick = mk('uniform float th;void main(){vec3 c=texture2D(a,u).rgb*th;float m=max(c.r,max(c.g,c.b)),k=max(0.,m-1.05);k=k*k/(k+.55);gl_FragColor=vec4(c/max(m,1e-4)*min(k,7.),1.);}', { th: { value: 1 } }), up = mk('uniform sampler2D b;void main(){vec3 c=texture2D(a,u).rgb*4.;c+=(texture2D(a,u+vec2(px.x,0)).rgb+texture2D(a,u-vec2(px.x,0)).rgb+texture2D(a,u+vec2(0,px.y)).rgb+texture2D(a,u-vec2(0,px.y)).rgb)*2.;c+=texture2D(a,u+px).rgb+texture2D(a,u-px).rgb+texture2D(a,u+vec2(px.x,-px.y)).rgb+texture2D(a,u+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(texture2D(b,u).rgb+c/16.*.95,1.);}', { b: { value: null } });
   const fin = mk(`uniform float shutter;${WAS}
 uniform sampler2D gl,sf;uniform float crisp,speed,bloom,vig,sat,hit,asp,ray;uniform vec3 tint;uniform vec2 sunP;
 void main(){vec2 q=u-.5,r=q*vec2(asp,1.);float d=dot(r,r);vec3 c=texture2D(a,u).rgb;
  /* crisp: small details stay clear on a phone and at full speed */{vec3 n=min(texture2D(a,u+vec2(0.,px.y)).rgb,vec3(40.)),e=min(texture2D(a,u+vec2(px.x,0.)).rgb,vec3(40.)),s=min(texture2D(a,u-vec2(0.,px.y)).rgb,vec3(40.)),w=min(texture2D(a,u-vec2(px.x,0.)).rgb,vec3(40.));vec3 lo=min(c,min(min(n,e),min(s,w))),hi=max(c,max(max(n,e),max(s,w))),r2=clamp(c+(c-(n+e+s+w)*.25)*crisp,lo,hi);c=r2;}
  /* real motion blur: each point smears only as far as it really moved. The pods stay sharp, and never smear into the road */
- vec4 me=texture2D(a,u);vec3 vv=was(u,texture2D(dp,u).r);vec2 mb=vv.xy*shutter*live*(1.+speed*.8);float ml=length(mb*vec2(asp,1.));mb*=min(1.,.022/max(ml,1e-5));ml=min(ml,.022);if(vv.z>.5&&ml>px.y*1.2){float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5,t=1.;vec3 s=c;for(int i=-4;i<=4;i++){if(i==0)continue;vec2 q3=u+mb*((float(i)+j)/8.);if(q3.x<0.||q3.y<0.||q3.x>1.||q3.y>1.)continue;vec4 z=texture2D(a,q3);float w=step(.5,z.a);s+=min(z.rgb,vec3(20.))*w;t+=w;}c=s/t;}
+ vec4 me=texture2D(a,u);vec3 vv=was(u,texture2D(dp,u).r);vec2 mb=vv.xy*shutter*live*(1.+speed*.8);float ml=length(mb*vec2(asp,1.));mb*=min(1.,.0045/max(ml,1e-5));ml=min(ml,.0045);if(vv.z>.5&&ml>px.y*1.2){float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5,t=1.;vec3 s=c;for(int i=-4;i<=4;i++){if(i==0)continue;vec2 q3=u+mb*((float(i)+j)/8.);if(q3.x<0.||q3.y<0.||q3.x>1.||q3.y>1.)continue;vec4 z=texture2D(a,q3);float w=step(.5,z.a);s+=min(z.rgb,vec3(20.))*w;t+=w;}c=s/t;}
  if(ray>.01){vec2 st=(sunP-u)*.055;vec2 q2=u+st*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 rs=vec3(0.);float wt=1.;for(int i=0;i<16;i++){vec3 z=min(texture2D(sf,clamp(q2,.002,.998)).rgb,vec3(6.));float l=max(z.r,max(z.g,z.b));rs+=z*smoothstep(1.1,2.6,l)*wt;wt*=.93;q2+=st;}c+=rs*ray*.055*exp(-length((sunP-u)*vec2(asp,1.))*1.1);}
  vec3 b=texture2D(gl,u).rgb;c+=b*bloom/toneMappingExposure;c*=tint;c*=1.-vig*smoothstep(.12,.95,d);c=mix(c,c*vec3(1.5,.45,.4),hit*smoothstep(.08,.6,d));if(!(c.r+c.g+c.b<1e5))c=vec3(1.);gl_FragColor=vec4(max(c,0.),1.);
 #include <tonemapping_fragment>

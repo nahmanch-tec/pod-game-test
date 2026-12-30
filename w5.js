@@ -1,12 +1,12 @@
 // World 5, Lava Frontier: charcoal bridges over a lava river, basalt columns, a volcano that never sleeps, and 15 dangers.
 // Lava light is orange and stays under the road. Red bands and red marks on the road are always danger. Turquoise is the way through.
-import { terra, TT } from './terra.js?v=70';
+import { terra, TT } from './terra.js?v=71';
 import * as THREE from 'three';
-import { wet } from './post.js?v=70';
-import { NEW } from './more.js?v=70';
-import { SKIN, spot, heading, fuse, clamp, lerp, smooth, rng } from './world.js?v=70';
-import { gem, stone, tilt, X2 } from './w2.js?v=70';
-import { flat, join, bx, cyl, uvk, vn, block, canvas, long, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH } from './w4.js?v=70';
+import { wet } from './post.js?v=71';
+import { NEW } from './more.js?v=71';
+import { SKIN, spot, heading, fuse, clamp, lerp, smooth, rng } from './world.js?v=71';
+import { gem, stone, tilt, X2 } from './w2.js?v=71';
+import { flat, join, bx, cyl, uvk, vn, block, canvas, long, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH } from './w4.js?v=71';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const DEEP = 8.5;
 /** a tile noise and the lava picture: black crust, with orange and yellow rivers between the plates */
@@ -36,7 +36,7 @@ function pieces(K) {
 
 /* ---------- the river of lava and its black banks, made in pieces while you fly */
 const deep = (L, s) => { let d = DEEP; for (const r of L.rooms) if (['air', 'cloud', 'warp'].includes(r.t)) d = Math.max(d, DEEP + 10 * smooth((s - r.s0 + 10) / 30) * smooth((r.s1 + 10 - s) / 30)); return d; };
-function bankAt(L, side, s, v, out) { const u = wide(L, side, s) - 1 + v ** 1.4 * 190, a = s * 0.017 + side * 31, r = 1 - Math.abs(vn(a * 1.3 + 5, v * 3 + side)), q = 1 - Math.abs(vn(a * 3.7 + 2, v * 8)), k = smooth(v / 0.8), h = -2.5 + 12 * smooth(v * 5) + k * (12 + 34 * r * r + 18 * q * q) * (0.8 + 0.4 * vn(a * 0.5, side * 7)) + 3 * vn(a * 9, v * 17) * smooth(v * 5); return spot(L.path, null, s, side * u, h - deep(L, s), out); }
+function bankAt(L, side, s, v, out) { const u = wide(L, side, s) - 1 + v ** 1.4 * 190, a = s * 0.017 + side * 31, r = 1 - Math.abs(vn(a * 1.3 + 5, v * 3 + side)), q = 1 - Math.abs(vn(a * 3.7 + 2, v * 8)), k = smooth(v / 0.8), h = -2.5 + 12 * smooth(v * 5) + k * (14 + 58 * r * r * r + 30 * q * q * q) * (0.8 + 0.4 * vn(a * 0.5, side * 7)) + 3 * vn(a * 9, v * 17) * smooth(v * 5); return spot(L.path, null, s, side * u, h - deep(L, s), out); }
 function chunk(L, n) {
   const g = new THREE.Group(), s0 = n * CH, v = new V3(), M = NV + 1; g.n = n;
   for (const side of [-1, 1]) { const p = [], uv = [], ix = []; for (let i = 0; i <= NS; i++) for (let j = 0; j <= NV; j++) { const s = s0 + (i / NS) * CH; bankAt(L, side, s, j / NV, v); p.push(v.x, v.y, v.z); uv.push(s / 16, (j / NV) * 12); if (i && j) { const b = i * M + j, a = b - M; side > 0 ? ix.push(a - 1, a, b - 1, b - 1, a, b) : ix.push(a - 1, b - 1, a, b - 1, b, a); } } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); o.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); o.setIndex(ix); const f = o.toNonIndexed(); f.computeVertexNormals(); o.dispose(); g.add(new THREE.Mesh(f, Y.hill)); }
@@ -114,7 +114,7 @@ export function initW5(e) {
   { const R = rng(4), n = 260, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = R() * 48 - 24; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); Y.ash = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.13, color: new THREE.Color(2.4, 1.0, 0.25), map: canvas(32, 32, (c) => { const r = c.createRadialGradient(16, 16, 1, 16, 16, 15); r.addColorStop(0, '#fff'); r.addColorStop(0.4, 'rgba(255,255,255,.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 32, 32); }), transparent: true, depthWrite: false })); Y.ash.frustumCulled = false; Y.ash.visible = false; scene.add(Y.ash); }
   Y.volc = volcano(); Y.volc.visible = false; Y.volc.traverse((m) => { m.frustumCulled = false; }); scene.add(Y.volc);
   /* black lava stone, still hot inside */ for (const m of [Y.hill, Y.rock, Y.deck, Y.cave, Y.pipe]) { m.map = m.normalMap = null; } Y.hill.emissiveIntensity = 0.05; Y.cave.emissiveMap = null; Y.cave.emissive.set('#000000');
-  terra(Y.hill, { map: 'lava', det: 'rock', big: 58, small: 12, bump: 2.0, bump2: 1.2, band: 0.22, vein: '#ff4a08', veinK: 3.4, veinW: 0.3, r0: 0.55, r1: 0.95 }); for (const m of [Y.rock, Y.pipe]) terra(m, { map: 'rock', big: 16, small: 5, bump: 1.7, bump2: 1.1, band: 0.3, vein: '#ff4a08', veinK: 1.7, veinW: 0.15, r0: 0.35, r1: 0.9 }); terra(Y.cave, { map: 'lava', det: 'rock', big: 24, small: 6, bump: 1.8, bump2: 1.0, band: 0.2, vein: '#ff4a08', veinK: 3.2, veinW: 0.27, r0: 0.3, r1: 0.85 }); terra(Y.deck, { map: 'lava', det: 'rock', big: 17, small: 4.2, bump: 0.55, bump2: 0.42, band: 0, vein: '#ff4a08', veinK: 1.0, veinW: 0.2, r0: 0.16, r1: 0.6, cav: 0.55 });
+  terra(Y.hill, { map: 'rock', det: 'lava', big: 66, small: 15, bump: 2.3, bump2: 0.8, band: 0.3, cav: 0.9, vein: '#ff4a08', veinK: 3.6, veinW: 0.24, r0: 0.4, r1: 0.95, high: 1, cliff: 0.85, glow: '#ff4408', glowK: 0.2, topK: 0.55, top: '#1c1614' }); for (const m of [Y.rock, Y.pipe]) terra(m, { map: 'rock', big: 16, small: 5, bump: 1.7, bump2: 1.1, band: 0.3, vein: '#ff4a08', veinK: 1.7, veinW: 0.15, r0: 0.35, r1: 0.9 }); terra(Y.cave, { map: 'lava', det: 'rock', big: 24, small: 6, bump: 1.8, bump2: 1.0, band: 0.2, vein: '#ff4a08', veinK: 3.2, veinW: 0.27, r0: 0.3, r1: 0.85 }); terra(Y.deck, { map: 'lava', det: 'rock', big: 17, small: 4.2, bump: 0.55, bump2: 0.42, band: 0, vein: '#ff4a08', veinK: 1.0, veinW: 0.2, r0: 0.16, r1: 0.6, cav: 0.55 });
   wet(Y.deck, 0.6);
   pieces(kit.K); const old = kit.mat; kit.mat = (mod, m) => (/^w5/.test(mod) ? Y[m] || e.M[m] || old(mod, m) : old(mod, m)); SKIN[5].tile = std({ color: '#8a5a40', map: veil, roughness: 0.05, transparent: true, opacity: 0.42, envMapIntensity: 1.6, depthWrite: false });
   const all = new THREE.Group(), geo = new THREE.BoxGeometry(0.01, 0.01, 0.01); geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(72).fill(1), 3)); for (const m of [...Object.values(Y), SKIN[5].tile]) if (m?.isMaterial) { const o = new THREE.Mesh(geo, m); o.receiveShadow = !m.transparent; all.add(o); } scene.add(all); return () => { all.removeFromParent(); geo.dispose(); };
