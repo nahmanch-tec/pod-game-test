@@ -1,24 +1,24 @@
-import { initUI, STAGE } from './ui.js?v=78';
+import { initUI, STAGE } from './ui.js?v=79';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=78';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=78';
-import * as snd from './audio.js?v=78';
-import { initW2 } from './w2.js?v=78';
-import { initW3 } from './w3.js?v=78';
-import { initW4 } from './w4.js?v=78';
-import { initW5 } from './w5.js?v=78';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=78';
-import { initGuns } from './guns.js?v=78';
-import { initHunter } from './hunter.js?v=78';
-import { initFoes, FOES } from './foes.js?v=78';
-import { initPodium } from './podium.js?v=78';
-import { initWear } from './wear.js?v=78';
-import { buttonsPage, stagePage } from './first.js?v=78';
-import { initW1, CITY } from './w1.js?v=78';
-import { initFresh, freshen } from './fresh.js?v=78';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=78';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=79';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=79';
+import * as snd from './audio.js?v=79';
+import { initW2 } from './w2.js?v=79';
+import { initW3 } from './w3.js?v=79';
+import { initW4 } from './w4.js?v=79';
+import { initW5 } from './w5.js?v=79';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=79';
+import { initGuns } from './guns.js?v=79';
+import { initHunter } from './hunter.js?v=79';
+import { initFoes, FOES } from './foes.js?v=79';
+import { initPodium } from './podium.js?v=79';
+import { initWear } from './wear.js?v=79';
+import { buttonsPage, stagePage } from './first.js?v=79';
+import { initW1, CITY } from './w1.js?v=79';
+import { initFresh, freshen } from './fresh.js?v=79';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=79';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -220,8 +220,8 @@ const cache_ = {}, def = () => LEVELS[G.L]; let senv = null, senvK = ''; const G
 function podLight(q) { if (senvK === q.top + q.mid || !pod) return; senvK = q.top + q.mid; const was = senv; senv = studioEnv(renderer, q); for (const m of GLOSS()) m.envMap = senv.texture; was?.dispose(); }
 /* Nate, December 29: "so many traps, reduce seriously". Only one trap (or one pair) stays in each stretch of road; the big show pieces stay */
 function thin(L, i) { const d = LEVELS[i], far = d.learn ? 165 : d.endless ? 125 : [0, 140, 132, 126, 120, 114][+d.id[0]] || 140, show = (o) => (NEW[o.k] && !NEW[o.k].shapes) || o.k === 'tower' || o.k === 'giant'; const last = new Map(); let n = 0; L.obs = L.obs.filter((o) => { if (show(o)) return true; const k = o.L || 'main', q = last.get(k); if (q !== undefined && o.s - q < 2.5) return true; if (q !== undefined && o.s - q < (o.L ? 105 : far)) return false; last.set(k, o.s); n++; return true; }); L.traps = n; }
-Level.prep = (L) => { thin(L, LEVELS.findIndex((l) => l.id === L.def.id)); freshen(L); };
-function toLevel(i, seed) { if (lvl && lvl.def.id === LEVELS[i].id && !seed) return; lvl?.dispose(); G.L = i; podLight(LOOK[LEVELS[i].sky[0][1]]); lvl = new Level(makeLevel({ ...LEVELS[i], seed: seed || LEVELS[i].seed }), kit, M, scene); CITY.show(!lvl.def.world); for (const p of puffs) p.s = -999; { const T = lvl.def.tint, w = lvl.def.world === 5 ? '#5a4a42' : lvl.def.world === 4 ? '#b8e4fa' : lvl.def.world === 3 ? T?.steel || '#6a7682' : lvl.def.world ? T?.rock || '#6a5ea0' : '#ddd8ce', c = new THREE.Color(); for (let q = 0; q < DB.n; q++) DB.m.setColorAt(q, c.set(q % 4 === 0 ? '#e0351c' : w)); DB.m.instanceColor.needsUpdate = true; } }
+Level.prep = (L) => { if (L.def.id === 'ON') return; thin(L, LEVELS.findIndex((l) => l.id === L.def.id)); freshen(L); };
+function toLevel(i, seed, D) { if (!D && lvl && lvl.def.id === LEVELS[i].id && !seed) return; lvl?.dispose(); G.L = i; podLight(LOOK[(D || LEVELS[i]).sky[0][1]]); lvl = new Level(D || makeLevel({ ...LEVELS[i], seed: seed || LEVELS[i].seed }), kit, M, scene); CITY.show(!lvl.def.world); for (const p of puffs) p.s = -999; { const T = lvl.def.tint, w = lvl.def.world === 5 ? '#5a4a42' : lvl.def.world === 4 ? '#b8e4fa' : lvl.def.world === 3 ? T?.steel || '#6a7682' : lvl.def.world ? T?.rock || '#6a5ea0' : '#ddd8ce', c = new THREE.Color(); for (let q = 0; q < DB.n; q++) DB.m.setColorAt(q, c.set(q % 4 === 0 ? '#e0351c' : w)); DB.m.instanceColor.needsUpdate = true; } }
 function reset(first) {
   Object.assign(G, { s: 24, u: 0, y: MID, tu: 0, ty: MID, vu: 0, vy: 0, v: 28, vb: 39, t: 0, w: 0, lane: null, boost: 0.7, hold: false, free: 0, coins: 0, cr: 0, ko: 0, mult: 1, multT: 0, best: 1, score: 0, sh: 0, mag: 0, slow: 0, clue: 0, chain: 0, chainT: 0, inv: 1, prize: false, gap: 34, heat: 0, rk: 0, rollT: 0, ts: 1, slowmo: 0, pace: 24, outT: def().out + 3, outN: 0, near: 0, press: 0, held: 0, burst: 0, used: {}, tip: 0, hiS: -99, af: 0, vmax: 0, smash: 0, close_: 99, lives: 0, camS: null, intro: first ? 2.3 : 0, log: [], pip: 0, shake: 0, said: 0, warned: false, warp: false }); BE.t = 0; BE.next = def().beam; for (const m of MS) m.on = false; Object.assign(G, { rk: def().world > 1 ? 2 : 0, atk: null, tgt: 0, stun: 0, hitT: 0, rec: 0, go: 0, rub: 0, dmg: 0, cool: 0, slamIn: 13, shotIn: 24 }); for (const r of RV.l) r.slam = false;
   for (const o of lvl.obs) { o.t0 = undefined; o.md = 9; o.done = o.warned = o.gone = o.touch = o.land = o.seen = o.blk = false; o.brk = o.bt = 0; o.fu = o.hs = undefined; } for (const c of lvl.coins) { c.got = c.fly = false; if (c.p0) c.p.copy(c.p0); } for (const r of lvl.rings) { r.done = r.gone = false; } for (const i of lvl.items) i.got = false;
@@ -278,7 +278,7 @@ function hitTest(dt) {
   }
 }
 export function step(rdt) {
-  G.clock += rdt; if (!lvl) return; const run = G.mode === 'run', S = def(); if (G.slowmo > 0) G.slowmo -= rdt; G.ts += ((G.slowmo > 0 ? 0.28 : G.mode === 'lost' ? 0.35 : 1) - G.ts) * (rdt ? 1 - Math.exp(-rdt / 0.05) : 0); const dt = rdt * G.ts, ez = (t) => 1 - Math.exp(-dt / t);
+  G.clock += rdt; if (!lvl) return; if (ON?.on) return ON.step(rdt); const run = G.mode === 'run', S = def(); if (G.slowmo > 0) G.slowmo -= rdt; G.ts += ((G.slowmo > 0 ? 0.28 : G.mode === 'lost' ? 0.35 : 1) - G.ts) * (rdt ? 1 - Math.exp(-rdt / 0.05) : 0); const dt = rdt * G.ts, ez = (t) => 1 - Math.exp(-dt / t);
   if (run) {
     G.t += dt; G.w += dt * (G.slow > 0 ? 0.4 : 1); for (const k of ['slow', 'mag', 'clue', 'free', 'burst', 'inv', 'chainT', 'heat', 'rollT', 'multT', 'intro', 'pip']) if (G[k] > 0) G[k] = Math.max(0, G[k] - dt); if (G.chainT <= 0) G.chain = 0; if (G.multT <= 0 && G.mult > 1) { G.mult = 1; hud(); }
     const warp = lvl.warps.some((q) => G.s > q.s0 + 2 && G.s < q.s1 - 4), fast = G.burst > 0 || G.free > 0 || warp; G.boost = Math.min(1, G.boost + dt / 50); auto(); if (fast && !G.fast) { snd.play.boost(); buzz(12); G.shake = Math.max(G.shake, 0.3); } G.fast = fast; if (warp !== G.warp) { G.warp = warp; flash('white'); if (warp) { snd.play.warp(); toast('WARP', 1); } else snd.play.giant(); }
@@ -429,7 +429,7 @@ function mapDraw() {
 /* small window: see how the hunter takes the last one */
 function pipDraw() { if (!(G.pip > 0) || !save.opt.cam || G.mode !== 'run') return; const e = $('pip'), b = { width: e.offsetWidth, height: e.offsetHeight }; if (!b.width) return; const r = G.pipR, h = heading(lvl.path, r.lane, G.pipS); pipCam.aspect = b.width / b.height; pipCam.updateProjectionMatrix(); const pp = HU.g.position.clone(), pv = HU.g.visible; HU.g.visible = true; HU.g.position.set(r.p.x - Math.sin(h) * (1 + 3.5 * clamp(G.pip - 0.7, 0, 1)), r.p.y + 0.6, r.p.z - Math.cos(h) * (1 + 3.5 * clamp(G.pip - 0.7, 0, 1))); pipCam.position.set(r.p.x + Math.sin(h + 0.5) * 11, r.p.y + 1.5, r.p.z + Math.cos(h + 0.5) * 11); pipCam.lookAt(r.p); const x = e.offsetLeft, y = H - e.offsetTop - b.height; renderer.setScissorTest(true); renderer.setScissor(x, y, b.width, b.height); renderer.setViewport(x, y, b.width, b.height); renderer.shadowMap.autoUpdate = false; renderer.render(scene, pipCam); renderer.shadowMap.autoUpdate = true; renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); HU.g.position.copy(pp); HU.g.visible = pv; }
 minDraw();
-let shN = false, shLow = 0; const vd_ = new THREE.Vector3(), paint = () => { { const run = G.mode === 'run', k = run ? (G.fast ? 0.75 : 0) : 0; FXP.speed.value += (k - FXP.speed.value) * (TEST ? 0.5 : 0.08); if (lvl) { const h = Math.atan2(cam.getWorldDirection(vd_).x, vd_.z); for (const m of GLOSS()) m.envMapRotation.y = -h; } } { const q = PO?.scene(); if (q) { FXP.speed.value = 0; renderer.render(q, cam); PG?.place(); return; } } /* a slow phone draws the shadows only every second picture */ renderer.shadowMap.autoUpdate = !(shLow && (shN = !shN)); renderer.render(scene, cam); renderer.shadowMap.autoUpdate = true; perf.c = renderer.info.render.calls; perf.k = renderer.info.render.triangles; pipDraw(); mapDraw(); };
+let ON = null, shN = false, shLow = 0; const vd_ = new THREE.Vector3(), paint = () => { { const run = G.mode === 'run', k = run ? (G.fast ? 0.75 : 0) : 0; FXP.speed.value += (k - FXP.speed.value) * (TEST ? 0.5 : 0.08); if (lvl) { const h = Math.atan2(cam.getWorldDirection(vd_).x, vd_.z); for (const m of GLOSS()) m.envMapRotation.y = -h; } } { const q = PO?.scene(); if (q) { FXP.speed.value = 0; renderer.render(q, cam); PG?.place(); return; } } /* a slow phone draws the shadows only every second picture */ renderer.shadowMap.autoUpdate = !(shLow && (shN = !shN)); renderer.render(scene, cam); renderer.shadowMap.autoUpdate = true; perf.c = renderer.info.render.calls; perf.k = renderer.info.render.triangles; pipDraw(); mapDraw(); };
 /* ---------- the clock, and the speed test */
 const perf = { n: 0, t: 0, slow: 0, all: 0, allT: 0, c: 0, k: 0 }; const perfText = () => `Speed test: ${Math.round(perf.all / Math.max(0.1, perf.allT))} pictures per second, ${perf.c} calls, ${Math.round(perf.k / 1000)}k triangles, sharpness ${PR.toFixed(2)}`;
 /* a slow phone: first the hidden costs go down, the sharpness goes down last and never far; if a step does not help (the phone itself is set to 30), the best picture comes back */
@@ -448,6 +448,13 @@ if (!TEST && !FILM) { size(); G.mode = 'menu'; show('menu'); $('load').hidden = 
 load().then(() => { booted = true; if (TRY) { for (const l of LEVELS.slice(0, TRY - 1)) save.st[l.id] = 3; save.last = TRY - 1; } size(); toLevel(0); home(STAGE.includes(cur) ? cur : 'menu'); try { tune1(); } catch { /* waits for a touch */ } /* the home page is a picture: show it now, and get the 3D ready behind it */ if (TEST) { renderer.compile(scene, cam); warmed(); FO.start(); } else ready3 = renderer.compileAsync(scene, cam).then(() => warmed(), () => warmed()).then(() => { ready3 = null; }); $('load').hidden = true; setTimeout(() => FO.start(), 900); tapStart(); for (const f of bootW.splice(0)) f(); requestAnimationFrame(frame); }).catch((e) => { console.error(e); $('load').hidden = false; $('loadT').textContent = 'The game could not load. Please close it and open it again.'; $('bar').style.width = 0; });
 /* the winners stage is built on a quiet page, never during a race */
 if (!TEST && !FILM) { const t = setInterval(() => { if (!booted || ready3 || !PO || document.hidden || !['menu', 'how'].includes(G.mode)) return; clearInterval(t); PO.warm([meSpec(), FOES[0], FOES[1]]).then((w) => { const go = () => { if (!['menu', 'how', 'pause'].includes(G.mode)) return setTimeout(go, 400); if (PG) return; renderer.render(PO.ground(), cam); paint(); w.visible = false; }; go(); }); }, 700); }
+/* the online test: only with ?online in the address */
+async function online() { const { initOnline, DEF } = await import('./online.js?' + Date.now()); if (ON?.on) return; if (!ON) { const fl = new V3(), fv = new V3(); ON = initOnline({ G, scene, cam, RV, snd, M, save, keep, at, pad, buzz, pos, pod: () => pod, level: () => lvl, fx: { burst, explode }, mid: MIDP, cityTick: (l, s) => CITY.tick(l, s), wear: (a, b, c) => WR.tick(a, b, c), tail: tailTick, ready: (f) => (ready3 ? ready3.then(f) : f()), home: () => { ON.close(); lvl.dispose(); lvl = null; toLevel(0); G.mode = 'menu'; HU.g.visible = false; home(); },
+    flame: (p, h, v) => { fl.set(pos.x - Math.sin(h) * 1.4, pos.y - 0.1, pos.z - Math.cos(h) * 1.4); puff(fl, fv.set(Math.sin(h) * v * 0.45 + rnd(1.5), rnd(1), Math.cos(h) * v * 0.45 + rnd(1.5)), 0.24, 0.4, 0.95, FIRE[1], FIRE[2], 0.16, 0, 1.6, 0.4); },
+    world: (dt, me) => { fxTick(dt); sparkTick(dt); debrisTick(dt); boomTick(dt); setSky(def().sky, 0, 0); CITY.live(lvl, me.near ?? 0, dt, CUR, X_sd()); if (CITY.on) skyT(CITY.noise, dt); linesTick(dt, me.bo > 0 ? 0.6 : 0); RUN.value.set(me.near ?? 0, me.h, Math.abs(me.u) < 8 ? 1 : 0.15, 0); hp.set(Math.round((me.x + Math.sin(me.h) * 26) / 4) * 4, Math.round(me.y / 4) * 4, Math.round((me.z + Math.cos(me.h) * 26) / 4) * 4); sun.target.position.copy(hp); sun.position.copy(hp).addScaledVector(sunDir, 95); sun.target.updateMatrixWorld(); } }); }
+  letGo(); show(null); $('hud').hidden = true; for (const r of RV.l) hide(r); for (const k in RV.m) RV.m[k].instanceMatrix.needsUpdate = true; RV.tail.instanceMatrix.needsUpdate = true; HU.g.visible = false; HU.l.intensity = 0; HU.arms(false); clueG.visible = false; puffs.forEach((p) => { p.s = -999; p.o.visible = false; }); trail.length = 0; toLevel(0, 0, DEF); { const b = new THREE.Box3(), v = new V3(); for (let s = 0; s < 1920; s += 20) b.expandByPoint(spot(lvl.path, null, s, 0, 0, v)); b.getCenter(MIDP); ON.open(); } }
+const MIDP = new V3();
+if (/[?&]online/.test(location.search) && !FILM) { const go = () => (booted && !ready3 && PO ? online() : setTimeout(go, 150)); go(); }
 if (TRY) window.podTest = { win, G, RV, lv: () => lvl };
-if (TEST || FILM) Object.assign(window, {HU_: () => HU, takeLast, doRoll,  FO_: () => FO, PO_: () => PO, me3: () => meSpec(), FOES, snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, FXP, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
+if (TEST || FILM) Object.assign(window, {ON_: () => ON, online, HU_: () => HU, takeLast, doRoll,  FO_: () => FO, PO_: () => PO, me3: () => meSpec(), FOES, snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, FXP, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
 if (FILM) { const t = setInterval(() => { if ($('load').hidden) { clearInterval(t); import((/[?&]studio/.test(location.search) ? './studio.js?' : './film.js?') + Date.now()); } }, 100); }
