@@ -1,0 +1,25 @@
+name: iPhone app test
+on: { push: { branches: [ios] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  sim:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"; xcodebuild -version; xcrun simctl list devices available | grep iPhone | head
+      - run: npm ci --no-audit --no-fund
+        working-directory: ios-app
+      - name: Build
+        working-directory: ios-app/ios/App
+        run: set -o pipefail; xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -60
+      - name: Run
+        run: |
+          D=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro Max \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl boot $D; xcrun simctl bootstatus $D
+          APP=$(find ios-app/ios/App/build/Build/Products -name "App.app" | head -1); du -sh "$APP"; ls "$APP" | head -30; xcrun simctl install $D "$APP"; xcrun simctl launch $D com.racepod.game; mkdir shots
+          for i in 1 2 3 4 5 6; do sleep 12; xcrun simctl io $D screenshot shots/s$i.png; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }
