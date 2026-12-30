@@ -1,11 +1,11 @@
 /* RacePod online test: fly free over Sky City with real players. Practice with robots when no server is there */
 import * as THREE from 'three';
-import { Room, road, gateS, SIDE, TURN, LAP, HP, MAX } from './room.js?v=1798674017';
-import { initFree, GY } from './free.js?v=1798674017';
+import { Room, road, gateS, SIDE, TURN, LAP, HP, MAX } from './room.js?v=1798674141';
+import { initFree, GY } from './free.js?v=1798674141';
 import { mergeGeometries } from '../v/addons/BufferGeometryUtils.js';
 const V3 = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /* the server of the test. Empty: only practice */
-export const SERVER = 'wss://racepod-online.racepod.workers.dev';
+export const SERVER = '';
 export const DEF = { id: 'ON', name: 'Sky City', seed: 77, city: 2.1, sky: [[0, 'free']], out: 99, beam: 99, skill: 0, grow: 0, heat: 0, v0: 34, v1: 34, sections: [0, 1, 2, 3].flatMap((i) => [{ t: 'deck', len: SIDE }, { t: i === 1 ? 'gdeck' : 'deck', len: TURN, turn: 90 }]) };
 const POD = { classic: ['#e9e4da', '#d2603a'], fire: ['#d8200f', '#ffb62e'], shadow: ['#23262e', '#ff2a12'], neon: ['#19c9c4', '#ff4fa3'], elite: ['#1d4fd0', '#ffb62e'], crystal: ['#6a35d9', '#3fe0d6'] };
 export function initOnline(X) {
