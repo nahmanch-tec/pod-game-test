@@ -2,10 +2,10 @@
    Everything is the real game. Nothing is posted by itself.
    1 missions: MISSION   2 recording: record()   3 moments: note() and top()   4 clips: plan() and render()   5 shapes: SHAPE   6 pages: UI */
 import { Muxer, ArrayBufferTarget } from './v/mp4-muxer.js';
-import { HOOKS, CTAS, DANGER } from './words.js?v=71';
-import { captions, allText, NETS } from './captions.js?v=71';
-import { GAME } from './games.js?v=71';
-import { eyes, look as picCheck, story, outLen, learn, FIELDS } from './director.js?v=71';
+import { HOOKS, CTAS, DANGER } from './words.js?v=72';
+import { captions, allText, NETS } from './captions.js?v=72';
+import { GAME } from './games.js?v=72';
+import { eyes, look as picCheck, story, outLen, learn, FIELDS } from './director.js?v=72';
 /* only one Studio at a time, so two tabs never mix the videos */
 const LOCK = 'racepod-studio' + (/[?&]test/.test(location.search) ? '-test' : ''), mine = () => new Promise((ok) => navigator.locks.request(LOCK, { ifAvailable: true }, (l) => { ok(!!l); return l ? new Promise(() => {}) : null; }));
 if (!(await mine())) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fafafb;color:#18181b;display:grid;place-items:center;text-align:center;font:700 22px/1.4 Fig,sans-serif;padding:30px'; d.innerHTML = 'The Studio is already open in another tab.<br>Please use that tab, or close it and reload this page.'; document.body.append(d); await new Promise(() => {}); }

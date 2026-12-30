@@ -1,12 +1,12 @@
 // World 4, Frozen Frontier: a wide frozen lake between white mountains, blue ice, an old silver machine under the snow, and 15 dangers.
 // Ice and snow are the world. Red bands on the ice are always danger.
-import { terra, TT } from './terra.js?v=71';
+import { terra, TT } from './terra.js?v=72';
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { wet } from './post.js?v=71';
-import { NEW, LOOK } from './more.js?v=71';
-import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=71';
-import { gem, stone, tilt, X2 } from './w2.js?v=71';
+import { wet } from './post.js?v=72';
+import { NEW, LOOK } from './more.js?v=72';
+import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=72';
+import { gem, stone, tilt, X2 } from './w2.js?v=72';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 const join = (l) => mergeGeometries(l.map(flat)), bx = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), cyl = (r, l, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, l, n);
@@ -66,7 +66,7 @@ const kill = (g) => { g.traverse((m) => m.isMesh && m.geometry.dispose()); g.rem
 
 SKIN[4] = {
   map: { deck: 'w4deck', gdeck: 'w4narrow', colon: 'w4arch', hall: 'w4cave', tube: 'w4pipe', glass: 'w4glass', plat: 'w4isle', frame: 'w4gate' },
-  towers(L) { const T = L.def.tint || {}; mirror(L); L.T = { a: new THREE.Color(T.a || '#2fe0f0').multiplyScalar(1.7), b: new THREE.Color(T.b || '#ffb04a').multiplyScalar(1.7) }; Y.na.color.copy(L.T.a); Y.nb.color.copy(L.T.b); { /* blue ice cliffs, snow on every flat place */ const h = new THREE.Color(T.hill || '#ffffff'); Y.hill.color.set('#3f78b4').lerp(h, 0.12); Y.hill.userData.terra.tTop.value.copy(h).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(0.86); for (const m of [Y.hill, Y.cave]) m.userData.terra.tV.value.set(T.em || '#1488d8'); } Y.snow.color.set(T.snow || '#f6fbff'); Y.ice.color.set(T.ice || '#c8ecff'); Y.ice.emissive.set(T.em || '#1488d8'); Y.cave.color.set(T.cave || '#b4e2fa'); Y.cave.emissive.set(T.em || '#1488d8'); Y.lake.color.set(T.lake || '#ffffff'); Y.road.color.set(T.road || '#ffffff');
+  towers(L) { const T = L.def.tint || {}; mirror(L); L.T = { a: new THREE.Color(T.a || '#2fe0f0').multiplyScalar(1.7), b: new THREE.Color(T.b || '#ffb04a').multiplyScalar(1.7) }; Y.na.color.copy(L.T.a); Y.nb.color.copy(L.T.b); { /* blue ice cliffs, snow on every flat place */ const h = new THREE.Color(T.hill || '#ffffff'); Y.hill.color.set('#3f78b4').lerp(h, 0.12); Y.hill.userData.terra.tTop.value.copy(h).lerp(new THREE.Color('#ffffff'), 0.45); { const t = Y.hill.userData.terra.tTop.value; t.r *= 0.68; t.g *= 0.86; t.b *= 1.12; } for (const m of [Y.hill, Y.cave]) m.userData.terra.tV.value.set(T.em || '#1488d8'); } Y.snow.color.set(T.snow || '#f6fbff'); Y.snow.color.r *= 0.76; Y.snow.color.g *= 0.92; Y.snow.color.b *= 1.1; Y.ice.color.set(T.ice || '#c8ecff'); Y.ice.emissive.set(T.em || '#1488d8'); Y.cave.color.set(T.cave || '#b4e2fa'); Y.cave.emissive.set(T.em || '#1488d8'); Y.lake.color.set(T.lake || '#ffffff'); Y.road.color.set(T.road || '#ffffff');
     L.tw = []; const R = rng(L.def.seed + 5), O = new THREE.Object3D(), n = Math.round((L.len / 15) * (L.def.city || 1)); for (let i = 0; i < n; i++) { const s = -10 + R() * (L.len + 300), sd = R() < 0.5 ? -1 : 1, big = R() < 0.07, k = big ? 3 : 1 + ((R() * 2) | 0), w = wide(L, sd, s); if (!big && L.forks.some((f) => s > f.s0 - 14 && s < f.s1 + 14)) continue; const u = big ? w - 2 + R() * 10 : 9 + R() * (w - 12); spot(L.path, null, s, sd * u, -deep(L, s) - (big ? 2 + R() * 4 : 0.4), O.position); O.rotation.set(0, big ? heading(L.path, null, s) + (R() - 0.5) * 1.1 : R() * 6, big ? R() * 3 : (R() - 0.5) * 0.25); O.scale.setScalar(big ? 1 + R() * 0.9 : 0.35 + R() ** 2 * 1.35); O.updateMatrix(); L.tw.push({ k, s, m: O.matrix.clone() }); }
     L.ti = [1, 2, 3].map((k) => L.kit.K['w4c' + k].map((q) => { const m = new THREE.InstancedMesh(q.g, Y[q.m], L.tw.length); m.frustumCulled = false; L.root.add(m); return m; })); L.tn = -99; L.cw = []; },
   tick(L, t, s) { TT.value = t; const a = Math.floor((s - 30) / CH), b = Math.floor((s + 430) / CH); for (let i = L.cw.length - 1; i >= 0; i--) if (L.cw[i].n < a || L.cw[i].n > b) { kill(L.cw[i]); L.cw.splice(i, 1); } let q = L.cw.length ? 1 : 99; for (let n = a; n <= b && q; n++) if (!L.cw.some((c) => c.n === n)) { L.cw.push(chunk(L, n)); q--; }

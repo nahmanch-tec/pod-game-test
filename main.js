@@ -1,24 +1,24 @@
-import { initUI, STAGE } from './ui.js?v=71';
+import { initUI, STAGE } from './ui.js?v=72';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=71';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=71';
-import * as snd from './audio.js?v=71';
-import { initW2 } from './w2.js?v=71';
-import { initW3 } from './w3.js?v=71';
-import { initW4 } from './w4.js?v=71';
-import { initW5 } from './w5.js?v=71';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=71';
-import { initGuns } from './guns.js?v=71';
-import { initHunter } from './hunter.js?v=71';
-import { initFoes, FOES } from './foes.js?v=71';
-import { initPodium } from './podium.js?v=71';
-import { initWear } from './wear.js?v=71';
-import { buttonsPage, stagePage } from './first.js?v=71';
-import { initW1, CITY } from './w1.js?v=71';
-import { initFresh, freshen } from './fresh.js?v=71';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=71';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=72';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=72';
+import * as snd from './audio.js?v=72';
+import { initW2 } from './w2.js?v=72';
+import { initW3 } from './w3.js?v=72';
+import { initW4 } from './w4.js?v=72';
+import { initW5 } from './w5.js?v=72';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=72';
+import { initGuns } from './guns.js?v=72';
+import { initHunter } from './hunter.js?v=72';
+import { initFoes, FOES } from './foes.js?v=72';
+import { initPodium } from './podium.js?v=72';
+import { initWear } from './wear.js?v=72';
+import { buttonsPage, stagePage } from './first.js?v=72';
+import { initW1, CITY } from './w1.js?v=72';
+import { initFresh, freshen } from './fresh.js?v=72';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=72';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -141,14 +141,14 @@ const FXN = 900, FX = { i: 0, l: [], p: new Float32Array(FXN * 3), c: new Float3
   const N = 128, D = new Uint8Array(N * N * 4), lat = (P, sd) => { const q = new Float32Array(P * P); let h = sd; for (let i = 0; i < P * P; i++) { h = (h * 16807) % 2147483647; q[i] = h / 2147483647; } return (x, y) => { x *= P; y *= P; const a = Math.floor(x), b = Math.floor(y), u = (x - a) ** 2 * (3 - 2 * (x - a)), v = (y - b) ** 2 * (3 - 2 * (y - b)), A = (i, j) => q[(i % P) + (j % P) * P]; return lerp(lerp(A(a, b), A(a + 1, b), u), lerp(A(a, b + 1), A(a + 1, b + 1), u), v); }; }, O = [4, 8, 16, 32, 64].map((P, i) => lat(P, 77 + i * 991)); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = O.map((o) => 1 - Math.abs(o(x / N, y / N) * 2 - 1)), i = (y * N + x) * 4; D[i] = 255 * clamp((e[0] * 0.5 + e[1] * 0.3 + e[2] * 0.2 - 0.2) * 1.35, 0, 1); D[i + 1] = 255 * clamp((e[2] * 0.45 + e[3] * 0.35 + e[4] * 0.2 - 0.2) * 1.35, 0, 1); D[i + 3] = 255; } const nt = new THREE.DataTexture(D, N, N); nt.wrapS = nt.wrapT = THREE.RepeatWrapping; nt.magFilter = THREE.LinearFilter; nt.minFilter = THREE.LinearMipmapLinearFilter; nt.generateMipmaps = true; nt.needsUpdate = true;
   /* sz: size, light or smoke, own number, age. kinds: cloud (age 0 to 1), soft light (2 to 3), spark (4 to 5) */
   FX.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { n: { value: nt } }, vertexShader: `attribute vec3 ip,vl;attribute vec4 col,sz;varying vec4 c,z;varying vec2 q;
-void main(){c=col;z=sz;q=position.xy;vec4 p=viewMatrix*vec4(ip,1.);float far=max(.6,-p.z);c.a*=smoothstep(.9,4.6,-p.z);
+void main(){c=col;z=sz;q=position.xy;vec4 p=viewMatrix*vec4(ip,1.);float far=max(.6,-p.z);c.a*=smoothstep(.9,4.6,-p.z);if(sz.w<2.&&sz.x>1.3)c.a*=mix(.3,1.,smoothstep(5.,13.,-p.z));
  if(sz.w>=4.){vec3 w=(viewMatrix*vec4(vl,0.)).xyz;vec2 d=w.xy-p.xy/p.z*w.z;float l=length(d);d=l>.01?d/l:vec2(0.,1.);float r=sz.x*.34;p.xy+=d*q.y*(r+min(l*.028,1.5))+vec2(-d.y,d.x)*q.x*r;}
  else p.xy+=q*min(sz.x,far*.75/projectionMatrix[1][1]);gl_Position=projectionMatrix*p;}`, fragmentShader: `varying vec4 c,z;varying vec2 q;uniform sampler2D n;
 void main(){float r=dot(q,q),k=floor(z.w*.5),t=z.w-k*2.,a=z.y;if(k>1.5){float x=1.-abs(q.x),y=1.-abs(q.y),g=x*x*smoothstep(0.,.7,y);vec3 e=mix(pow(c.rgb,vec3(1.7)),vec3(1.,.93,.72),g*g)*2.6;gl_FragColor=vec4(e*c.a*g,0.);return;}
  if(r>1.)discard;vec3 b=pow(max(c.rgb,0.),vec3(1.9));if(k>.5){float g=(1.-r)*(1.-r);gl_FragColor=vec4(b*1.7*c.a*g,0.);return;}
  float s=sin(z.z*6.283),o=cos(z.z*6.283);vec2 u=mat2(o,s,-s,o)*q*(.2+.05*s)+vec2(z.z*7.3,z.z*3.1);vec2 m=texture2D(n,u+vec2(0.,t*.07)).rg,m2=texture2D(n,u*1.9-vec2(t*.1,0.)).rg;float f=m.r*.62+m2.g*.38;
  float d=(1.-sqrt(r))*1.55+(f-.52)*2.1-t*mix(.55,.95,min(1.,a*3.)),A=smoothstep(0.,mix(.75,.4,min(1.,a*3.)),d)*smoothstep(1.,.7,r);if(A<.004)discard;
- if(a>.1){/* fire: white and yellow inside, dark red at the edge */float h=clamp(d*.95+(f-.5)*.9-t*.35,0.,1.);float w=smoothstep(.55,1.1,h-t*.55);vec3 e=b*vec3(1.,.8,.7)*mix(.16,.85,h)+vec3(1.,.62,.24)*b.r*w*1.15;gl_FragColor=vec4(e*A*c.a,A*c.a*mix(1.,.86,w));}
+ if(a>.1){/* fire: white and yellow inside, dark red at the edge */float h=clamp(d*.95+(f-.5)*.9-t*.35,0.,1.);float w=smoothstep(.55,1.1,h-t*.55);vec3 e=b*vec3(1.,.8,.7)*mix(.16,.85,h)+vec3(1.,.5,.07)*b.r*w*1.05;gl_FragColor=vec4(e*A*c.a,A*c.a*mix(1.,.86,w));}
  else{/* smoke: light from above, dark in the folds */float g=(m2.r-m.r)*.9,l=clamp(.5+q.y*.34+g+(1.-sqrt(r))*.2,.18,1.25);gl_FragColor=vec4(b*l*1.35*A*c.a,A*c.a);}}` });
   FX.o = new THREE.Mesh(g, FX.m); FX.o.frustumCulled = false; FX.o.renderOrder = 8; scene.add(FX.o); }
 /* c0 to c1: colour. add: 1 is light, 0 is smoke */
@@ -156,7 +156,7 @@ function puff(p, v, T, s0, s1, c0, c1, a, add, grav = 0, drag = 2) { const q = F
 function fxTick(dt) { let i = 0; for (const q of FX.l) { if (q.t <= 0) continue; q.t -= dt; if (q.t <= 0) continue; const k = 1 - q.t / q.T, d = Math.exp(-q.drag * dt); q.vx *= d; q.vy = q.vy * d - q.grav * dt; q.vz *= d; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; FX.p[i * 3] = q.x; FX.p[i * 3 + 1] = q.y; FX.p[i * 3 + 2] = q.z; FX.v[i * 3] = q.vx - (q.gx || 0); FX.v[i * 3 + 1] = q.vy; FX.v[i * 3 + 2] = q.vz - (q.gz || 0); const f = q.add ? 1 - k * k : Math.min(1, k * 6) * (1 - k * k); for (let n = 0; n < 3; n++) FX.c[i * 4 + n] = lerp(q.c0[n], q.c1[n], k); FX.c[i * 4 + 3] = q.a * f; FX.z[i * 4] = lerp(q.s0, q.s1, 1 - (1 - k) ** 2); FX.z[i * 4 + 1] = q.add * 0.3; FX.z[i * 4 + 2] = q.sd; FX.z[i * 4 + 3] = q.kd + k * 0.99; i++; } FX.o.visible = i > 0; FX.g.instanceCount = i; if (i) for (const n of ['p', 'c', 'z', 'v']) { const b = FX['g' + n]; b.clearUpdateRanges(); b.addUpdateRange(0, i * b.itemSize); b.needsUpdate = true; } }
 const fv_ = new V3(), rnd = (k) => (Math.random() - 0.5) * 2 * k, FIRE = [[1, 0.72, 0.26], [1, 0.42, 0.07], [0.85, 0.13, 0.02]], DARK = [0.16, 0.13, 0.13], ASH = [0.42, 0.4, 0.42];
 /** a real explosion: flash, fire, smoke, sparks and flying pieces. go: speed forward, so that it does not stay behind at once */
-function explode(p, k = 1, go = 0, h = 0) { const gx = Math.sin(h) * go, gz = Math.cos(h) * go, V = (a, up = 0) => fv_.set(rnd(a) + gx, rnd(a) + up, rnd(a) + gz); puff(p, V(0), 0.16, 4 * k, 6.5 * k, [1, 0.8, 0.45], FIRE[1], 0.3, 1);  /* close to you: little smoke, so that you still see the road */ const nr = p.distanceTo(pos) < 16; for (let i = 0; i < (nr ? 4 : 12); i++) puff(p, V(6 * k, 4), nr ? 0.5 : 0.9 + Math.random() * 0.7, 1.2 * k, (nr ? 2.6 : 4.6 + Math.random() * 2.5) * k, nr ? ASH : DARK, ASH, nr ? 0.22 : 0.6, 0, -3, 2.4); for (let i = 0; i < 38; i++) { puff(p, V(26 * k, 9), 0.45 + Math.random() * 0.55, 0.3 + Math.random() * 0.2, 0.08, FIRE[0], FIRE[1], 1, 1, 26, 1.2); const q = FX.l[(FX.i - 1) % FXN]; q.gx = gx * 0.7; q.gz = gz * 0.7; } chunks(p, 9 * k, gx, gz); for (let i = 0; i < 14; i++) puff(p, V(9 * k, 2), 0.45 + Math.random() * 0.4, 1.1 * k, (2.3 + Math.random() * 1.9) * k, FIRE[(Math.random() * 2) | 0], FIRE[2], 0.95, 1, -2, 3.2); boomAt(p, 1.25 * k); }
+function explode(p, k = 1, go = 0, h = 0) { const gx = Math.sin(h) * go, gz = Math.cos(h) * go, V = (a, up = 0) => fv_.set(rnd(a) + gx, rnd(a) + up, rnd(a) + gz); puff(p, V(0), 0.16, 4 * k, 6.5 * k, [1, 0.8, 0.45], FIRE[1], 0.3, 1);  /* close to you: little smoke, so that you still see the road */ const nr = p.distanceTo(pos) < 16; for (let i = 0; i < (nr ? 4 : 12); i++) puff(p, V(6 * k, 4), nr ? 0.5 : 0.9 + Math.random() * 0.7, 1.2 * k, (nr ? 2.6 : 4.6 + Math.random() * 2.5) * k, nr ? ASH : DARK, ASH, nr ? 0.22 : 0.6, 0, -3, 2.4); for (let i = 0; i < 38; i++) { puff(p, V(26 * k, 9), 0.45 + Math.random() * 0.55, 0.3 + Math.random() * 0.2, 0.08, FIRE[0], FIRE[1], 1, 1, 26, 1.2); const q = FX.l[(FX.i - 1) % FXN]; q.gx = gx * 0.7; q.gz = gz * 0.7; } chunks(p, 9 * k, gx, gz); const nk = nr ? k * 0.55 : k; for (let i = 0; i < (nr ? 8 : 14); i++) puff(p, V(9 * k, 2), (0.45 + Math.random() * 0.4) * (nr ? 0.6 : 1), 1.1 * nk, (2.3 + Math.random() * 1.9) * nk, FIRE[(Math.random() * 2) | 0], FIRE[2], 0.95, 1, -2, 3.2); boomAt(p, 1.25 * k); }
 function chunks(p, n, gx, gz) { for (let k = 0; k < n; k++) { const q = DB.l[DB.i++ % DB.n]; q.o.position.copy(p); q.o.scale.set(0.12 + Math.random() * 0.4, 0.1 + Math.random() * 0.3, 0.12 + Math.random() * 0.3); q.o.rotation.set(rnd(3), rnd(3), rnd(3)); q.v.set(rnd(13) + gx, 5 + Math.random() * 13, rnd(13) + gz); q.t = 1.5; q.w = rnd(14); } }
 /** walls in front of you break. Holes and big moving things stay */
 function clearRoad(n) { for (const o of lvl.obs) { if (o.gone || o.done || (o.L || null) !== (G.lane || null) || o.s < G.s + 1 || o.s > G.s + n || o.k === 'tower' || NEW[o.k]?.solid || (NEW[o.k] && !NEW[o.k].shapes)) continue; shatter(o); o.done = true; boomAt(spot(lvl.path, o.L, o.s, o.u || 0, 2, hC), 1.1); snd.play.smash(); } }
