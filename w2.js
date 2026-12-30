@@ -1,11 +1,11 @@
 // World 2, Crystal Canyon: the rock walls, the glowing river, the crystal roads, and 15 dangers.
 // Blue crystals are the world. Red crystals are always danger.
-import { terra, TT } from './terra.js?v=63';
+import { terra, TT } from './terra.js?v=64';
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { wet } from './post.js?v=63';
-import { NEW } from './more.js?v=63';
-import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=63';
+import { wet } from './post.js?v=64';
+import { NEW } from './more.js?v=64';
+import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=64';
 const V3 = THREE.Vector3, std = (o) => new THREE.MeshStandardMaterial(o), X = {}; let E;
 /* ---------- noise */
 const H = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
@@ -110,7 +110,7 @@ export function initW2(e) {
   X.rt = paint(256, (u, v) => { const a = Math.abs(fbm(u, v, 3, 5) * 2 - 1), b = Math.abs(fbm(u + 0.3, v + 0.6, 5, 4) * 2 - 1), k = clamp(1 - a * 4.5, 0, 1) * 0.8 + clamp(1 - b * 6, 0, 1) * 0.5; return [40 + 215 * k, 130 + 125 * k, 215 + 40 * k]; }); X.river = new THREE.MeshBasicMaterial({ map: X.rt, side: THREE.DoubleSide });
   X.wt = paint(128, (u, v) => { const n = fbm(u, v * 0.25, 8, 4), k = clamp((n - 0.28) * 2.6, 0, 1); return [205 + 50 * k, 235 + 20 * k, 255, 70 + 185 * k]; }); X.wt.repeat.set(2, 1); const wa = (o, op, x = {}) => new THREE.MeshBasicMaterial({ map: X.wt, color: o, opacity: op, side: THREE.DoubleSide, ...D, ...x }); X.water = wa('#9fe4ff', 0.75); X.waterIn = wa('#ffffff', 0.95); X.water2 = wa('#b9ecff', 0.9);
   X.redD = new THREE.MeshBasicMaterial({ color: '#ff2a12', opacity: 0.3, ...D }); X.fire1 = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe0a0').multiplyScalar(1.7), opacity: 0.75, side: THREE.DoubleSide, ...D }); X.fire2 = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff5a1a').multiplyScalar(1.3), opacity: 0.4, side: THREE.DoubleSide, ...D });
-  { const R = rng(4), n = 240, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = R() * 60 - 30; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); X.dust = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.11, color: '#dff6ff', transparent: true, opacity: 0.85, depthWrite: false })); X.dust.frustumCulled = false; X.dust.visible = false; scene.add(X.dust); }
+  { const R = rng(4), n = 240, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = R() * 60 - 30; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); X.dust = new THREE.Points(g, new THREE.PointsMaterial({ map: canvas(32, 32, (c) => { const r = c.createRadialGradient(16, 16, 1, 16, 16, 15); r.addColorStop(0, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 32, 32); }), size: 0.13, color: '#dff6ff', transparent: true, opacity: 0.85, depthWrite: false })); X.dust.frustumCulled = false; X.dust.visible = false; scene.add(X.dust); }
   /* real stone, with light in the cracks */ for (const m of [X.wall, X.rock, X.cave, X.road]) { m.map = m.normalMap = null; m.emissiveMap = null; } X.wall.emissiveIntensity = 0.07;
   terra(X.wall, { big: 74, small: 19, bump: 2.2, bump2: 0.75, band: 0.42, cav: 0.95, vein: '#0086d8', veinK: 3.6, veinW: 0.33, topK: 0.35, r0: 0.25, r1: 0.9 }); for (const m of [X.rock, X.cave]) terra(m, { big: 26, small: 8, bump: 1.7, bump2: 0.7, band: 0.25, cav: 0.9, vein: '#0086d8', veinK: 3.0, veinW: 0.3, topK: 0.3, r0: 0.2, r1: 0.9 }); terra(X.road, { big: 24, small: 7, bump: 0.4, bump2: 0.28, band: 0, vein: '#0086d8', veinK: 1.6, veinW: 0.24, r0: 0.1, r1: 0.55, cav: 0.6 });
   wet(X2.road, 0.62);
