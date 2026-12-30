@@ -1,6 +1,6 @@
 /* RacePod online test: fly free over Sky City with real players. Practice with robots when no server is there */
 import * as THREE from 'three';
-import { Room, road, gateS, SIDE, TURN, LAP, HP, MAX } from './room.js?v=82';
+import { Room, road, gateS, SIDE, TURN, LAP, HP, MAX } from './room.js?v=83';
 const V3 = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /* the server of the test. Empty: only practice */
 export const SERVER = 'wss://racepod-online.racepod.workers.dev';
