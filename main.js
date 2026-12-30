@@ -1,24 +1,24 @@
-import { initUI, STAGE } from './ui.js?v=74';
+import { initUI, STAGE } from './ui.js?v=75';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=74';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=74';
-import * as snd from './audio.js?v=74';
-import { initW2 } from './w2.js?v=74';
-import { initW3 } from './w3.js?v=74';
-import { initW4 } from './w4.js?v=74';
-import { initW5 } from './w5.js?v=74';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=74';
-import { initGuns } from './guns.js?v=74';
-import { initHunter } from './hunter.js?v=74';
-import { initFoes, FOES } from './foes.js?v=74';
-import { initPodium } from './podium.js?v=74';
-import { initWear } from './wear.js?v=74';
-import { buttonsPage, stagePage } from './first.js?v=74';
-import { initW1, CITY } from './w1.js?v=74';
-import { initFresh, freshen } from './fresh.js?v=74';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=74';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=75';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=75';
+import * as snd from './audio.js?v=75';
+import { initW2 } from './w2.js?v=75';
+import { initW3 } from './w3.js?v=75';
+import { initW4 } from './w4.js?v=75';
+import { initW5 } from './w5.js?v=75';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=75';
+import { initGuns } from './guns.js?v=75';
+import { initHunter } from './hunter.js?v=75';
+import { initFoes, FOES } from './foes.js?v=75';
+import { initPodium } from './podium.js?v=75';
+import { initWear } from './wear.js?v=75';
+import { buttonsPage, stagePage } from './first.js?v=75';
+import { initW1, CITY } from './w1.js?v=75';
+import { initFresh, freshen } from './fresh.js?v=75';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=75';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -238,8 +238,8 @@ function stunt(t, pts, en = 0.18) { if (pts > 20) { G.mult = Math.min(20, G.mult
 /* k: the part of the speed that is left (below 0 you bounce back). T: how long you stay slow */
 function slowDown(k, T) { G.v = Math.min(G.v, G.vb * k); G.burst = 0; G.free = 0; G.hitT = T; G.rec = 0; G.go = T + 0.5; }
 function stumble(why, o) {
-  if (G.inv > 0 || G.mode !== 'run') return; if (!G.sh && G.heat > 0 && own('shield', 'SHIELD SAVED YOU')) G.sh = 2; if (G.sh > 0) { G.sh--; G.inv = 1.2; if (o) slowDown(0.65, 0.04); burst(pos, 40, '#5ff2e6', 9); snd.play.pop(); buzz([30, 30, 30]); G.shake = 0.7; toast(G.sh ? 'Shield: 1 more' : 'Shield gone', 0.9); return; }
-  burst(pos, 60, '#ffb060', 12); G.shake = 0.6; G.mult = 1; hud(); if (G.heat > 0) return caught(why); G.heat = G.t < 25 ? 0 : def().heat; G.inv = 1.5; slowDown(o ? 0.68 : 0.76, 0.02); G.gap = Math.min(G.gap, 18); snd.play.smash(); snd.play.roar(); buzz([50, 30, 70]); flash('red'); toast(why + '! RUN!', 1.3);
+  if (G.inv > 0 || G.mode !== 'run') return; /* each hit lets the hunter come closer. It takes you only when it really reaches you, as you see on the map */ const near = Math.min(G.gap, 30) - 14; if (!G.sh && near <= 2 && own('shield', 'SHIELD SAVED YOU')) G.sh = 2; if (G.sh > 0) { G.sh--; G.inv = 1.2; if (o) slowDown(0.65, 0.04); burst(pos, 40, '#5ff2e6', 9); snd.play.pop(); buzz([30, 30, 30]); G.shake = 0.7; toast(G.sh ? 'Shield: 1 more' : 'Shield gone', 0.9); return; }
+  burst(pos, 60, '#ffb060', 12); G.shake = 0.6; G.mult = 1; hud(); if (near <= 2) return caught(why); G.heat = G.t < 25 ? 0 : def().heat; G.inv = 1.5; slowDown(o ? 0.68 : 0.76, 0.02); G.gap = near; snd.play.smash(); snd.play.roar(); buzz([50, 30, 70]); flash('red'); toast(why + '! RUN!', 1.3);
 }
 function caught(why) { if (G.mode !== 'run') return; G.mode = 'lost'; G.lostT = 0; G.gap = 7.5; snd.play.crash(); snd.play.roar(); snd.play.lose(); snd.music(false); buzz([80, 40, 120]); G.shake = 1; flash('red'); burst(pos, 80, '#ff7040', 12); save.coins += G.coins; G.banked = G.coins; const top = Math.max(save.top, Math.round(G.score)), rec = G.score > save.top && save.top > 0; save.top = top; keep(); G.why = why || 'Caught!'; const rx = def().endless && G.t > save.long; if (rx) { save.long = G.t; keep(); } UI.data.lose = { i: G.L, place: Math.min(6, 1 + RV.l.filter((r) => !r.out).length), coins: G.coins, why: G.why, t: G.t, rec: rx }; setTimeout(() => G.mode === 'lost' && show('lose'), 1250); }
 function revive() { if (!save.bag.life) return; save.bag.life--; save.coins -= G.banked || 0; keep(); G.mode = 'run'; Object.assign(G, { gap: 40, heat: 0, inv: 3, v: 34, burst: 2, fast: false, sh: Math.max(1, G.sh), outT: Math.max(9, G.outT), camS: null }); G.pace = G.s - 6; for (const o of lvl.obs) if (o.s > G.s - 9 && o.s < G.s + 45 && !o.L && !(NEW[o.k] && !NEW[o.k].shapes)) { if (NEW[o.k]?.solid) { o.done = true; continue; } o.gone = true; if (o.o) o.o.visible = false; } show(null); snd.music(true); snd.play.shield(); toast('SECOND LIFE!', 1.4); }
@@ -288,7 +288,7 @@ export function step(rdt) {
     for (const q of []) if (!q.done && (q.L || null) === (G.lane || null)) { const d = q.s - G.s; if (d > 0 && d < 40 && q.k !== 'giant' && Math.hypot(q.u - G.u, q.y - G.y) < 1.9) { G.tu += (q.u - G.tu) * ez(0.4); G.ty += (q.y - G.ty) * ez(0.45); } }
     { const om = 21, n = Math.max(1, Math.ceil(dt / 0.009)), h = dt / n; for (let i = 0; i < n; i++) { G.vu += ((G.tu - G.u) * om * om - 1.9 * om * G.vu) * h; G.vy += ((G.ty - G.y) * om * om - 1.9 * om * G.vy) * h; G.vu = clamp(G.vu, -26, 26); G.vy = clamp(G.vy, -18, 18); G.u += G.vu * h; G.y += G.vy * h; } } if (Math.abs(G.u) > wm + 0.15) G.u = Math.sign(G.u) * (wm + 0.15);
     /* the race: a pace that never waits, a hunter that takes the last one */
-    G.pace += G.vb * (1 + clamp((G.s - G.pace) / 60, -0.12, 0.6)) * dt * (G.slow > 0 ? 0.85 : 1) * /* after a crash the race waits a little */ (G.hitT > 0 ? 0.3 : G.rec > 0 || G.go > 0 ? 0.72 : 1); G.gap = Math.min(46, G.gap + dt * (G.fast ? 9 : G.heat > 0 ? 2.6 : 4)); G.close_ = Math.min(G.close_, G.gap); const al = RV.l.filter((r) => !r.out); G.place = 1 + al.filter((r) => r.s > G.s && r.ko <= 0).length; G.score += (G.v * dt * G.mult) / 2;
+    G.pace += G.vb * (1 + clamp((G.s - G.pace) / 60, -0.12, 0.6)) * dt * (G.slow > 0 ? 0.85 : 1) * /* after a crash the race waits a little */ (G.hitT > 0 ? 0.3 : G.rec > 0 || G.go > 0 ? 0.72 : 1); G.gap = Math.min(46, G.gap + dt * (G.fast ? 9 : G.heat > 0 ? 2.6 : 4)); const al = RV.l.filter((r) => !r.out); /* you are last: the hunter comes while the time runs out, and is here when it ends */ if (al.length > (S.endless ? 0 : 2) && G.outT < 6 && isLast(al)) G.gap = Math.min(G.gap, Math.max(4 + G.outT * 5, G.gap - dt * 16)); G.close_ = Math.min(G.close_, G.gap); G.place = 1 + al.filter((r) => r.s > G.s && r.ko <= 0).length; G.score += (G.v * dt * G.mult) / 2;
     if (al.length > (S.endless ? 0 : 2)) { const o = G.outT; if (!(G.rec > 0)) G.outT -= dt; const c = Math.ceil(G.outT); if (c !== Math.ceil(o) && c < 7 && c > 0) snd.play.tick(isLast(al)); if (G.outT <= 0) takeLast(al); } else if (S.endless && !al.length) { G.outN = 0; rivalsReset(); for (const r of RV.l) { r.lead += 3; r.s = G.s - 20 - r.i * 5; } G.pace = G.s; G.outT = 16; toast('NEW RIVALS', 1.2); }
   } else if (G.mode === 'won') { G.v += (18 - G.v) * ez(0.5); G.s = Math.min(G.s + G.v * dt, lvl.len + 5); G.tu = 0; G.u += -G.u * ez(0.5); G.y += (2 - G.y) * ez(0.6); if (G.s >= lvl.len + 5) G.v = 0; G.w += dt; G.gap += 20 * dt; G.fast = false; } else if (G.mode === 'lost') { G.lostT += rdt; G.v *= 1 - ez(0.25); G.w += dt; G.s -= dt * 9 * smooth((G.lostT - 0.5) / 0.6); G.y += dt * 2.2; G.fast = false; } else if (G.mode === 'menu') { G.w += dt; G.v = 0; G.y += (1.6 - G.y) * ez(0.4); G.fast = false; }
   spot(lvl.path, G.lane, G.s, G.u, G.y, pos);
@@ -296,7 +296,7 @@ export function step(rdt) {
   rivalsTick(dt, G.mode === 'run'); missiles(dt); attack(dt, G.mode === 'run'); fxTick(dt); beamTick(dt, G.mode === 'run'); GN.tick(dt, rdt); debrisTick(dt); boomTick(dt); draw(dt, rdt); GN.late(dt); FO.tick(dt, G.mode === 'run', cam);
 }
 const isLast = (al) => al.every((r) => r.ko > 0 || r.s > G.s);
-function takeLast(al) { G.outN++; G.outT = Math.max(12, def().out - G.outN * 1.5); if (isLast(al)) { if (G.sh > 0 || G.inv > 0) { stumble('LAST'); return; } if (G.L === 0 && !G.warned) { G.warned = true; G.outT = 9; G.inv = 0; stumble('LAST CHANCE'); return; } G.heat = 1; return caught('You were last'); } const r = al.filter((r) => r.s <= G.s || r.ko > 0).sort((a, b) => a.s - b.s)[0]; r.out = true; r.ko = 1.5; r.kx = r.kz = 0; r.ky = 6; r.kd = 1; for (const q of RV.l) q.lead += def().grow; G.pip = 1.7; G.pipR = r; G.pipS = r.s; toast(`${r.n} is out! ${al.length} left`, 1.4); snd.play.roar(); snd.play.boom(); hud(); }
+function takeLast(al) { G.outN++; G.outT = Math.max(12, def().out - G.outN * 1.5); if (isLast(al)) { if (G.sh > 0 || G.inv > 0) { stumble('LAST'); return; } if (G.L === 0 && !G.warned) { G.warned = true; G.outT = 9; G.inv = 0; G.gap = 30; stumble('LAST CHANCE'); return; } G.heat = 1; return caught('You were last'); } const r = al.filter((r) => r.s <= G.s || r.ko > 0).sort((a, b) => a.s - b.s)[0]; r.out = true; r.ko = 1.5; r.kx = r.kz = 0; r.ky = 6; r.kd = 1; for (const q of RV.l) q.lead += def().grow; G.pip = 1.7; G.pipR = r; G.pipS = r.s; toast(`${r.n} is out! ${al.length} left`, 1.4); snd.play.roar(); snd.play.boom(); hud(); }
 /* the new dangers: start to move, make their noise, push with wind */
 let flashK = 0; function wake(o, N, d, dt) {
   if (N.lead && o.t0 === undefined && d < Math.max(G.v, 17) * N.lead) { o.t0 = G.w; if (o.k === 'hole') snd.play.glass(); else if (o.k === 'iris') snd.play.open(); else if (o.k === 'rev') snd.play.roll(); else if (o.k === 'split') { toast('THE TOWER OPENS', 1.4); snd.play.giant(); } }
@@ -417,7 +417,7 @@ function hud(all) {
 /* the race line on top: the hunter, the others, you (white arrow) and the finish. It shows who is near you, and it moves to the flag as you go */
 const MP = { x: $('map').getContext('2d'), n: 0, p: {} };
 function mapDraw() {
-  if (G.mode !== 'run' || MP.n++ % 2) return; const c = $('map'), w = c.clientWidth, h = c.clientHeight, X = MP.x; if (!w) return; const q = Math.min(3, devicePixelRatio || 1); if (c.width !== Math.round(w * q) || c.height !== Math.round(h * q)) { c.width = Math.round(w * q); c.height = Math.round(h * q); MP.p = {}; }
+  if ((G.mode !== 'run' && G.mode !== 'lost') || MP.n++ % 2) return; const c = $('map'), w = c.clientWidth, h = c.clientHeight, X = MP.x; if (!w) return; const q = Math.min(3, devicePixelRatio || 1); if (c.width !== Math.round(w * q) || c.height !== Math.round(h * q)) { c.width = Math.round(w * q); c.height = Math.round(h * q); MP.p = {}; }
   const end = def().endless, m = h / 2, flag = w - (h < 34 ? 24 : 36), left = lvl.finishS - G.s, k = w / 235, R = h * (h < 34 ? 0.3 : 0.24), y0 = lerp(0.4, 0.62, clamp(G.s / lvl.finishS, 0, 1)) * w, thin = h < 34, you = end ? w * 0.45 : Math.max(y0, flag - 20 - left * k), hx = Math.max(R * 1.8, you - G.gap * k), lim = end ? w - 22 : flag - 14; X.setTransform(q, 0, 0, q, 0, 0); X.clearRect(0, 0, w, h); X.lineCap = X.lineJoin = 'round';
   const bar = (a, b, col) => { X.beginPath(); X.moveTo(a, m); X.lineTo(b, m); X.strokeStyle = col; X.lineWidth = h * 0.17; X.stroke(); }; const x0 = thin ? 13 : 26; bar(x0, end ? w - x0 : flag - 8, '#ffffff4d'); bar(x0, hx, '#ff3a1c');
   /* places on the line, never on top of each other */ const l = RV.l.filter((r) => !r.out && r.ko <= 0).map((r) => ({ r, d: r.s - G.s })), gp = R * 2 + 3; let a = you + R * 0.75; for (const o of l.filter((o) => o.d > 0).sort((p, q) => p.d - q.d)) { a = o.x = Math.max(a + (a === you + R * 0.75 ? R * 1.3 : gp), you + o.d * k); } { const f = l.filter((o) => o.d > 0).sort((p, q) => q.d - p.d); let z = lim + gp; for (const o of f) z = o.x = Math.min(o.x, z - gp); } const back_ = hx + R * 2.3; a = you - R * 0.75; for (const o of l.filter((o) => o.d <= 0).sort((p, q) => q.d - p.d)) a = o.x = Math.min(a - (a === you - R * 0.75 ? R * 1.3 : gp), you + o.d * k); { let z = back_; for (const o of l.filter((o) => o.d <= 0).sort((p, q) => p.d - q.d)) { o.x = Math.max(o.x, z); z += R * 0.9; } }
