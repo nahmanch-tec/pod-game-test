@@ -1,11 +1,11 @@
 // World 3, Neon Reactor: inside a giant machine. Eight-sided rings of light, steel roads, a hall you can't see the end of, and 15 dangers.
 // Turquoise and magenta are the world. Red is always danger.
-import { terra, TT } from './terra.js?v=64';
+import { terra, TT } from './terra.js?v=65';
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { wet } from './post.js?v=64';
-import { NEW } from './more.js?v=64';
-import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=64';
+import { wet } from './post.js?v=65';
+import { NEW } from './more.js?v=65';
+import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=65';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 const join = (l) => mergeGeometries(l.map(flat)), bx = (w, h, d, x = 0, y = 0, z = 0, ry = 0) => new THREE.BoxGeometry(w, h, d).rotateY(ry).translate(x, y, z), cyl = (r, l, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, l, n);
