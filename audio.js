@@ -23,6 +23,7 @@ export const play = {
   ring() { [24, 28, 31, 36].forEach((n, i) => tone(hz(n), 0.5, 0.10, 'sine', 0, i * 0.045)); },
   giant() { [12, 16, 19, 24, 28, 31, 36].forEach((n, i) => tone(hz(n), 1.6, 0.10, 'sine', 0, i * 0.07)); hiss(1.6, 0.25, 300, 3000, 0.6); },
   crystal() { [36, 43, 48].forEach((n, i) => tone(hz(n), 0.9, 0.08, 'sine', 0, i * 0.06)); }, prize() { [24, 28, 31, 36, 40, 43].forEach((n, i) => tone(hz(n), 0.7, 0.11, 'triangle', 0, i * 0.07)); },
+  flare() { for (let i = 0; i < 6; i++) { hiss(0.3, 0.42, 5200, 700, 0.8, 'bandpass', i * 0.09); tone(420, 0.1, 0.14, 'triangle', 120, i * 0.09); } hiss(1.6, 0.16, 6500, 3200, 0.7, 'highpass', 0.1); },
   boost() { hiss(0.9, 0.35, 300, 4200, 0.8); tone(110, 0.7, 0.16, 'sawtooth', 440); }, near() { hiss(0.32, 0.42, 2600, 500, 1.4); }, graze() { hiss(0.28, 0.4, 5200, 2200, 3); tone(170, 0.18, 0.2, 'square', 90); },
   crash() { hiss(0.9, 0.7, 1800, 90, 0.5, 'lowpass'); tone(120, 0.7, 0.45, 'sine', 32); }, shield() { tone(330, 0.5, 0.15, 'sine', 990); tone(495, 0.6, 0.10, 'sine', 1480, 0.05); }, pop() { tone(990, 0.35, 0.2, 'sine', 220); hiss(0.4, 0.3, 4000, 600, 1); },
   slow() { tone(660, 0.9, 0.16, 'sine', 165); }, check() { tone(hz(24), 0.3, 0.12); tone(hz(31), 0.6, 0.12, 'sine', 0, 0.12); }, tap() { tone(700, 0.06, 0.07, 'sine', 520); }, buy() { tone(hz(31), 0.15, 0.1); tone(hz(36), 0.3, 0.1, 'sine', 0, 0.08); }, no() { tone(180, 0.2, 0.12, 'triangle', 140); },
