@@ -1,23 +1,23 @@
-import { initUI, STAGE } from './ui.js?v=61';
+import { initUI, STAGE } from './ui.js?v=62';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=61';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=61';
-import * as snd from './audio.js?v=61';
-import { initW2 } from './w2.js?v=61';
-import { initW3 } from './w3.js?v=61';
-import { initW4 } from './w4.js?v=61';
-import { initW5 } from './w5.js?v=61';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=61';
-import { initGuns } from './guns.js?v=61';
-import { initHunter } from './hunter.js?v=61';
-import { initFoes, FOES } from './foes.js?v=61';
-import { initPodium } from './podium.js?v=61';
-import { initWear } from './wear.js?v=61';
-import { buttonsPage, stagePage } from './first.js?v=61';
-import { initW1, CITY } from './w1.js?v=61';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT } from './more.js?v=61';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=62';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=62';
+import * as snd from './audio.js?v=62';
+import { initW2 } from './w2.js?v=62';
+import { initW3 } from './w3.js?v=62';
+import { initW4 } from './w4.js?v=62';
+import { initW5 } from './w5.js?v=62';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=62';
+import { initGuns } from './guns.js?v=62';
+import { initHunter } from './hunter.js?v=62';
+import { initFoes, FOES } from './foes.js?v=62';
+import { initPodium } from './podium.js?v=62';
+import { initWear } from './wear.js?v=62';
+import { buttonsPage, stagePage } from './first.js?v=62';
+import { initW1, CITY } from './w1.js?v=62';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=62';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -335,7 +335,7 @@ function draw(dt, rdt) {
   { const q = GN.orbit(); if (q > 0.001) { const a = h + Math.PI + q * 2.5, d = lerp(Math.hypot(cam.position.x - pos.x, cam.position.z - pos.z), 5.6, q); hB.set(pos.x + Math.sin(a) * d, pos.y + lerp(cam.position.y - pos.y, 1.3, q), pos.z + Math.cos(a) * d); cam.position.lerp(hB, Math.min(1, q * 4)); hB.copy(pos); hB.y += 0.3; look_.lerp(hB, q); } }
   { if (G.shake > 0) G.shake = Math.max(0, G.shake - rdt * 2.4); const run = G.mode === 'run', q = (0.17 * G.shake ** 2 + (run ? 0.012 * k + 0.03 * nr * nr : 0)) * cf; cam.position.x += (Math.sin(G.clock * 61) + Math.sin(G.clock * 37)) * q; cam.position.y += (Math.sin(G.clock * 53) + Math.sin(G.clock * 43)) * q; }
   cam.lookAt(look_); if (G.mode === 'run') cam.rotateZ((-G.roll * 0.24 - tr * 0.05) * cf); const f = (G.mode === 'run' ? Z.f : 52) + (Z.g * clamp(G.cl, 0, 1.3) + (G.fast ? 3 : 0)) * (cf ? 1 : 0.3) * (G.mode === 'run' ? 1 : 0); G.fv = G.fv === undefined || !dt ? f : G.fv + (f - G.fv) * ez(0.1); if (Math.abs(cam.fov - G.fv) > 0.01 || cam.aspect !== cam.a0) { cam.fov = G.fv; cam.a0 = cam.aspect; cam.updateProjectionMatrix(); }
-  flashK = Math.max(0, flashK - rdt * 5); setSky(def().sky, G.s, flashK > 0.02 && save.opt.cam ? flashK * 0.6 : 0); CITY.live(lvl, G.s, G.mode === 'pause' ? 0 : rdt, CUR, X_sd()); if (CITY.on) skyT(CITY.noise, rdt);
+  flashK = Math.max(0, flashK - rdt * 5); setSky(def().sky, G.s, flashK > 0.02 && save.opt.cam ? flashK * 0.6 : 0); CITY.live(lvl, G.s, G.mode === 'pause' ? 0 : rdt, CUR, X_sd()); if (lvl.def.world) { hB.copy(X_sd()).multiplyScalar(900).add(cam.position).project(cam); const ok = hB.z < 1 && Math.abs(hB.x) < 1.5 && Math.abs(hB.y) < 1.5; FXP.sunP.value.set(hB.x * 0.5 + 0.5, hB.y * 0.5 + 0.5); FXP.ray.value += ((ok && FXP.low < 1 ? SKYR.k : 0) - FXP.ray.value) * Math.min(1, (dt ? rdt : 0) * 5); } if (CITY.on) skyT(CITY.noise, rdt);
   linesTick(rdt, G.mode === 'run' && G.intro <= 0 ? clamp((G.v - 32) / 24, 0, 1) * cf : 0);
   spot(lvl.path, G.lane, G.s + 30, 0, 0, hp); hp.set(Math.round(hp.x / 4) * 4, Math.round(hp.y / 4) * 4, Math.round(hp.z / 4) * 4); sun.target.position.copy(hp); sun.position.copy(hp).addScaledVector(sunDir, 95); sun.target.updateMatrixWorld();
   snd.fly(clamp(G.v / 48, 0, 1.2), Math.abs(G.roll), G.mode === 'run' || G.mode === 'won'); snd.mood(nr, G.mode === 'run'); if (rdt) hud();

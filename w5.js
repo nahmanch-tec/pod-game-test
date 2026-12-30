@@ -1,11 +1,12 @@
 // World 5, Lava Frontier: charcoal bridges over a lava river, basalt columns, a volcano that never sleeps, and 15 dangers.
 // Lava light is orange and stays under the road. Red bands and red marks on the road are always danger. Turquoise is the way through.
+import { terra, TT } from './terra.js?v=62';
 import * as THREE from 'three';
-import { wet } from './post.js?v=61';
-import { NEW } from './more.js?v=61';
-import { SKIN, spot, heading, fuse, clamp, lerp, smooth, rng } from './world.js?v=61';
-import { gem, stone, tilt, X2 } from './w2.js?v=61';
-import { flat, join, bx, cyl, uvk, vn, block, canvas, long, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH } from './w4.js?v=61';
+import { wet } from './post.js?v=62';
+import { NEW } from './more.js?v=62';
+import { SKIN, spot, heading, fuse, clamp, lerp, smooth, rng } from './world.js?v=62';
+import { gem, stone, tilt, X2 } from './w2.js?v=62';
+import { flat, join, bx, cyl, uvk, vn, block, canvas, long, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH } from './w4.js?v=62';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const DEEP = 8.5;
 /** a tile noise and the lava picture: black crust, with orange and yellow rivers between the plates */
@@ -53,10 +54,10 @@ function volcano() {
 
 SKIN[5] = {
   map: { deck: 'w5deck', gdeck: 'w5narrow', colon: 'w5arch', hall: 'w5cave', tube: 'w5pipe', glass: 'w5glass', plat: 'w5isle', frame: 'w5gate' },
-  towers(L) { const T = L.def.tint || {}; L.T = { a: new THREE.Color(T.a || '#ffe2b4').multiplyScalar(1.7), b: new THREE.Color(T.b || '#ff9a3a').multiplyScalar(1.7) }; Y.na.color.copy(L.T.a); Y.nb.color.copy(L.T.b); Y.hill.color.set(T.hill || '#33221c'); Y.rock.color.set(T.rock || '#453833'); Y.deck.color.set(T.road || '#40362f'); Y.lake.color.set(T.lake || '#ffffff').multiplyScalar(T.lk || 1.15); Y.vol.color.set(T.vol || '#ffffff');
+  towers(L) { const T = L.def.tint || {}; L.T = { a: new THREE.Color(T.a || '#ffe2b4').multiplyScalar(1.7), b: new THREE.Color(T.b || '#ff9a3a').multiplyScalar(1.7) }; Y.na.color.copy(L.T.a); Y.nb.color.copy(L.T.b); Y.hill.color.set(T.hill || '#33221c'); Y.rock.color.set(T.rock || '#453833'); Y.deck.color.set(T.road || '#40362f').multiplyScalar(1.25); Y.rock.color.multiplyScalar(1.25); Y.hill.color.multiplyScalar(1.5); Y.lake.color.set(T.lake || '#ffffff').multiplyScalar(T.lk || 1.15); Y.vol.color.set(T.vol || '#ffffff');
     L.tw = []; const R = rng(L.def.seed + 5), O = new THREE.Object3D(), n = Math.round((L.len / 9) * (L.def.city || 1)); for (let i = 0; i < n; i++) { const s = -10 + R() * (L.len + 300), sd = R() < 0.5 ? -1 : 1, k = R() < 0.2 ? 3 : 1 + ((R() * 2) | 0), w = wide(L, sd, s); if (L.forks.some((f) => s > f.s0 - 14 && s < f.s1 + 14) && k !== 3) continue; const u = k === 3 ? 12 + R() * 14 : 15 + R() ** 0.7 * (w - 11); spot(L.path, null, s, sd * u, -deep(L, s) - (k === 3 ? 0.6 : 1.5), O.position); O.rotation.set(0, R() * 6, 0); O.scale.setScalar(k === 3 ? 0.3 + R() * 0.5 : 0.8 + R() * 0.55); if (k !== 3) O.scale.y *= 0.6 + (u / w) * 0.75; O.updateMatrix(); L.tw.push({ k, s, m: O.matrix.clone() }); }
     L.ti = [1, 2, 3].map((k) => L.kit.K['w5c' + k].map((q) => { const m = new THREE.InstancedMesh(q.g, Y[q.m], L.tw.length); m.frustumCulled = false; L.root.add(m); return m; })); L.tn = -99; L.cw = []; },
-  tick(L, t, s) { const a = Math.floor((s - 30) / CH), b = Math.floor((s + 430) / CH); for (let i = L.cw.length - 1; i >= 0; i--) if (L.cw[i].n < a || L.cw[i].n > b) { kill(L.cw[i]); L.cw.splice(i, 1); } let q = L.cw.length ? 1 : 99; for (let n = a; n <= b && q; n++) if (!L.cw.some((c) => c.n === n)) { L.cw.push(chunk(L, n)); q--; }
+  tick(L, t, s) { TT.value = t; const a = Math.floor((s - 30) / CH), b = Math.floor((s + 430) / CH); for (let i = L.cw.length - 1; i >= 0; i--) if (L.cw[i].n < a || L.cw[i].n > b) { kill(L.cw[i]); L.cw.splice(i, 1); } let q = L.cw.length ? 1 : 99; for (let n = a; n <= b && q; n++) if (!L.cw.some((c) => c.n === n)) { L.cw.push(chunk(L, n)); q--; }
     const c = E.cam.position, h = 0.5 + 0.5 * Math.sin(t * 2.1) * Math.sin(t * 0.9); Y.lm.offset.set(0.02 * Math.sin(t * 0.3), (t * 0.022) % 1); Y.heat.color.setRGB(2.1 + h * 0.5, 0.62 + h * 0.18, 0.1); Y.volL.color.setRGB(2 + h, 0.95 + h * 0.3, 0.4); Y.crust.emissiveIntensity = 1.3 + h * 0.5; Y.ft.value = t % 60; Y.redI.emissiveIntensity = 1.2 + h * 0.4;
     Y.volc.visible = Y.ash.visible = true; Y.volc.position.set(c.x + 40, c.y + 42 + (L.def.near || 0) * 0.6, c.z + 780 - 200 * clamp(s / L.len, 0, 1));
     const P = Y.ash.geometry.attributes.position, A = P.array, d = [c.x, c.y, c.z], w = L.def.ash ? 0.16 : 0.05; for (let i = 0; i < A.length; i++) { const k = i % 3, z = A[i] + (k === 1 ? 0.045 : w * (0.4 + 0.6 * Math.sin(t * 1.4 + i))) - d[k]; A[i] = ((((z + 24) % 48) + 48) % 48) - 24 + d[k]; } P.needsUpdate = true; },
@@ -112,6 +113,8 @@ export function initW5(e) {
   Y.fl3 = basic({ color: new THREE.Color(2.6, 1.9, 0.8), opacity: 0.95, ...D });
   { const R = rng(4), n = 260, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = R() * 48 - 24; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); Y.ash = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.13, color: new THREE.Color(2.4, 1.0, 0.25), map: canvas(32, 32, (c) => { const r = c.createRadialGradient(16, 16, 1, 16, 16, 15); r.addColorStop(0, '#fff'); r.addColorStop(0.4, 'rgba(255,255,255,.8)'); r.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = r; c.fillRect(0, 0, 32, 32); }), transparent: true, depthWrite: false })); Y.ash.frustumCulled = false; Y.ash.visible = false; scene.add(Y.ash); }
   Y.volc = volcano(); Y.volc.visible = false; Y.volc.traverse((m) => { m.frustumCulled = false; }); scene.add(Y.volc);
+  /* black lava stone, still hot inside */ for (const m of [Y.hill, Y.rock, Y.deck, Y.cave, Y.pipe]) { m.map = m.normalMap = null; } Y.hill.emissiveIntensity = 0.05; Y.cave.emissiveMap = null; Y.cave.emissive.set('#000000');
+  terra(Y.hill, { map: 'lava', det: 'rock', big: 58, small: 12, bump: 2.0, bump2: 1.2, band: 0.22, vein: '#ff4a08', veinK: 3.4, veinW: 0.3, r0: 0.55, r1: 0.95 }); for (const m of [Y.rock, Y.pipe]) terra(m, { map: 'rock', big: 16, small: 5, bump: 1.7, bump2: 1.1, band: 0.3, vein: '#ff4a08', veinK: 1.7, veinW: 0.15, r0: 0.35, r1: 0.9 }); terra(Y.cave, { map: 'lava', det: 'rock', big: 24, small: 6, bump: 1.8, bump2: 1.0, band: 0.2, vein: '#ff4a08', veinK: 3.2, veinW: 0.27, r0: 0.3, r1: 0.85 }); terra(Y.deck, { map: 'lava', det: 'rock', big: 17, small: 4.2, bump: 0.55, bump2: 0.42, band: 0, vein: '#ff4a08', veinK: 1.0, veinW: 0.2, r0: 0.16, r1: 0.6, cav: 0.55 });
   wet(Y.deck, 0.6);
   pieces(kit.K); const old = kit.mat; kit.mat = (mod, m) => (/^w5/.test(mod) ? Y[m] || e.M[m] || old(mod, m) : old(mod, m)); SKIN[5].tile = std({ color: '#8a5a40', map: veil, roughness: 0.05, transparent: true, opacity: 0.42, envMapIntensity: 1.6, depthWrite: false });
   const all = new THREE.Group(), geo = new THREE.BoxGeometry(0.01, 0.01, 0.01); geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(72).fill(1), 3)); for (const m of [...Object.values(Y), SKIN[5].tile]) if (m?.isMaterial) { const o = new THREE.Mesh(geo, m); o.receiveShadow = !m.transparent; all.add(o); } scene.add(all); return () => { all.removeFromParent(); geo.dispose(); };
