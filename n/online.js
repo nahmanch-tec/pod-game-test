@@ -1,7 +1,7 @@
 /* RacePod online test: fly free over Sky City with real players. Practice with robots when no server is there */
 import * as THREE from 'three';
-import { Room, road, gateS, SIDE, TURN, LAP, HP, MAX } from './room.js?v=1798674141';
-import { initFree, GY } from './free.js?v=1798674141';
+import { Room, road, gateS, SIDE, TURN, LAP, HP, MAX } from './room.js?v=1798674283';
+import { initFree, GY } from './free.js?v=1798674283';
 import { mergeGeometries } from '../v/addons/BufferGeometryUtils.js';
 const V3 = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /* the server of the test. Empty: only practice */
