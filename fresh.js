@@ -3,8 +3,8 @@
 // They take the place of an old danger, so a level never gets more traps than before.
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=68';
-import { fuse, clamp, lerp, smooth, rng } from './world.js?v=68';
+import { NEW } from './more.js?v=69';
+import { fuse, clamp, lerp, smooth, rng } from './world.js?v=69';
 const PI = Math.PI, V3 = THREE.Vector3; let E;
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 const join = (l) => mergeGeometries(l.map(flat)), bx = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), cyl = (r, l, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, l, n);
@@ -16,7 +16,7 @@ function horn(pts, r0, r1, n = 7, bumps = 0, seed = 1) {
   const c = new THREE.CatmullRomCurve3(pts.map((p) => new V3(...p))), N = 16, g = new THREE.TubeGeometry(c, N, 1, n, false), P = g.attributes.position, v = new V3(), R = rng(seed), k = Array.from({ length: n + 1 }, () => 0.86 + 0.28 * R()); k[n] = k[0];
   for (let i = 0; i <= N; i++) { const t = i / N, o = c.getPointAt(t), r = lerp(r0, r1, t ** 1.25) * (1 + (bumps ? 0.13 * Math.max(0, Math.sin(t * PI * bumps * 2)) : 0)); for (let j = 0; j <= n; j++) { const q = i * (n + 1) + j; v.fromBufferAttribute(P, q).sub(o).multiplyScalar(r * k[j]).add(o); P.setXYZ(q, v.x, v.y, v.z); } } g.computeVertexNormals(); return flat(g);
 }
-const HALF = 2.2; /* the open part of a gate, from the middle */
+const HALF = 2.7; /* the open part of a gate, from the middle */
 /* one side of a gate. s: -1 or 1. x: from the edge of the opening to the outside. Gives [geometry, material] */
 const SIDE = {
   1(s, i) { /* city: white and red blocks with a light on top, and a bent light mast */ const l = []; for (let k = 0; k < 4; k++) l.push(bx(1.72, 1.5, 0.9, s * (HALF + 0.95 + k * 1.8), 0.85, 0)); return [[join(l), 'white'], [join([0, 1, 2, 3].flatMap((k) => [bx(1.76, 0.34, 0.96, s * (HALF + 0.95 + k * 1.8), 0.62, 0), bx(1.76, 0.2, 0.96, s * (HALF + 0.95 + k * 1.8), 1.42, 0)])), 'red'], [join([bx(0.16, 1.7, 1.0, s * (HALF + 0.05), 0.9, 0), bx(7, 0.1, 0.12, s * (HALF + 3.6), 1.72, 0)]), 'beam'], [horn([[s * (HALF + 1.2), 1.4, 0], [s * (HALF + 1.7), 4.2, 0], [s * (HALF + 0.6), 6.8, 0], [s * 0.35, 7.7, 0]], 0.34, 0.16, 8), 'dark'], [horn([[s * (HALF + 0.95), 1.6, -0.3], [s * (HALF + 1.42), 4.2, -0.3], [s * (HALF + 0.4), 6.5, -0.3], [s * 0.3, 7.4, -0.3]], 0.09, 0.08, 6), 'beam']]; },
@@ -53,10 +53,10 @@ export function freshen(L) {
   for (const o of L.obs) { if (o.L || o.s < next || o.s > L.len - 430 || special.includes(o)) continue; const k = kinds[turn % kinds.length], len = k === 'rib' ? 55 : 42, a = o.s - 6, b = o.s + len + 6, r = room(o.s); if (!r || !OKR.includes(r.t) || b > r.s1 - 8 || a < r.s0 + 4) continue;
     if (special.some((q) => q.s > a - 40 && q.s < b + 40) || L.forks.some((f) => b > f.s0 - 20 && a < f.s1 + 20) || L.warps.some((f) => b > f.s0 - 20 && a < f.s1 + 20) || L.rings.some((q) => !q.L && q.s > a - 10 && q.s < b + 10)) continue;
     const s0 = o.s, dir = R() < 0.5 ? -1 : 1, add = [], grp = 'g' + out.length + '_' + (s0 | 0); let coin;
-    if (k === 'rib') { const A = 1.5 + 0.9 * clamp((n - 1) / 4, 0, 1); for (let i = 0; i < 6; i++) add.push({ k: 'rib' + w, s: s0 + i * 11, L: null, i, c: dir * A * Math.cos((i / 5) * PI), grp, id: 9e4 + out.length * 10 + i }); coin = (s) => dir * A * Math.cos(clamp((s - s0) / 55, 0, 1) * PI); }
+    if (k === 'rib') { const A = 1.1 + 0.7 * clamp((n - 1) / 4, 0, 1); for (let i = 0; i < 4; i++) add.push({ k: 'rib' + w, s: s0 + i * 18, L: null, i, c: dir * A * Math.cos((i / 3) * PI), grp, id: 9e4 + out.length * 10 + i }); coin = (s) => dir * A * Math.cos(clamp((s - s0) / 54, 0, 1) * PI); }
     else { for (let i = 0; i < 2; i++) add.push({ k: 'tip' + w, s: s0 + i * 42, L: null, side: i ? -dir : dir, grp, id: 9e4 + out.length * 10 + i }); coin = (s) => lerp(dir, -dir, smooth((s - s0 - 4) / 34)) * 3.1; }
     out.push({ a: s0 - 14, b: s0 + len + 40, add }); /* the coins show the way */ L.coins = L.coins.filter((c) => c.L || c.s < s0 - 16 || c.s > s0 + len + 6); for (let s = s0 - 12; s <= s0 + len; s += 3.4) L.coins.push({ s, L: null, u: coin(s), y: 1.4 }); L.items = L.items.filter((q) => q.L || q.s < s0 - 10 || q.s > s0 + len + 4);
-    turn++; next = s0 + (d.learn ? 620 : 470) + R() * 160; }
+    turn++; next = s0 + (d.learn ? 1150 : 900) + R() * 200; }
   if (out.length) { L.obs = L.obs.filter((o) => o.L || !out.some((q) => o.s > q.a && o.s < q.b)); for (const q of out) L.obs.push(...q.add); L.obs.sort((p, q) => p.s - q.s); L.coins.sort((p, q) => p.s - q.s); }
   /* glass road: only a real hole is open */ L.holes = new Set(); for (const o of L.obs) if (o.k === 'hole') for (const l of o.lanes) L.holes.add(Math.round(o.s) + ',' + l); L.fresh = out.length;
 }

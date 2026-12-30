@@ -1,5 +1,5 @@
 // Levels made for two thumbs: the pod flies close to the road and only goes left and right. Same seed, same track.
-import { rng } from './world.js?v=68';
+import { rng } from './world.js?v=69';
 export const LANE = { deck: 3.1, hall: 3.1, colon: 2.5, gdeck: 1.85, tube: 1.9, glass: 3.1, cloud: 3.1, air: 3.4, warp: 3.2, high: 2.1, none: 2.1 }, MID = 1.4;
 const T = (a, r) => a[(r() * a.length) | 0], other = (l, r) => { let n = l; while (n === l) n = ((r() * 3) | 0) - 1; return n; };
 /* each pattern starts at metre d and gives back where it ends. g: metres between two dangers. c.l is the free lane, so coins always show a safe way */
@@ -154,4 +154,5 @@ export const LEVELS = [
 
 /* Nate, December 29: "too easy". Faster, tighter, better rivals; a second hit comes sooner, and the monster waits less. World 1 grows the most; level 1 grows softly, because it teaches */
 for (const l of LEVELS) { if (l.endless) continue; const [v, w, g, h, o, s, k] = l.learn ? [4.5, 8, 17, 1.6, 5, 6, 0.3] : !l.world ? [5, 7, 12, 1.2, 5, 4, 0.2] : [3, 4, 7, 0.5, 4, 3, 0.1]; l.v0 += v; l.v1 += w; l.gap -= g; l.heat += h; l.out -= o; l.skill += s; l.k0 += k; l.k1 = Math.min(1, l.k1 + k);
-  /* half of the traps are gone, so the rivals are the challenge: they are faster */ l.skill += l.learn ? 6 : l.world ? 4.5 : 7; }
+  /* half of the traps are gone, so the rivals are the challenge: they are faster */ l.skill += l.learn ? 6 : l.world ? 4.5 : 7;
+  /* Nate, December 30: "too hard now, make it easier". Rivals a bit slower, more time before the monster takes the last one, and a second crash soon after the first ends the race much more rarely */ l.skill -= l.learn ? 5 : /\.5$/.test(l.id) ? 6 : 4.5; l.out += 3; l.heat = l.learn ? 1.6 : 1.8; if (l.world > 3) { l.skill -= 1.8; l.out += 1; } }
