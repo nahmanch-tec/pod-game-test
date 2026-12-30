@@ -18,6 +18,7 @@
 	},
 	"packageClassList": [
 		"HapticsPlugin",
+		"PreferencesPlugin",
 		"SplashScreenPlugin",
 		"StatusBarPlugin"
 	]
