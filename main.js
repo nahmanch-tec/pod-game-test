@@ -1,24 +1,24 @@
-import { initUI, STAGE } from './ui.js?v=73';
+import { initUI, STAGE } from './ui.js?v=74';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=73';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=73';
-import * as snd from './audio.js?v=73';
-import { initW2 } from './w2.js?v=73';
-import { initW3 } from './w3.js?v=73';
-import { initW4 } from './w4.js?v=73';
-import { initW5 } from './w5.js?v=73';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=73';
-import { initGuns } from './guns.js?v=73';
-import { initHunter } from './hunter.js?v=73';
-import { initFoes, FOES } from './foes.js?v=73';
-import { initPodium } from './podium.js?v=73';
-import { initWear } from './wear.js?v=73';
-import { buttonsPage, stagePage } from './first.js?v=73';
-import { initW1, CITY } from './w1.js?v=73';
-import { initFresh, freshen } from './fresh.js?v=73';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=73';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=74';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=74';
+import * as snd from './audio.js?v=74';
+import { initW2 } from './w2.js?v=74';
+import { initW3 } from './w3.js?v=74';
+import { initW4 } from './w4.js?v=74';
+import { initW5 } from './w5.js?v=74';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=74';
+import { initGuns } from './guns.js?v=74';
+import { initHunter } from './hunter.js?v=74';
+import { initFoes, FOES } from './foes.js?v=74';
+import { initPodium } from './podium.js?v=74';
+import { initWear } from './wear.js?v=74';
+import { buttonsPage, stagePage } from './first.js?v=74';
+import { initW1, CITY } from './w1.js?v=74';
+import { initFresh, freshen } from './fresh.js?v=74';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=74';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -239,7 +239,7 @@ function stunt(t, pts, en = 0.18) { if (pts > 20) { G.mult = Math.min(20, G.mult
 function slowDown(k, T) { G.v = Math.min(G.v, G.vb * k); G.burst = 0; G.free = 0; G.hitT = T; G.rec = 0; G.go = T + 0.5; }
 function stumble(why, o) {
   if (G.inv > 0 || G.mode !== 'run') return; if (!G.sh && G.heat > 0 && own('shield', 'SHIELD SAVED YOU')) G.sh = 2; if (G.sh > 0) { G.sh--; G.inv = 1.2; if (o) slowDown(0.65, 0.04); burst(pos, 40, '#5ff2e6', 9); snd.play.pop(); buzz([30, 30, 30]); G.shake = 0.7; toast(G.sh ? 'Shield: 1 more' : 'Shield gone', 0.9); return; }
-  burst(pos, 60, '#ffb060', 12); G.shake = 1; G.mult = 1; hud(); if (G.heat > 0) return caught(why); G.heat = G.t < 25 ? 0 : def().heat; G.inv = 1.5; slowDown(o ? 0.4 : 0.6, 0.05); G.gap = Math.min(G.gap, 18); snd.play.smash(); snd.play.roar(); buzz([50, 30, 70]); flash('red'); toast(why + '! RUN!', 1.3);
+  burst(pos, 60, '#ffb060', 12); G.shake = 0.6; G.mult = 1; hud(); if (G.heat > 0) return caught(why); G.heat = G.t < 25 ? 0 : def().heat; G.inv = 1.5; slowDown(o ? 0.68 : 0.76, 0.02); G.gap = Math.min(G.gap, 18); snd.play.smash(); snd.play.roar(); buzz([50, 30, 70]); flash('red'); toast(why + '! RUN!', 1.3);
 }
 function caught(why) { if (G.mode !== 'run') return; G.mode = 'lost'; G.lostT = 0; G.gap = 7.5; snd.play.crash(); snd.play.roar(); snd.play.lose(); snd.music(false); buzz([80, 40, 120]); G.shake = 1; flash('red'); burst(pos, 80, '#ff7040', 12); save.coins += G.coins; G.banked = G.coins; const top = Math.max(save.top, Math.round(G.score)), rec = G.score > save.top && save.top > 0; save.top = top; keep(); G.why = why || 'Caught!'; const rx = def().endless && G.t > save.long; if (rx) { save.long = G.t; keep(); } UI.data.lose = { i: G.L, place: Math.min(6, 1 + RV.l.filter((r) => !r.out).length), coins: G.coins, why: G.why, t: G.t, rec: rx }; setTimeout(() => G.mode === 'lost' && show('lose'), 1250); }
 function revive() { if (!save.bag.life) return; save.bag.life--; save.coins -= G.banked || 0; keep(); G.mode = 'run'; Object.assign(G, { gap: 40, heat: 0, inv: 3, v: 34, burst: 2, fast: false, sh: Math.max(1, G.sh), outT: Math.max(9, G.outT), camS: null }); G.pace = G.s - 6; for (const o of lvl.obs) if (o.s > G.s - 9 && o.s < G.s + 45 && !o.L && !(NEW[o.k] && !NEW[o.k].shapes)) { if (NEW[o.k]?.solid) { o.done = true; continue; } o.gone = true; if (o.o) o.o.visible = false; } show(null); snd.music(true); snd.play.shield(); toast('SECOND LIFE!', 1.4); }
@@ -262,7 +262,7 @@ function wallRub(dt, d) { const first = !G.rub; G.rub = (G.rub || 0) + dt; spot(
 function block(o, dt) {
   const d = o.s - G.s, th = o.k === 'tower' ? 4.6 : NEW[o.k]?.th || 1.1; o.bt = (o.bt || 0) + dt; if (o.bt > 1.6 || d < 0) { o.blk = false; return; } if (d > th + 6) return;
   const w = room()[0], D = (u) => lvl.dist(o, G.w + 0.15, u, G.y); if (o.fu === undefined || D(o.fu) < 0.12) { let b = null, c = 1e9; for (let u = -w; u <= w + 0.01; u += w / 14) { const q = D(u); if (q > 0.22 && Math.abs(u - G.u) < c) { c = Math.abs(u - G.u); b = u; } } o.fu = b ?? undefined; }
-  if (o.fu !== undefined) { G.tu += (o.fu - G.tu) * (1 - Math.exp(-dt / 0.03)); G.held = 0; } const free = D(G.u) > 0.03; if (!free && d < th + 0.5) { o.hs ??= G.s; G.s = Math.min(G.s, o.hs); G.v = Math.min(G.v, G.vb * 0.4); G.go = 0.6; if (o.bt > 0.13) { /* never stuck: it breaks, or you go on */ o.blk = false; o.done = true; shatter(o); } }
+  if (o.fu !== undefined) { G.tu += (o.fu - G.tu) * (1 - Math.exp(-dt / 0.03)); G.held = 0; } const free = D(G.u) > 0.03; if (!free && d < th + 0.5) { o.hs ??= G.s; G.s = Math.min(G.s, o.hs); G.v = Math.min(G.v, G.vb * 0.68); G.go = 0.4; if (o.bt > 0.05) { /* never stuck: it breaks, or you go on */ o.blk = false; o.done = true; shatter(o); } }
 }
 function hitTest(dt) {
   for (const o of lvl.obs) if (o.blk) block(o, dt); else if (o.brk > 0 && (o.brk -= dt) <= 0) { shatter(o); snd.play.smash(); o.done = true; }
@@ -272,7 +272,7 @@ function hitTest(dt) {
     if (o.k === 'tower' && o.t0 !== undefined && !o.land && G.w - o.t0 > 1.45) { o.land = true; snd.play.boom(); G.shake = 1; for (let i = -5; i < 6; i++) burst(spot(lvl.path, o.L, o.s, i * 1.6, 2.6, hC), 8, '#e8dfd0', 12); } if (o.k === 'fall' && o.t0 !== undefined && !o.land && lvl.state(o, G.w).y <= o.r) { o.land = true; snd.play.bump(); G.shake = Math.max(G.shake, 0.4); burst(spot(lvl.path, o.L, o.s, o.u, 0.4, hC), 14, '#d8cdbb', 8); }
     if (Math.abs(d) < th) { const q = lvl.dist(o, G.w, G.u, G.y); if (q < o.md) o.md = q; if (q < 0 && !o.touch) {
         if (q > -0.16 && !G.fast) { o.touch = true; G.v *= 0.92; G.go = 0.3; const e = 0.08, gx = lvl.dist(o, G.w, G.u + e, G.y) - lvl.dist(o, G.w, G.u - e, G.y), l = Math.abs(gx) || 1; G.vu += (gx / l) * 9; G.tu += (gx / l) * 0.8; burst(pos, 30, '#ffb060', 9); snd.play.graze(); buzz(35); G.shake = 0.5; continue; }
-        const hard = o.k !== 'hole' && (N?.solid || ['post', 'fall'].includes(o.k)); if (hard && (G.fast || G.inv > 0)) { o.touch = true; o.blk = true; o.bt = 0; if (G.v > 20) { burst(pos, 40, '#ffb060', 12); snd.play.bump(); snd.play.graze(); G.shake = 0.8; buzz([40, 20, 40]); slowDown(0.6, 0.04); } continue; } if (N?.solid && (G.fast || G.inv > 0)) { o.touch = true; continue; }
+        const hard = o.k !== 'hole' && (N?.solid || ['post', 'fall'].includes(o.k)); if (hard && (G.fast || G.inv > 0)) { o.touch = true; o.blk = true; o.bt = 0; if (G.v > 20) { burst(pos, 40, '#ffb060', 12); snd.play.bump(); snd.play.graze(); G.shake = 0.8; buzz([40, 20, 40]); slowDown(0.76, 0.02); } continue; } if (N?.solid && (G.fast || G.inv > 0)) { o.touch = true; continue; }
         if (G.fast && o.k !== 'tower') { shatter(o); o.done = true; G.smash++; boomAt(pos, 0.8); snd.play.smash(); buzz([30, 15, 50]); G.shake = 0.9; stunt('SMASH!', 70, 0); continue; }
         if (G.inv > 0 && o.k !== 'tower') { shatter(o); o.done = true; continue; } if (G.inv > 0) continue; o.touch = true; if (hard) { o.blk = true; o.bt = 0; } else if (!N?.solid && o.k !== 'tower') o.brk = 0.2; if (o.k === 'hole') G.vy = -15; stumble(N?.why ? N.why : o.k === 'post' || (o.k === 'bar' && !o.solid) ? 'BURNED' : 'CRASH', o.k !== 'hole' && o.k !== 'tower'); if (G.mode !== 'run') return; } }
   }
@@ -282,7 +282,7 @@ export function step(rdt) {
   if (run) {
     G.t += dt; G.w += dt * (G.slow > 0 ? 0.4 : 1); for (const k of ['slow', 'mag', 'clue', 'free', 'burst', 'inv', 'chainT', 'heat', 'rollT', 'multT', 'intro', 'pip']) if (G[k] > 0) G[k] = Math.max(0, G[k] - dt); if (G.chainT <= 0) G.chain = 0; if (G.multT <= 0 && G.mult > 1) { G.mult = 1; hud(); }
     const warp = lvl.warps.some((q) => G.s > q.s0 + 2 && G.s < q.s1 - 4), fast = G.burst > 0 || G.free > 0 || warp; G.boost = Math.min(1, G.boost + dt / 50); auto(); if (fast && !G.fast) { snd.play.boost(); buzz(12); G.shake = Math.max(G.shake, 0.3); } G.fast = fast; if (warp !== G.warp) { G.warp = warp; flash('white'); if (warp) { snd.play.warp(); toast('WARP', 1); } else snd.play.giant(); }
-    G.vb = lerp(S.v0, S.v1, clamp(G.t / 70, 0, 1)) + (S.endless ? clamp((G.t - 70) / 14, 0, 9) : 0); const vt = (warp ? 78 : fast ? G.vb + 20 : G.vb) ; G.hitT = Math.max(0, (G.hitT || 0) - dt); G.rec = Math.max(0, (G.rec || 0) - dt); G.go = Math.max(0, (G.go || 0) - dt); if (!(G.hitT > 0)) G.v += (vt - G.v) * ez(vt > G.v ? (G.go > 0 ? 0.13 : G.rec > 0 ? 0.3 : 0.24) : 0.5); G.vmax = Math.max(G.vmax, G.v);
+    G.vb = lerp(S.v0, S.v1, clamp(G.t / 70, 0, 1)) + (S.endless ? clamp((G.t - 70) / 14, 0, 9) : 0); const vt = (warp ? 78 : fast ? G.vb + 20 : G.vb) ; G.hitT = Math.max(0, (G.hitT || 0) - dt); G.rec = Math.max(0, (G.rec || 0) - dt); G.go = Math.max(0, (G.go || 0) - dt); if (!(G.hitT > 0)) G.v += (vt - G.v) * ez(vt > G.v ? (G.go > 0 ? 0.09 : G.rec > 0 ? 0.3 : 0.24) : 0.5); G.vmax = Math.max(G.vmax, G.v);
     if (!G.lane) { const f = lvl.forks.find((f) => G.s >= f.s0 && G.s < f.s0 + 10); if (f) { const by = (n) => f.lanes.find((l) => l.name === n), a = by('safe'), b = by('risk'); G.lane = G.s - G.hiS < 30 ? by('secret') : (a.D < 0) === (G.u < 0) ? a : b; if (G.lane.name === 'secret') toast('SECRET PATH!', 1.3); } } else if (G.s >= G.lane.s1) G.lane = null;
     const r = room(), wm = r[0], hm = r[1]; G.s += (G.v * dt) / Math.max(0.6, stretch(lvl.path, G.lane, G.s)); steer(dt, wm); G.ty = MID + (G.fly ? Math.max(0, Math.min(2.6, hm - MID - 0.9)) : 0); { const a = G.stun > 0 ? 0 : G.press || G.joy || 0, e = a && Math.abs(G.tu) >= wm - 0.02 && Math.sign(G.tu) === Math.sign(a); if (Math.abs(G.tu) > wm) G.tu = Math.sign(G.tu) * wm; if (e && Math.abs(G.u) > wm - 0.35) wallRub(dt, Math.sign(G.u)); else G.rub = 0; } 
     for (const q of []) if (!q.done && (q.L || null) === (G.lane || null)) { const d = q.s - G.s; if (d > 0 && d < 40 && q.k !== 'giant' && Math.hypot(q.u - G.u, q.y - G.y) < 1.9) { G.tu += (q.u - G.tu) * ez(0.4); G.ty += (q.y - G.ty) * ez(0.45); } }
