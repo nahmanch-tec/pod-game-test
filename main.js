@@ -1,24 +1,24 @@
-import { initUI, STAGE } from './ui.js?v=79';
+import { initUI, STAGE } from './ui.js?v=80';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=79';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=79';
-import * as snd from './audio.js?v=79';
-import { initW2 } from './w2.js?v=79';
-import { initW3 } from './w3.js?v=79';
-import { initW4 } from './w4.js?v=79';
-import { initW5 } from './w5.js?v=79';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=79';
-import { initGuns } from './guns.js?v=79';
-import { initHunter } from './hunter.js?v=79';
-import { initFoes, FOES } from './foes.js?v=79';
-import { initPodium } from './podium.js?v=79';
-import { initWear } from './wear.js?v=79';
-import { buttonsPage, stagePage } from './first.js?v=79';
-import { initW1, CITY } from './w1.js?v=79';
-import { initFresh, freshen } from './fresh.js?v=79';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=79';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=80';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=80';
+import * as snd from './audio.js?v=80';
+import { initW2 } from './w2.js?v=80';
+import { initW3 } from './w3.js?v=80';
+import { initW4 } from './w4.js?v=80';
+import { initW5 } from './w5.js?v=80';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=80';
+import { initGuns } from './guns.js?v=80';
+import { initHunter } from './hunter.js?v=80';
+import { initFoes, FOES } from './foes.js?v=80';
+import { initPodium } from './podium.js?v=80';
+import { initWear } from './wear.js?v=80';
+import { buttonsPage, stagePage } from './first.js?v=80';
+import { initW1, CITY } from './w1.js?v=80';
+import { initFresh, freshen } from './fresh.js?v=80';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=80';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -454,7 +454,7 @@ async function online() { const { initOnline, DEF } = await import('./online.js?
     world: (dt, me) => { fxTick(dt); sparkTick(dt); debrisTick(dt); boomTick(dt); setSky(def().sky, 0, 0); CITY.live(lvl, me.near ?? 0, dt, CUR, X_sd()); if (CITY.on) skyT(CITY.noise, dt); linesTick(dt, me.bo > 0 ? 0.6 : 0); RUN.value.set(me.near ?? 0, me.h, Math.abs(me.u) < 8 ? 1 : 0.15, 0); hp.set(Math.round((me.x + Math.sin(me.h) * 26) / 4) * 4, Math.round(me.y / 4) * 4, Math.round((me.z + Math.cos(me.h) * 26) / 4) * 4); sun.target.position.copy(hp); sun.position.copy(hp).addScaledVector(sunDir, 95); sun.target.updateMatrixWorld(); } }); }
   letGo(); show(null); $('hud').hidden = true; for (const r of RV.l) hide(r); for (const k in RV.m) RV.m[k].instanceMatrix.needsUpdate = true; RV.tail.instanceMatrix.needsUpdate = true; HU.g.visible = false; HU.l.intensity = 0; HU.arms(false); clueG.visible = false; puffs.forEach((p) => { p.s = -999; p.o.visible = false; }); trail.length = 0; toLevel(0, 0, DEF); { const b = new THREE.Box3(), v = new V3(); for (let s = 0; s < 1920; s += 20) b.expandByPoint(spot(lvl.path, null, s, 0, 0, v)); b.getCenter(MIDP); ON.open(); } }
 const MIDP = new V3();
-if (/[?&]online/.test(location.search) && !FILM) { const go = () => (booted && !ready3 && PO ? online() : setTimeout(go, 150)); go(); }
+if (/[?&]online/.test(location.search) && !FILM) { const go = () => (booted && RV.tail ? online().catch((e) => console.error(e.stack)) : setTimeout(go, 150)); go(); }
 if (TRY) window.podTest = { win, G, RV, lv: () => lvl };
 if (TEST || FILM) Object.assign(window, {ON_: () => ON, online, HU_: () => HU, takeLast, doRoll,  FO_: () => FO, PO_: () => PO, me3: () => meSpec(), FOES, snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, FXP, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
 if (FILM) { const t = setInterval(() => { if ($('load').hidden) { clearInterval(t); import((/[?&]studio/.test(location.search) ? './studio.js?' : './film.js?') + Date.now()); } }, 100); }
