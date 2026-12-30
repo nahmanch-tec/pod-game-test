@@ -3,7 +3,6 @@ import Capacitor
 
 /// The whole screen is the game: no home line, no status bar, and a swipe at the edge needs two tries, so that a thumb does not leave the race.
 public class GameViewController: CAPBridgeViewController {
-    override public var prefersHomeIndicatorAutoHidden: Bool { false }
     override public var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
     override public var prefersStatusBarHidden: Bool { true }
     override public var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
