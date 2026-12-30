@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './v/addons/RoundedBoxGeometry.js';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { NEW } from './more.js?v=66';
-import { CITY } from './w1.js?v=66';
+import { NEW } from './more.js?v=67';
+import { CITY } from './w1.js?v=67';
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 /* each world can have its own roads, walls and scenery */
 export const SKIN = {};
@@ -63,7 +63,7 @@ export class Level {
   constructor(def, kit, M, scene) {
     this.def = def; this.skin = SKIN[def.world]; this.M = M; this.kit = kit; this.root = new THREE.Group(); scene.add(this.root); this.path = new Path(def.sections); this.len = this.path.len; this.chunks = []; this.obs = []; this.coins = []; this.items = []; this.rings = []; this.forks = []; this.rooms = []; this.plants = []; this.warps = []; this.holes = new Set(); this.todo = []; this.R = rng(def.seed);
     for (const q of def.sections) this.section(q);
-    this.finishS = this.len - 14; this.obs.sort((a, b) => a.s - b.s); this.ammo(); this.pick(); this.build(); this.towers(); this.addCoins();
+    this.finishS = this.len - 14; this.obs.sort((a, b) => a.s - b.s); Level.prep?.(this); this.ammo(); this.pick(); this.build(); this.towers(); this.addCoins();
   }
   section(q) {
     const s0 = q.s0;
