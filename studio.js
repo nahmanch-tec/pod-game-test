@@ -2,10 +2,10 @@
    Everything is the real game. Nothing is posted by itself.
    1 missions: MISSION   2 recording: record()   3 moments: note() and top()   4 clips: plan() and render()   5 shapes: SHAPE   6 pages: UI */
 import { Muxer, ArrayBufferTarget } from './v/mp4-muxer.js';
-import { HOOKS, CTAS, DANGER } from './words.js?v=62';
-import { captions, allText, NETS } from './captions.js?v=62';
-import { GAME } from './games.js?v=62';
-import { eyes, look as picCheck, story, outLen, learn, FIELDS } from './director.js?v=62';
+import { HOOKS, CTAS, DANGER } from './words.js?v=63';
+import { captions, allText, NETS } from './captions.js?v=63';
+import { GAME } from './games.js?v=63';
+import { eyes, look as picCheck, story, outLen, learn, FIELDS } from './director.js?v=63';
 /* only one Studio at a time, so two tabs never mix the videos */
 const LOCK = 'racepod-studio' + (/[?&]test/.test(location.search) ? '-test' : ''), mine = () => new Promise((ok) => navigator.locks.request(LOCK, { ifAvailable: true }, (l) => { ok(!!l); return l ? new Promise(() => {}) : null; }));
 if (!(await mine())) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fafafb;color:#18181b;display:grid;place-items:center;text-align:center;font:700 22px/1.4 Fig,sans-serif;padding:30px'; d.innerHTML = 'The Studio is already open in another tab.<br>Please use that tab, or close it and reload this page.'; document.body.append(d); await new Promise(() => {}); }
@@ -145,7 +145,7 @@ function storyWords({ X, word, U, tall }, c, q, seg, clock, all_, yT) {
 /** the cover photo: a sharp picture from the video itself, with the hook in big letters. No logo */
 const coverName = (c) => `${c.id}_cover.jpg`;
 async function cover(c, shape = c.shape) {
-  const R = RECS.find((r) => r.id === c.rec); if (!R) throw Error('The recording was deleted'); const r = R.races[c.race], [, W, H, src] = SHAPE[shape], P = painter(W, H), { X, word, U, tall } = P, BEST = ['front', 'lock', 'eat', 'mon'], rank = (s) => (BEST.includes(s.k) ? BEST.indexOf(s.k) : s.main ? 4 : 5), S = c.segs.filter((s) => s.t).sort((a, b) => rank(a) - rank(b)), sc = (q) => (q ? q[2] + q[3] * 0.6 : 0), B = bar(c.track), C = []; for (const s of S) { const L = (r.pq || []).filter((q) => q[0] >= s.a && q[0] < s.a + s.n * B && Math.abs(q[0] - s.t) < 1.1).sort((a, b) => sc(b) - sc(a)); C.push(L[0] ? L[0][0] : s.t); } const t = C[(c.coverN || 0) % C.length], need = Math.round(t * FPS), gen = pictures(r[src], need); let f = null; try { for (;;) { const n = await gen.next(); if (n.done) break; f?.close(); f = n.value; if (Math.round((f.timestamp / 1e6) * FPS) >= need) break; } } finally { await gen.return(); } if (!f) throw Error('No picture');
+  const R = RECS.find((r) => r.id === c.rec); if (!R) throw Error('The recording was deleted'); const r = R.races[c.race], [, W, H, src] = SHAPE[shape], P = painter(W, H), { X, word, U, tall } = P, B0 = ['mon', 'front', 'lock'], r0 = (+c.id.slice(5) || 0) % 3, BEST = [...B0.slice(r0), ...B0.slice(0, r0), 'eat'], rank = (s) => (BEST.includes(s.k) ? BEST.indexOf(s.k) : s.main ? 4 : 5), S = c.segs.filter((s) => s.t).sort((a, b) => rank(a) - rank(b)), sc = (q) => (q ? q[2] + q[3] * 0.6 : 0), B = bar(c.track), C = []; for (const s of S) { const L = (r.pq || []).filter((q) => q[0] >= s.a && q[0] < s.a + s.n * B && Math.abs(q[0] - s.t) < 1.1); const want = s.k === 'lock' ? s.t - 0.45 : s.t; L.sort((a, b) => Math.abs(a[0] - want) * 60 - sc(a) * 0.25 - (Math.abs(b[0] - want) * 60 - sc(b) * 0.25)); C.push(L[0] ? L[0][0] : s.t); } const t = C[(c.coverN || 0) % C.length], need = Math.round(t * FPS), gen = pictures(r[src], need); let f = null; try { for (;;) { const n = await gen.next(); if (n.done) break; f?.close(); f = n.value; if (Math.round((f.timestamp / 1e6) * FPS) >= need) break; } } finally { await gen.return(); } if (!f) throw Error('No picture');
   P.pic(f, 1.03, 0, 0, shape === 'blur'); f.close(); const g = X.createLinearGradient(0, 0, 0, H); for (const [k, a] of [[0, 0.62], [0.4, 0], [0.7, 0], [1, 0.75]]) g.addColorStop(k, `rgba(8,6,26,${a})`); X.fillStyle = g; X.fillRect(0, 0, W, H); await document.fonts.load(FONT(100)); word(c.hook[0], tall ? 420 : 170, 150 * U, '#fff'); word(c.hook[1], tall ? 620 : 350, 230 * U, '#ffc71f'); 
   const b = await new Promise((ok) => P.c.toBlob(ok, 'image/jpeg', 0.93)), o = await (await dClip.getFileHandle(coverName(c), { create: true })).createWritable(); await o.write(b); await o.close(); const s = document.createElement('canvas'), k = 420 / Math.max(W, H); s.width = W * k; s.height = H * k; s.getContext('2d').drawImage(P.c, 0, 0, s.width, s.height); c.cover = { made: Date.now(), of: C.length, thumb: s.toDataURL('image/webp', 0.85) }; return c.cover;
 }

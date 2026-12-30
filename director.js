@@ -1,12 +1,12 @@
 /* The director of Ness Studio.
    1 eyes(): chooses the camera while the real game runs   2 look(): the picture check   3 scenes() and story(): from great moments to one short story
    4 learn(): what works, from the numbers the owner writes. It never changes the game and never posts. */
-import { GAME } from './games.js?v=62';
+import { GAME } from './games.js?v=63';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, T = window, SLOW = 0.34;
 /* ---------- 1 the cameras. Everything that happens is the real race, only the view and the speed change */
 export function eyes() {
   const A = new THREE.Vector3(), B = new THREE.Vector3(); let v = null, wait = 0, free = 3, last = new Map(), nextF = 9, nextL = 17, nextS = 8; const slo = [];
-  const at = (s, u, y, o) => { const R = lv().room(s, G.lane)[0]; return spot(lv().path, G.lane, s, clamp(u, -R + 0.4, R - 0.4), y, o); }, clear = (n) => !lv().obs.some((o) => !o.gone && !o.done && !o.L && o.s > G.s - 2 && o.s - G.s < n);
+  const at = (s, u, y, o) => { const R = lv().room(s, G.lane)[0]; /* far enough from the edge: no pillar in front of the camera */ return spot(lv().path, G.lane, s, clamp(u, -R + 1.5, R - 1.5), y, o); }, clear = (n) => !lv().obs.some((o) => !o.gone && !o.done && !o.L && o.s > G.s - 2 && o.s - G.s < n);
   return { slo, get on() { return !!v; },
     /** before each picture: t = second of the recording. Returns the speed of the game */
     next(t, busy, mo) {
@@ -53,7 +53,7 @@ export function story(r, style, hits, busy, W, opened = []) {
   /* the owner wants 20 to 40 seconds: 25, 33 or 41, only with new action */ const over = (s) => s.k === 'lose' || s.k === 'win', lost = over(main) || more.some(over), max = more.length >= 8 && style % 3 === 2 ? 41 : more.length >= 5 && style % 3 !== 0 ? 33 : 26, room = max - (end ? 2.6 : 0); let mid = [], prev = main.k + (main.d || ''); for (const s of more) { const id = s.k + (s.d || ''); if (mid.filter((q) => q.k + (q.d || '') === id).length + (prev === id ? 1 : 0) >= 2) continue; const q = S(s); if (len([...out, ...mid, q]) > room) continue; mid.push(q); } mid.sort((a, b) => a.t - b.t); out.push(...mid); /* after game over there is nothing more */ if (lost) { const l = out.findIndex((s, i) => i && over(s)); if (l > 0) out.push(...out.splice(l, 1)); } if (end && !(lost && over(out.at(-1))) && len(out) + outLen(r, S(end)) <= max + 1) out.push(S(end, { end: 1 }));
   let T_ = len(out); if (T_ < 20) { const g = Math.min(20.5 - T_, 2, main.a - 0.2); if (g > 0 && !hits(busy, main.a - g, main.a)) { out[0].a = +(out[0].a - g).toFixed(3); out[0].n = +(out[0].n + g).toFixed(3); T_ = len(out); } } if (T_ < 19.5) return { stop: 'there was not enough new action for 20 seconds' };
   const n = out.length, D = GAME.scenes, notes = { why: D[main.k].why, len: `${n} strong scene${n > 1 ? 's' : ''}, so ${Math.round(T_)} seconds. Not longer.`, slow: (r.slo || []).some((q) => q[0] < main.b && q[1] > main.a) ? 'One slow moment, just before the result.' : 'No slow moment: the action is clear at full speed.', end: end && out.at(-1).end ? 'It ends on the monster, so it starts again without a stop.' : 'It ends in the action, so it starts again without a stop.', mark: main.k === 'lock' ? 'The red target is from the game itself. No other arrow or circle is needed.' : 'No arrow or circle: you see the action without it.', pic: 'Picture check: sharp, bright and nothing in front of the camera.' };
-  return { segs: out, sec: T_, notes, power: Math.round(clamp(38 + (out.reduce((a, s) => a + s.w, 0) / T_) * 1.9 + main.w * 0.38, 20, 99)) };
+  return { segs: out, sec: T_, notes, power: Math.round(clamp(38 + (out.reduce((a, s) => a + s.w, 0) / T_) * 1.35 + main.w * 0.3, 20, 99)) };
 }
 /* ---------- 4 what works. Only videos that are 7 days old and have 500 views or more count */
 export const FIELDS = [['views', 'Views'], ['left', 'Left in the first 3 seconds, %'], ['avg', 'Average seconds watched'], ['end', 'Watched to the end, %'], ['shares', 'Shares'], ['saves', 'Saves'], ['comments', 'Comments'], ['likes', 'Likes']];
