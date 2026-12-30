@@ -1,36 +1,37 @@
 /* The director of Ness Studio.
    1 eyes(): chooses the camera while the real game runs   2 look(): the picture check   3 scenes() and story(): from great moments to one short story
    4 learn(): what works, from the numbers the owner writes. It never changes the game and never posts. */
-import { GAME } from './games.js?v=60';
+import { GAME } from './games.js?v=61';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, T = window, SLOW = 0.34;
 /* ---------- 1 the cameras. Everything that happens is the real race, only the view and the speed change */
 export function eyes() {
-  const A = new THREE.Vector3(), B = new THREE.Vector3(); let v = null, free = 3, last = new Map(), nextF = 9, nextL = 17; const slo = [];
+  const A = new THREE.Vector3(), B = new THREE.Vector3(); let v = null, wait = 0, free = 3, last = new Map(), nextF = 9, nextL = 17, nextS = 8; const slo = [];
   const at = (s, u, y, o) => { const R = lv().room(s, G.lane)[0]; return spot(lv().path, G.lane, s, clamp(u, -R + 0.4, R - 0.4), y, o); }, clear = (n) => !lv().obs.some((o) => !o.gone && !o.done && !o.L && o.s > G.s - 2 && o.s - G.s < n);
   return { slo, get on() { return !!v; },
     /** before each picture: t = second of the recording. Returns the speed of the game */
     next(t, busy, mo) {
+      /* the attack with a missile is a part of the game. Here it comes when somebody is behind us, so the camera can see it */ if (!v && !busy && t > nextS && G.mode === 'run' && !G.lane && !G.atk && G.inv <= 0 && !G.fast && clear(G.v * 1.5)) { const r = RV.l.filter((r) => !r.out && r.ko <= 0 && !r.lane && r.s < G.s - 9 && r.s > G.s - 60).sort((a, b) => b.s - a.s)[0]; if (r) { G.atk = { k: 'shot', r, t: 0 }; nextS = t + 14; free = Math.min(free, t); wait = t + 2.2; } }
       if (G.mode !== 'run' || G.lane || busy) { if (v) this.end(t, mo); } else if (!v) {
-        const m = MS.find((m) => m.on && m.foe && m.t > 0.08 && m.t < 0.3 && !m.back); if (t > free && m && clear(8)) v = { k: 'lock', m, a: t, side: G.u > 0 ? -1 : 1 };
-        for (const r of RV.l) { const was = last.get(r) || 0; if (!v && t > free && r.ko > 2.4 && was <= 0 && !r.out && r.s > G.s + 5 && r.s < G.s + 46 && (r.lane || null) === null) v = { k: 'hit', r, a: t, ds: r.s - G.s, u: r.u, boom: t }; }
+        const m = MS.find((m) => m.on && m.foe && m.t > 0.04 && m.t < 0.4 && !m.back); if (m && clear(6)) v = { k: 'lock', m, a: t, side: G.u > 0 ? -1 : 1 };
+        for (const r of RV.l) { const was = last.get(r) || 0; if (!v && t > free && t > wait && r.ko > 2.4 && was <= 0 && !r.out && r.s > G.s + 5 && r.s < G.s + 46 && (r.lane || null) === null) v = { k: 'hit', r, a: t, ds: r.s - G.s, u: r.u, boom: t }; }
       }
-      if (!v && t > free && G.mode === 'run' && !G.lane && !busy) {
-        /* somebody is last and has less than 2 seconds: look back at the monster */ const al = RV.l.filter((r) => !r.out), b_ = al.filter((r) => r.ko <= 0 && !r.lane && r.s < G.s - 3 && r.s > G.s - 26).sort((a, b) => a.s - b.s)[0]; if (G.outT < 1.7 && b_ && clear(4)) v = { k: 'eat', r: b_, a: t };
-        else if (t > nextF && clear(G.v * 0.9)) { v = { k: 'front', a: t, d: 2.8, gap: G.gap, side: Math.random() < 0.5 ? -1 : 1 }; nextF = t + 21; } else if (t > nextL && RV.l.some((r) => !r.out && r.ko <= 0 && Math.abs(r.s - G.s - 8) < 9)) { v = { k: 'low', a: t, d: 2.4, side: G.u > 0 ? -1 : 1 }; nextL = t + 19; }
+      if (!v && t > free && t > wait && G.mode === 'run' && !G.lane && !busy) {
+        /* somebody is last and has less than 2 seconds: look back at the monster */ const al = RV.l.filter((r) => !r.out), b_ = al.filter((r) => r.ko <= 0 && !r.lane && r.s < G.s - 3 && r.s > G.s - 80).sort((a, b) => a.s - b.s)[0]; if (G.outT < 1.7 && b_ && clear(4)) v = { k: 'eat', r: b_, a: t };
+        else if (t > nextF && clear(G.v * 0.9)) { v = { k: 'front', a: t, d: 2.8, gap: G.gap, side: Math.random() < 0.5 ? -1 : 1 }; nextF = t + 16; } else if (t > nextL && RV.l.some((r) => !r.out && r.ko <= 0 && Math.abs(r.s - G.s - 8) < 9)) { v = { k: 'low', a: t, d: 2.4, side: G.u > 0 ? -1 : 1 }; nextL = t + 15; }
       }
-      for (const r of RV.l) last.set(r, r.ko); if (!v) return 1; const x = t - v.a;
+      for (const r of RV.l) last.set(r, r.ko); if (!v) return 1; const x = t - v.a; /* nothing between the camera and the pod */ for (const c of [...lv().coins, ...lv().items]) if (c.s > G.s - 9 && c.s < G.s + 10) c.got = true;
       if (v.k === 'lock') { if (v.m.fl) v.fl = 1; if (!v.m.on && !v.boom) v.boom = t; if (v.boom && t - v.boom > 0.5) { this.end(t, mo); return 1; } if (x > 4) { this.end(t, mo); return 1; } return this.slow(t, v.m.lock !== null && (!v.boom || t - v.boom < 0.3)); }
       if (v.k === 'front' || v.k === 'low') { if (v.k === 'front') { G.gap = mix(24, 13, sm(x / 2.4)); for (const c of [...lv().coins, ...lv().items]) if (c.s > G.s - 1 && c.s < G.s + 9) c.got = true; } if (x > v.d || (v.k === 'front' && !clear(5) && x > 1.2)) { v.boom = v.a + x * 0.55; this.end(t, mo); } return 1; }
       if (v.k === 'eat') { if (!v.r.out) G.gap = Math.max(8, G.s - v.r.s + mix(9, 5, sm(x / 1.6))); if (v.r.out && !v.boom) v.boom = t; if (v.boom ? t - v.boom > 0.9 : x > 2.6) { this.end(t, mo); return 1; } return this.slow(t, !!v.boom); }
       if (x > 1.0) { this.end(t, mo); return 1; } return this.slow(t, true); },
     slow(t, y) { const l = slo.at(-1); if (y) { if (l && t - l[1] < 0.05) l[1] = t; else slo.push([t, t]); } return y ? SLOW : 1; },
-    end(t, mo) { if (v.boom) mo.push({ t: v.boom, k: v.k, n: v.fl ? 'flares' : undefined, w: GAME.scenes[v.k].w, a: v.a, b: t }); free = t + 7; v = null; },
+    end(t, mo) { if (v.boom) mo.push({ t: v.boom, k: v.k, n: v.fl ? 'flares' : undefined, w: GAME.scenes[v.k].w, a: v.a, b: t }); free = t + 4; v = null; },
     apply(t) { if (!v) return false; const x = t - v.a, q = sm(x / 1.9);
       if (v.k === 'lock') { const d = v.side; at(G.s + mix(4.6, 3.2, q), G.u + d * mix(-2.6, -4.2, q), mix(1.2, 2.2, q), A); at(G.s - 1.6, G.u * 0.9 + d * 0.7, 1.9, B); cam.fov = 74; }
       else if (v.k === 'front') { const d = v.side, z = sm(x / v.d); at(G.s + mix(4.4, 5.0, z), G.u * 0.9 - d * 1.2, mix(1.15, 1.35, z), A); at(G.s - 8, G.u * 0.9 + d * 0.5, mix(2.4, 3.2, z), B); cam.fov = 74; }
       else if (v.k === 'low') { at(G.s - mix(5.6, 4.8, q), G.u + v.side * 1.2, 1.05, A); at(G.s + 10, G.u * 0.7, 1.4, B); cam.fov = 82; }
       else if (v.k === 'eat') { const z = v.r.s, w = Math.min(G.s - 1, z + 7.5); if (v.r.out && !v.hold) v.hold = [w - G.s, v.u ?? 0]; if (!v.hold) v.u = v.r.u; const s = v.hold ? G.s + v.hold[0] : w, u = v.hold ? v.hold[1] : v.r.u; at(s, u * 0.3 - (u > 0 ? 1.6 : -1.6), 1.6, A); at(s - 10, u * 0.8, 2.6, B); cam.fov = 72; }
-      else { at(G.s + v.ds - mix(9, 7.5, q), v.u * 0.4 - (v.u > 0 ? 2.6 : -2.6), 1.5, A); at(G.s + v.ds + 3, v.u, 2.0, B); cam.fov = 66; }
+      else { at(G.s + v.ds - mix(9, 7.5, q), v.u * 0.4 - (v.u > 0 ? 2.6 : -2.6), 1.5, A); B.copy(v.r.p); cam.fov = 60; }
       const z = 0.012 + Math.min(0.4, G.shake || 0) * 0.2; cam.position.copy(A); cam.position.x += Math.sin(t * 47) * z; cam.position.y += Math.sin(t * 39) * z; cam.lookAt(B); return true; } };
 }
 /* ---------- 2 the picture check: too dark, too bright, or something right in front of the camera */
@@ -49,10 +50,10 @@ export function scenes(r, hits, busy, W = {}) {
 export function story(r, style, hits, busy, W) {
   const { L, dark } = scenes(r, hits, busy, W), main = L.find((s) => s.k !== 'mon' && s.w >= 24); if (!main) return { stop: dark ? 'the picture was not good enough' : 'no strong scene was left' };
   const S = (s, x = {}) => ({ a: +s.a.toFixed(3), n: +(s.b - s.a).toFixed(3), k: s.k, d: s.d, t: s.t, w: Math.round(s.w), ...x }), out = [S(main, { main: 1, slow: 1 })], len = (o) => o.reduce((a, s) => a + outLen(r, s), 0), more = L.filter((s) => s !== main && s.k !== 'mon' && s.w >= 13), end = L.find((s) => s.k === 'mon');
-  /* the owner wants 20 to 40 seconds: 25, 33 or 41, only with new action */ const max = more.length >= 8 && style % 3 === 2 ? 41 : more.length >= 5 && style % 3 !== 0 ? 33 : 26, room = max - (end ? 2.6 : 0); let mid = [], prev = main.k + (main.d || ''); for (const s of more) { const id = s.k + (s.d || ''); if (mid.filter((q) => q.k + (q.d || '') === id).length + (prev === id ? 1 : 0) >= 3) continue; const q = S(s); if (len([...out, ...mid, q]) > room) continue; mid.push(q); } mid.sort((a, b) => a.t - b.t); out.push(...mid); if (end && len(out) + outLen(r, S(end)) <= max + 1) out.push(S(end, { end: 1 }));
+  /* the owner wants 20 to 40 seconds: 25, 33 or 41, only with new action */ const lost = main.k === 'lose' || more.some((s) => s.k === 'lose'), max = more.length >= 8 && style % 3 === 2 ? 41 : more.length >= 5 && style % 3 !== 0 ? 33 : 26, room = max - (end ? 2.6 : 0); let mid = [], prev = main.k + (main.d || ''); for (const s of more) { const id = s.k + (s.d || ''); if (mid.filter((q) => q.k + (q.d || '') === id).length + (prev === id ? 1 : 0) >= 2) continue; const q = S(s); if (len([...out, ...mid, q]) > room) continue; mid.push(q); } mid.sort((a, b) => a.t - b.t); out.push(...mid); /* after game over there is nothing more */ if (lost) { const l = out.findIndex((s, i) => i && s.k === 'lose'); if (l > 0) out.push(...out.splice(l, 1)); } if (end && !(lost && out.at(-1).k === 'lose') && len(out) + outLen(r, S(end)) <= max + 1) out.push(S(end, { end: 1 }));
   let T_ = len(out); if (T_ < 20) { const g = Math.min(20.5 - T_, 2, main.a - 0.2); if (g > 0 && !hits(busy, main.a - g, main.a)) { out[0].a = +(out[0].a - g).toFixed(3); out[0].n = +(out[0].n + g).toFixed(3); T_ = len(out); } } if (T_ < 19.5) return { stop: 'there was not enough new action for 20 seconds' };
   const n = out.length, D = GAME.scenes, notes = { why: D[main.k].why, len: `${n} strong scene${n > 1 ? 's' : ''}, so ${Math.round(T_)} seconds. Not longer.`, slow: (r.slo || []).some((q) => q[0] < main.b && q[1] > main.a) ? 'One slow moment, just before the result.' : 'No slow moment: the action is clear at full speed.', end: end && out.at(-1).end ? 'It ends on the monster, so it starts again without a stop.' : 'It ends in the action, so it starts again without a stop.', mark: main.k === 'lock' ? 'The red target is from the game itself. No other arrow or circle is needed.' : 'No arrow or circle: you see the action without it.', pic: 'Picture check: sharp, bright and nothing in front of the camera.' };
-  return { segs: out, sec: T_, notes, power: Math.round(clamp(38 + (out.reduce((a, s) => a + s.w, 0) / T_) * 3.4 + main.w * 0.55, 20, 99)) };
+  return { segs: out, sec: T_, notes, power: Math.round(clamp(38 + (out.reduce((a, s) => a + s.w, 0) / T_) * 1.9 + main.w * 0.38, 20, 99)) };
 }
 /* ---------- 4 what works. Only videos that are 7 days old and have 500 views or more count */
 export const FIELDS = [['views', 'Views'], ['left', 'Left in the first 3 seconds, %'], ['avg', 'Average seconds watched'], ['end', 'Watched to the end, %'], ['shares', 'Shares'], ['saves', 'Saves'], ['comments', 'Comments'], ['likes', 'Likes']];

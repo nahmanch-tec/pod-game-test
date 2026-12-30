@@ -1,11 +1,11 @@
 // World 5, Lava Frontier: charcoal bridges over a lava river, basalt columns, a volcano that never sleeps, and 15 dangers.
 // Lava light is orange and stays under the road. Red bands and red marks on the road are always danger. Turquoise is the way through.
 import * as THREE from 'three';
-import { wet } from './post.js?v=60';
-import { NEW } from './more.js?v=60';
-import { SKIN, spot, heading, fuse, clamp, lerp, smooth, rng } from './world.js?v=60';
-import { gem, stone, tilt, X2 } from './w2.js?v=60';
-import { flat, join, bx, cyl, uvk, vn, block, canvas, long, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH } from './w4.js?v=60';
+import { wet } from './post.js?v=61';
+import { NEW } from './more.js?v=61';
+import { SKIN, spot, heading, fuse, clamp, lerp, smooth, rng } from './world.js?v=61';
+import { gem, stone, tilt, X2 } from './w2.js?v=61';
+import { flat, join, bx, cyl, uvk, vn, block, canvas, long, wide, kill, age, lanes, G3, out3, over, half, follow, side2, NS, NV, CH } from './w4.js?v=61';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const DEEP = 8.5;
 /** a tile noise and the lava picture: black crust, with orange and yellow rivers between the plates */
