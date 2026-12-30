@@ -1,8 +1,8 @@
 /* World 1, Sky City: towers with real rooms behind the glass, neon, flying cars, light screens, a sea of clouds, a mirror road */
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { spot, heading, rng } from './world.js?v=75';
-import { FXP, wet } from './post.js?v=75';
+import { spot, heading, rng } from './world.js?v=76';
+import { FXP, wet } from './post.js?v=76';
 const V3 = THREE.Vector3, PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t;
 const U = { t: { value: 0 }, win: { value: 0.4 }, neon: { value: 1 }, day: { value: 1 }, noise: { value: null }, lit: { value: new THREE.Color() }, shade: { value: new THREE.Color() }, sun: { value: new V3(0, 0.3, 1) } };
 export const CITY = { on: false };
@@ -59,7 +59,7 @@ function seaMat() { return new THREE.ShaderMaterial({ transparent: true, depthWr
 }` }); }
 function screens() {
   const k = document.createElement('canvas'); k.width = 1024; k.height = 1024; const x = k.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 1024); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; const T = (t, i, z) => { x.font = `italic 900 ${z}px Fig, "Avenir Next", sans-serif`; x.fillText(t, 512, i * 256 + 134, 960); }; T('NESS', 0, 230); T('RACEPOD', 1, 200); T('DON’T BE LAST', 2, 132); for (let i = 0; i < 7; i++) { x.beginPath(); const a = 40 + i * 140; x.moveTo(a, 808); x.lineTo(a + 62, 808); x.lineTo(a + 128, 896); x.lineTo(a + 62, 984); x.lineTo(a, 984); x.lineTo(a + 66, 896); x.fill(); }
-  const t = new THREE.CanvasTexture(k); t.anisotropy = 4; return (i, c) => new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { m: { value: t }, i: { value: i }, t: U.t, c: { value: new THREE.Color(c) } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D m;uniform float i,t;uniform vec3 c;float h(float n){return fract(sin(n)*43758.5);}void main(){vec2 q=gl_FrontFacing?u:vec2(1.-u.x,u.y);float gl=step(.985,h(floor(t*9.)+floor(u.y*18.)));q.x+=gl*.05*(h(floor(t*30.))-.5);if(i>2.5)q.x=fract(q.x*1.-t*.35*0.+floor(0.));vec2 a=vec2(q.x,(3.-i+clamp(q.y,.01,.99))*.25);float k=texture2D(m,a).r;if(i>2.5)k*=.35+.9*smoothstep(.0,.35,.35-abs(fract(q.x-t*.7)-.5)+.12);float sc=.8+.2*sin(u.y*230.+t*8.),ed=smoothstep(.5,.47,abs(u.x-.5))*smoothstep(.5,.44,abs(u.y-.5)),fr=(1.-ed)*.9;vec2 dt=fract(u*vec2(96.,40.))-.5;float px=smoothstep(.5,.2,length(dt));vec3 o=c*(k*2.5*px+.16+.22*(1.-u.y)+fr*1.6)+vec3(1.)*k*.9*px;gl_FragColor=vec4(o*sc,.34+.62*max(k,fr));
+  const t = new THREE.CanvasTexture(k); t.anisotropy = 8; return (i, c) => new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false, uniforms: { m: { value: t }, i: { value: i }, t: U.t, c: { value: new THREE.Color(c) } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D m;uniform float i,t;uniform vec3 c;float h(float n){return fract(sin(n)*43758.5);}void main(){vec2 q=gl_FrontFacing?u:vec2(1.-u.x,u.y);float gl=step(.985,h(floor(t*9.)+floor(u.y*18.)));q.x+=gl*.05*(h(floor(t*30.))-.5);if(i>2.5)q.x=fract(q.x*1.-t*.35*0.+floor(0.));vec2 a=vec2(q.x,(3.-i+clamp(q.y,.01,.99))*.25);float k=texture2D(m,a).r;if(i>2.5)k*=.35+.9*smoothstep(.0,.35,.35-abs(fract(q.x-t*.7)-.5)+.12);float sc=.8+.2*sin(u.y*230.+t*8.),ed=smoothstep(.5,.47,abs(u.x-.5))*smoothstep(.5,.44,abs(u.y-.5)),fr=(1.-ed)*.9;vec2 dt=fract(u*vec2(96.,40.))-.5;float px=smoothstep(.5,.2,length(dt));vec3 o=c*(k*2.5*px+.16+.22*(1.-u.y)+fr*1.6)+vec3(1.)*k*.9*px;gl_FragColor=vec4(o*sc,.34+.62*max(k,fr));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }` });

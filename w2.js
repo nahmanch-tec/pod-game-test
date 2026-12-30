@@ -1,11 +1,11 @@
 // World 2, Crystal Canyon: the rock walls, the glowing river, the crystal roads, and 15 dangers.
 // Blue crystals are the world. Red crystals are always danger.
-import { terra, TT } from './terra.js?v=75';
+import { terra, TT } from './terra.js?v=76';
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { wet } from './post.js?v=75';
-import { NEW } from './more.js?v=75';
-import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=75';
+import { wet } from './post.js?v=76';
+import { NEW } from './more.js?v=76';
+import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=76';
 const V3 = THREE.Vector3, std = (o) => new THREE.MeshStandardMaterial(o), X = {}; let E;
 /* ---------- noise */
 const H = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
@@ -24,7 +24,7 @@ const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of 
 export function stone(r, seed, d = 3, k = 0.22, sy = 1) { const g = flat(new THREE.IcosahedronGeometry(r, d)), P = g.attributes.position, U = g.attributes.uv, v = new V3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).normalize(); const n = 1 + k * (vn(v.x * 1.9 + seed, v.y * 1.9 + v.z * 1.7) + 0.5 * vn(v.x * 4.3 + v.z * 3.1, v.y * 4.1 + seed)); v.multiplyScalar(r * n); P.setXYZ(i, v.x, v.y * sy, v.z); U.setXY(i, (v.x + v.z) / 5, v.y / 5); } g.computeVertexNormals(); return g; }
 
 /* ---------- textures, drawn here */
-const canvas = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const canvas = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const tile = (x, y, n) => { /* noise that repeats every n cells */ const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), m = (a) => ((a % n) + n) % n; return lerp(lerp(H(m(i), m(j) + n), H(m(i + 1), m(j) + n), u), lerp(H(m(i), m(j + 1) + n), H(m(i + 1), m(j + 1) + n), u), v); };
 const fbm = (x, y, n, o = 5) => { let s = 0, a = 0.5, q = 1; for (let i = 0; i < o; i++) { s += a * tile(x * n * q, y * n * q, n * q); a *= 0.5; q *= 2; } return s; };
 function paint(n, f, srgb) { return canvas(n, n, (x) => { const d = x.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const c = f(i / n, j / n); d.data.set([c[0], c[1], c[2], c[3] ?? 255], (j * n + i) * 4); } x.putImageData(d, 0, 0); }, srgb); }

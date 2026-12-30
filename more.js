@@ -1,4 +1,4 @@
-import { CITY } from './w1.js?v=75';
+import { CITY } from './w1.js?v=76';
 // Sky City: the 15 new dangers, the wow moments, and one sky for each level.
 // Every danger has one fixed rule for where it is when you arrive, so it is always fair. The moving picture always ends exactly there.
 import * as THREE from 'three';
@@ -109,7 +109,7 @@ export function sky(list, s, flash = 0) {
 /* ---------- made once, when the game loads */
 export function initMore(e) {
   E = e; fuse = e.fuse; const { M, scene, kit } = e; M.red.color.set('#d61a06'); M.red.emissive.set('#e01400'); M.red.emissiveIntensity = 0.3;
-  const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }, D = { transparent: true, depthWrite: false };
+  const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }, D = { transparent: true, depthWrite: false };
   X.redPane = std({ color: '#ff6a50', emissive: '#ff2a10', emissiveIntensity: 0.25, roughness: 0.05, opacity: 0.42, side: THREE.DoubleSide, ...D }); X.tile = std({ color: '#9fd9e2', roughness: 0.05, opacity: 0.42, envMapIntensity: 1.5, ...D }); X.shard = std({ color: '#d5f4f8', roughness: 0.03, metalness: 0.1, emissive: '#7fc7d6', emissiveIntensity: 0.25, transparent: true, opacity: 0.8, envMapIntensity: 2 }); X.orb = std({ color: '#d8f3f7', roughness: 0.03, metalness: 0.15, opacity: 0.4, envMapIntensity: 2.6, ...D }); X.core = std({ color: '#ff4a2c', emissive: '#ff2a10', emissiveIntensity: 1.1, flatShading: true, roughness: 0.2 }); X.steel = std({ color: '#d9d6cf', roughness: 0.32, metalness: 0.55, side: THREE.DoubleSide }); X.irisR = std({ color: '#5b1c16', metalness: 0.5, roughness: 0.35, emissive: '#a0180a', emissiveIntensity: 0.35, side: THREE.DoubleSide }); X.irisG = X.steel;
   X.bolt = glow('#e8f2ff', 5); X.boltH = glow('#7fb0ff', 1.6, { opacity: 0.35, blending: THREE.AdditiveBlending, ...D }); X.blue = glow('#6fd8ff', 1.8); X.redD = glow('#ff2a12', 1, { opacity: 0.25, ...D }); X.arrow = glow('#fff3ea', 1.5, { side: THREE.DoubleSide }); X.arrowW = glow('#ffffff', 1.4); X.wind = glow('#ffffff', 1.3, { opacity: 0.55, ...D });
   { const t = cv(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }); X.flashD = new THREE.MeshBasicMaterial({ map: t, color: '#9cc0ff', blending: THREE.AdditiveBlending, ...D }); }

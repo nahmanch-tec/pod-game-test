@@ -1,5 +1,5 @@
 /* What to write when you post a clip. Every sentence is about something that is really in this clip. */
-import { DANGER } from './words.js?v=75';
+import { DANGER } from './words.js?v=76';
 export const NETS = [['tt', 'TikTok'], ['ig', 'Instagram'], ['yt', 'YouTube Shorts'], ['fb', 'Facebook']];
 const SP = { storm: 'missile storm', dragon: 'two dragon guns', bass: 'bass drop attack', wing: 'night wings' };
 const cap = (s) => s[0].toUpperCase() + s.slice(1), low = (s) => s.toLowerCase();
