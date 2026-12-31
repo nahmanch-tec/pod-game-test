@@ -10,6 +10,15 @@ class_name = "RoomDO"
 [[durable_objects.bindings]]
 name = "LOBBY"
 class_name = "Lobby"
+[[durable_objects.bindings]]
+name = "RACE"
+class_name = "RaceDO"
+[[durable_objects.bindings]]
+name = "RACELOBBY"
+class_name = "RaceLobby"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RoomDO", "Lobby"]
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["RaceDO", "RaceLobby"]
