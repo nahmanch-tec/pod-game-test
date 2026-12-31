@@ -1,7 +1,7 @@
 /* RacePod online test: fly free over Sky City with real players. Practice with robots when no server is there */
 import * as THREE from 'three';
-import { Room, road, gateS, SIDE, TURN, LAP, HP, MAX } from './room.js?v=1798677575';
-import { initFree, GY } from './free.js?v=1798677575';
+import { Room, road, gateS, SIDE, TURN, LAP, HP, MAX } from './room.js?v=1798678047';
+import { initFree, GY } from './free.js?v=1798678047';
 import { mergeGeometries } from '../v/addons/BufferGeometryUtils.js';
 const V3 = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /* the server of the test. Empty: only practice */
@@ -99,7 +99,7 @@ export function initOnline(X) {
   /* buttons that show only when you need them */
   function btns() { const n = me.mn ?? 3, mb = $('.mis'), rb = $('.rol'), down = me.down > 0, w = me.warn > 0 && T >= (me.dg || 0) && !down; if (!mb) return; if (mb.n_ !== n) { mb.n_ = n; mb.querySelector('b').textContent = n; } if (me.lk && n > 0) me.see = T + 1.2; rb.classList.toggle('on', w); mb.classList.toggle('on', !w && !down && !me.shop && T < (me.see || 0) && n > 0); const e = $('.osk'); e.classList.toggle('bo', me.bo > 0); e.querySelector('circle').setAttribute('stroke-dasharray', `${me.en * 100} 100`); }
   /* the race gate */
-  const RS = 150; const ring = new THREE.Group(); { const g = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.42, 14, 60), M.goldGlow || M.whiteGlow); ring.add(g); ring.visible = false; scene.add(ring); }
+  const RS = LAP / 2 + 150; const ring = new THREE.Group(); { const g = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.42, 14, 60), M.goldGlow || M.whiteGlow); ring.add(g); ring.visible = false; scene.add(ring); }
   /* ---------- the city: everything near you is there, in every direction */
   let L = null, tw = null, FW = null; function city() { L = X.level(); for (const j of L.todo) if (!j.g) L.chunks.push(L.make(j)); for (const c of L.chunks) { const h = road((c.s + c.e) / 2); c.x = h[0]; c.z = h[1]; for (const m of c.g.children) m.castShadow = false; } const E = new Map(); tw = L.tw.map((t) => { const e = t.m.elements; if (!t.fix) { t.fix = 1; const b0 = e[13], hh = [150, 176, 128][t.k] || 170, sy = Math.hypot(e[4], e[5], e[6]), tp = b0 + hh * sy; if (b0 > GY - 4) { const n = (tp - GY + 4) / hh; for (const i of [4, 5, 6]) e[i] *= n / sy; e[13] = GY - 4; } } if (!E.has(t.k)) { const bx = new THREE.Box3(); for (const m of L.ti[t.k]) { m.geometry.computeBoundingBox(); bx.union(m.geometry.boundingBox); } E.set(t.k, bx); } const bx = E.get(t.k), sc = Math.hypot(e[0], e[1], e[2]); return { t, x: e[12], y: e[13] + bx.max.y * Math.hypot(e[4], e[5], e[6]), z: e[14], r: Math.max(bx.max.x, bx.max.z) * sc * 0.88, far: t.far }; }); for (const r of L.rings) r.o.visible = false; if (L.portal) L.portal.visible = false; L.cm && (L.cm.count = 0); FW ||= initFree(X); FW.load(tw, Array.from({ length: LAP / 6 }, (_, i) => road(i * 6))); FW.on(); for (const i of L.items) if (i.o) i.o.visible = false; }
   function sights() { for (const o of tw) o.t.s = Math.hypot(o.x - me.x, o.z - me.z) < 1100 ? 10 : 1e7; L.tn = -1e9; const S = L.scr; L.scr = []; X.cityTick(L, 0); L.scr = S; for (const g of S) g.visible = g.position.distanceToSquared(cam.position) < 9e4; for (const c of L.chunks) c.g.visible = Math.hypot(c.x - me.x, c.z - me.z) < 430; }

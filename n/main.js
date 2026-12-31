@@ -1,24 +1,24 @@
-import { initUI, STAGE } from './ui.js?v=1798677575';
+import { initUI, STAGE } from './ui.js?v=1798678047';
 import * as THREE from 'three';
 import { GLTFLoader } from '../v/addons/GLTFLoader.js';
 import { RGBELoader } from '../v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=1798677575';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=1798677575';
-import * as snd from './audio.js?v=1798677575';
-import { initW2 } from './w2.js?v=1798677575';
-import { initW3 } from './w3.js?v=1798677575';
-import { initW4 } from './w4.js?v=1798677575';
-import { initW5 } from './w5.js?v=1798677575';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=1798677575';
-import { initGuns } from './guns.js?v=1798677575';
-import { initHunter } from './hunter.js?v=1798677575';
-import { initFoes, FOES } from './foes.js?v=1798677575';
-import { initPodium } from './podium.js?v=1798677575';
-import { initWear } from './wear.js?v=1798677575';
-import { buttonsPage, stagePage } from './first.js?v=1798677575';
-import { initW1, CITY } from './w1.js?v=1798677575';
-import { initFresh, freshen } from './fresh.js?v=1798677575';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=1798677575';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=1798678047';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=1798678047';
+import * as snd from './audio.js?v=1798678047';
+import { initW2 } from './w2.js?v=1798678047';
+import { initW3 } from './w3.js?v=1798678047';
+import { initW4 } from './w4.js?v=1798678047';
+import { initW5 } from './w5.js?v=1798678047';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=1798678047';
+import { initGuns } from './guns.js?v=1798678047';
+import { initHunter } from './hunter.js?v=1798678047';
+import { initFoes, FOES } from './foes.js?v=1798678047';
+import { initPodium } from './podium.js?v=1798678047';
+import { initWear } from './wear.js?v=1798678047';
+import { buttonsPage, stagePage } from './first.js?v=1798678047';
+import { initW1, CITY } from './w1.js?v=1798678047';
+import { initFresh, freshen } from './fresh.js?v=1798678047';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=1798678047';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -197,7 +197,7 @@ function attack(dt, run) {
   const a = G.atk; if (a) { a.t += dt; const r = a.r; if (r.out || r.ko > 0 || G.mode !== 'run') G.atk = null;
     else if (a.k === 'slam') { side = r.at > 0 ? 'r' : 'l'; const t = clamp(a.t / 0.95, 0, 1), wd = lvl.room(G.s, G.lane)[0]; if (a.t < 0.95) { r.s += G.v * dt + (G.s + 1 - r.s) * (1 - Math.exp(-dt / 0.16)); r.v = G.v; r.tu = clamp(G.u + r.at * 3.3, -wd - 0.6, wd + 0.6); } else { if (!a.go) { a.go = true; a.u = G.u; snd.play.boost(); r.vu = -r.at * 9; } r.s += G.v * dt + (G.s + 0.6 - r.s) * (1 - Math.exp(-dt / 0.1)); r.v = G.v; r.tu = a.u - r.at * 1.2; r.slam = true; if (Math.abs(r.u - G.u) < 1.75) { slammed(r); r.slam = false; G.atk = null; } else if (a.t > 1.5) { r.slam = false; G.atk = null; r.cool = 3; stunt('DODGED', 80, 0.2); } } }
     else if (a.t > 0.95) { if (foeFire(r)) G.tgt = 1; G.atk = null; } else G.tgt = 0.5; }
-  const foe = MS.find((m) => m.on && m.foe); if (a?.k === 'shot' || foe) { const u = foe && foe.lock !== null ? foe.lock : G.u, k = 1 + (a?.k === 'shot' ? 1.2 * (1 - clamp(a.t / 0.95, 0, 1)) : 0) + 0.06 * Math.sin(G.clock * 30); RT.g.visible = true; spot(lvl.path, G.lane, G.s, u, G.y, RT.g.position); RT.g.quaternion.copy(cam.quaternion); RT.g.rotateZ(G.clock * 2.2); RT.g.scale.setScalar(k); } else RT.g.visible = false; alertBox(side);
+  const foe = MS.find((m) => m.on && m.foe); if (a?.k === 'shot' || foe) { const u = foe && foe.lock !== null ? foe.lock : G.u, k = 1 + (a?.k === 'shot' ? 1.2 * (1 - clamp(a.t / 0.95, 0, 1)) : 0) + 0.06 * Math.sin(G.clock * 30); /* never in a video. In the race: small, and only when a missile really flies */ RT.g.visible = !FILM && !!foe; spot(lvl.path, G.lane, G.s, u, G.y, RT.g.position); RT.g.quaternion.copy(cam.quaternion); RT.g.rotateZ(G.clock * 2.2); RT.g.scale.setScalar(k * 0.8); } else RT.g.visible = false; alertBox(side);
 }
 /* a rival hits you from the side and throws you across the road */
 function slammed(r) { const d = -r.at, wd = lvl.room(G.s, G.lane)[0]; if ((G.fast && Math.abs(r.u - G.u) < 1.75) || G.rollT > 0 || G.vu * r.at > 9) return knock(r, r.at, 'COUNTER HIT'); hB.copy(pos).lerp(r.p, 0.5); explode(hB, 0.45, G.v * 0.9, heading(lvl.path, G.lane, G.s)); snd.play.smash(); snd.play.bump(); buzz([40, 20, 60]); G.shake = 1; flash('red'); r.vu = r.at * 12; r.tu = clamp(r.u + r.at * 3, -wd, wd); r.cool = 4; r.cd = G.clock + 0.8; if (G.sh > 0) { G.sh--; G.inv = 0.8; snd.play.pop(); toast(G.sh ? 'Shield: 1 more' : 'Shield gone', 0.9); return hud(); } G.vu += d * 24; G.tu = clamp(G.u + d * 5.2, -wd, wd); G.rollT = 0.46; G.rollD = d; G.stun = 0.25; G.v *= 0.88; G.go = 0.4; G.mult = 1; G.gap = Math.min(G.gap, 15); pop('SLAMMED', ''); hud(); }
