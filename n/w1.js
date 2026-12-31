@@ -1,8 +1,8 @@
 /* World 1, Sky City: towers with real rooms behind the glass, neon, flying cars, light screens, a sea of clouds, a mirror road */
 import * as THREE from 'three';
 import { mergeGeometries } from '../v/addons/BufferGeometryUtils.js';
-import { spot, heading, rng } from './world.js?v=1798676250';
-import { FXP, wet } from './post.js?v=1798676250';
+import { spot, heading, rng } from './world.js?v=1798676376';
+import { FXP, wet } from './post.js?v=1798676376';
 const V3 = THREE.Vector3, PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t;
 const U = { t: { value: 0 }, real: { value: 0 }, win: { value: 0.4 }, neon: { value: 1 }, day: { value: 1 }, noise: { value: null }, lit: { value: new THREE.Color() }, shade: { value: new THREE.Color() }, sun: { value: new V3(0, 0.3, 1) } };
 export const CITY = { on: false };
@@ -46,7 +46,7 @@ void city(inout vec3 col,inout float ro,inout float me,inout vec3 em,inout vec3 
   float ao=1.-.55*(1.-sl)*smoothstep(.62,.83,g.y);col*=ao;em+=mix(room*on*gl,mix(vec3(1.,.66,.34),lc,.4)*(.10+.5*on*(1.-smoothstep(.5,1.2,max(fw.x,fw.y))))*uWin,far)*mix(1.9,1.05,uDay);
   vec2 j=(vec2(h1(id+3.),h1(id+9.))-.5)*.05*gl*(1.-far);nn=normalize(nn+(viewMatrix*vec4(T*j.x+vec3(0.,j.y,0.),0.)).xyz);col=mix(col,vec3(.16,.22,.30)*mix(.5,1.,uDay),far*.75);me=mix(me,.7,far*.6);ro=mix(ro,.22,far);
  }else if(m<1.5){col=vec3(.37,.355,.365)*mix(.3,1.,uDay);ro=.32;me=.35;if(uReal>.5){vec2 pq=fract(f/vec2(3.2,2.4)),pw=fwidth(f)/2.4+.004;float se=smoothstep(.012+pw.x,.012,min(pq.x,1.-pq.x))+smoothstep(.012+pw.y,.012,min(pq.y,1.-pq.y));float n=h1(floor(f/vec2(3.2,2.4))+I.x);col=mix(vec3(.30,.31,.33),vec3(.42,.40,.37),I.x)*(.86+.24*n)*(1.-.5*min(se,1.)*smoothstep(1.2,.2,pw.x+pw.y));ro=.26+.2*n;me=.55;}}
- else if(m<2.5){float k=mix(1.,step(.78,h1(vec2(I.x,8.7))),uReal);col=vec3(.10)*(1.-k);ro=mix(.35,1.,k);me=.8*(1.-k);em+=k*mix(I.yzw,vec3(1.,.78,.52)*.8+I.yzw*.2,uReal)*uNeon*(1.9+.35*sin(uT*2.+I.x*40.)+1.6*smoothstep(.96,1.,sin(f.y*.045-uT*1.6+I.x*9.)));}
+ else if(m<2.5){float k=mix(1.,step(.93,h1(vec2(I.x,8.7))),uReal);col=vec3(.10)*(1.-k);ro=mix(.35,1.,k);me=.8*(1.-k);em+=k*mix(I.yzw,vec3(1.,.78,.52)*.8+I.yzw*.2,uReal)*uNeon*(1.9+.35*sin(uT*2.+I.x*40.)+1.6*smoothstep(.96,1.,sin(f.y*.045-uT*1.6+I.x*9.)));}
  else if(m>3.5){vec2 c=floor(f/2.6),q=fract(f/2.6);float v=h1(c+I.x*9.),u=step(.90,v)*step(.16,q.x)*step(q.x,.84)*step(.16,q.y)*step(q.y,.84),n=h1(floor(f*3.));col=mix(vec3(.13,.125,.13)*(.8+.35*n),vec3(.34,.35,.37),u)*mix(.35,1.,uDay);col*=mix(1.,.6,step(.97,h1(floor(f*.5))));ro=mix(.92,.45,u);me=u*.4;float b=step(.992,h1(c*3.+I.x));em+=vec3(1.,.55,.2)*b*smoothstep(.3,.05,length(q-.5))*2.5*uWin;}
  else{float v=h1(floor(f*1.7));col=mix(vec3(.05,.16,.05),vec3(.2,.42,.1),v);ro=.9;me=0.;}
 }`;
