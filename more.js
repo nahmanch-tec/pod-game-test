@@ -1,4 +1,4 @@
-import { CITY } from './w1.js?v=88';
+import { CITY } from './w1.js?v=90';
 // Sky City: the 15 new dangers, the wow moments, and one sky for each level.
 // Every danger has one fixed rule for where it is when you arrive, so it is always fair. The moving picture always ends exactly there.
 import * as THREE from 'three';
@@ -70,6 +70,7 @@ export const NEW = {
 /* ---------- a time of day for each level */
 export const LOOK = {
   morning: { top: '#1c5fc4', mid: '#ffc58c', low: '#e6a884', sunC: '#ffc890', sun: '#ffcf96', si: 4.3, fog: '#e9b99a', n: 130, f: 860, env: 0.5, ex: 1.0, dir: [0.74, 0.5, -0.42], sd: [0.45, 0.16, 0.88], k: 0.55, puff: '#ffffff', win: 0 },
+  /* the free world: my own ray-marched sky (work/fw/sky.c) */ free: { top: '#2f62b0', mid: '#a8c6e6', low: '#8b98a5', sunC: '#fff4e2', sun: '#ffebcf', si: 6.7, fog: '#a9bccf', n: 180, f: 4600, env: 1.0, ex: 1.05, dir: [0.6025, 0.742, 0.2939], sd: [0.6025, 0.742, 0.2939], k: 0, puff: '#ffffff', win: 0 },
   noon: { top: '#0b52c0', mid: '#7cc6f6', low: '#a8d8f0', sunC: '#fff4d8', sun: '#ffeccc', si: 4.4, fog: '#94cdf0', n: 170, f: 980, env: 0.52, ex: 0.98, dir: [0.6, 0.75, -0.3], sd: [-0.5, 0.5, 0.7], k: 0.8, puff: '#ffffff', win: 0 },
   gold: { top: '#2c3f9c', mid: '#ff9440', low: '#c8644a', sunC: '#ffb35c', sun: '#ffae62', si: 4.8, fog: '#e88a58', n: 110, f: 760, env: 0.46, ex: 1.0, dir: [0.8, 0.36, -0.3], sd: [0.3, 0.1, 0.95], k: 0.6, puff: '#ffdcb8', win: 0 },
   storm: { top: '#0c1322', mid: '#40566e', low: '#22304a', sunC: '#a9c4e0', sun: '#bcd0ec', si: 1.6, fog: '#33465f', n: 60, f: 430, env: 0.42, ex: 1.05, dir: [0.4, 0.8, -0.35], sd: [0.2, 0.5, 0.8], k: 1, puff: '#8b9aab', win: 0 },
@@ -96,7 +97,7 @@ export const LOOK = {
   night: { top: '#05061e', mid: '#6a1c74', low: '#120a38', sunC: '#ff6a8a', sun: '#8f9cff', si: 1.5, fog: '#3a1458', n: 70, f: 620, env: 0.3, ex: 1.2, dir: [0.8, 0.42, -0.4], sd: [0.1, 0.04, 1], k: 0.75, puff: '#a06a9a', win: 0.75 } };
 export const sunDir = new V3(0.74, 0.5, -0.42).normalize(); const cA = new THREE.Color(), cB = new THREE.Color(), mix = (a, b, k, to) => to.copy(cA.set(a)).lerp(cB.set(b), k), vA = new V3(), vB = new V3(); let was = '';
 /* World 1: light in the windows, neon, sun rays, colors of the cloud sea */
-export const W1L = { morning: { wn: 0.3, ne: 0.85, ray: 1, day: 0.8, env: 0.62, cl: ['#ffd9b0', '#b06a86', '#ffe6c8', '#c58aa0'], ca: 0.75 }, noon: { wn: 0.14, ne: 0.45, ray: 0.45, day: 1, env: 0.7, cl: ['#ffffff', '#7fb2dc', '#ffffff', '#8fb6d8'], ca: 0.85 }, gold: { wn: 0.42, ne: 1.1, ray: 1.25, day: 0.6, env: 0.55, cl: ['#ffb070', '#8a3f68', '#ffc07a', '#8f3f5e'], ca: 0.9 }, storm: { wn: 0.5, ne: 1.5, ray: 0, day: 0.35, env: 0.4, cl: ['#5d7896', '#1c2a40', '#7d94ac', '#1a2536'], ca: 1 }, night: { wn: 0.5, ne: 2.2, ray: 0.5, day: 0.05, env: 0.15, cl: ['#6a2a86', '#0c0730', '#a8408f', '#1a0c40'], ca: 0.3, st: 1 } };
+export const W1L = { free: { wn: 0.02, ne: 0.15, ray: 0, day: 1, env: 1.0, cl: ['#ffffff', '#7fb2dc', '#ffffff', '#8fb6d8'], ca: 0 }, morning: { wn: 0.3, ne: 0.85, ray: 1, day: 0.8, env: 0.62, cl: ['#ffd9b0', '#b06a86', '#ffe6c8', '#c58aa0'], ca: 0.75 }, noon: { wn: 0.14, ne: 0.45, ray: 0.45, day: 1, env: 0.7, cl: ['#ffffff', '#7fb2dc', '#ffffff', '#8fb6d8'], ca: 0.85 }, gold: { wn: 0.42, ne: 1.1, ray: 1.25, day: 0.6, env: 0.55, cl: ['#ffb070', '#8a3f68', '#ffc07a', '#8f3f5e'], ca: 0.9 }, storm: { wn: 0.5, ne: 1.5, ray: 0, day: 0.35, env: 0.4, cl: ['#5d7896', '#1c2a40', '#7d94ac', '#1a2536'], ca: 1 }, night: { wn: 0.5, ne: 2.2, ray: 0.5, day: 0.05, env: 0.15, cl: ['#6a2a86', '#0c0730', '#a8408f', '#1a0c40'], ca: 0.3, st: 1 } };
 /* the skies of Worlds 2 to 5: painted clouds, stars (st), northern lights (au) */
 export const SKYR = { k: 0 };
 const SKYX = { violet: { ray: 0.7, ca: 0.62, st: 0.7, cl: ['#ffc4ee', '#5a3aa8'] }, cave: { ca: 0.2, st: 1, cl: ['#4a7ad0', '#0a0f30'] }, river: { ray: 0.8, ca: 0.6, st: 0, cl: ['#e8fffc', '#2f9fc0'] }, tempest: { ca: 1, st: 0.4, cl: ['#d070e0', '#1c0838'] }, heart: { ray: 0.9, ca: 0.8, st: 0.7, cl: ['#ffb07a', '#5a1648'] }, white: { ray: 0.6, ca: 0.62, st: 0, cl: ['#ffffff', '#7fb0dc'] }, tunnel: { ca: 0.5, st: 0, cl: ['#dff4ff', '#2f78b8'] }, dawn: { ray: 1.1, ca: 0.75, st: 0, cl: ['#ffe0d0', '#a868b4'] }, blizzard: { ca: 1.05, st: 0, cl: ['#c4d8e6', '#3a566c'] }, polar: { ca: 0.12, st: 1, au: 1, cl: ['#5fd8b8', '#0a1440'] }, ember: { ray: 1, ca: 0.9, st: 0, cl: ['#ff9a5a', '#3a1418'] }, dusk5: { ray: 0.9, ca: 0.8, st: 0.5, cl: ['#ff8a6a', '#2c1428'] }, erupt5: { ray: 0.9, ca: 1.05, st: 0, cl: ['#ff7a30', '#200808'] }, ash5: { ca: 1.1, st: 0, cl: ['#c8a088', '#4a3830'] }, final5: { ray: 1.1, ca: 0.9, st: 0, cl: ['#ffc060', '#6a1c14'] }, power: { ca: 0.2, st: 0.8, cl: ['#3f9aa0', '#04141a'] }, rail: { ca: 0.2, st: 1, cl: ['#5a84d8', '#061028'] }, plasma: { ca: 0.45, st: 1, cl: ['#a878f0', '#140630'] }, dark: { ca: 0.1, st: 1, cl: ['#1f5048', '#020808'] }, melt: { ca: 0.7, st: 0.4, cl: ['#ff9a6a', '#300a14'] } };
@@ -135,6 +136,7 @@ gl_FragColor=vec4(c*(1.+f*1.5),1.);\n#include <tonemapping_fragment>\n#include <
   const all = new THREE.Group(), seen = new Set(), geo = new THREE.BoxGeometry(0.01, 0.01, 0.01); geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(72).fill(1), 3)); const see = (m) => { if (m?.isMaterial && !seen.has(m)) { seen.add(m); const o = new THREE.Mesh(geo, m); o.receiveShadow = !m.transparent; all.add(o); } }; for (const v of Object.values(X)) { if (Array.isArray(v)) v.flat().forEach(see); else see(v); } Object.values(M).forEach(see); scene.add(all); return () => { all.removeFromParent(); geo.dispose(); };
 }
 
+export const X_dome = () => X.dome;
 export const X_sd = () => X.dome.material.uniforms.sd.value;
 
 export const skyT = (tex, dt) => { const u = X.dome.material.uniforms; u.nz.value ||= tex; u.tt.value += dt; };
