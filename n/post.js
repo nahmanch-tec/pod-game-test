@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 /* textures one step sharper: the road and the walls keep their small details at full speed */
 for (const [k, a] of [['map_fragment', 'vMapUv'], ['normal_fragment_maps', 'vNormalMapUv'], ['roughnessmap_fragment', 'vRoughnessMapUv'], ['emissivemap_fragment', 'vEmissiveMapUv']]) THREE.ShaderChunk[k] = THREE.ShaderChunk[k].replaceAll(`, ${a} )`, `, ${a}, -0.8 )`);
-export const FXP = { on: true, speed: { value: 0 }, bloom: { value: 0.5 }, vig: { value: 0.3 }, tint: { value: new THREE.Color(1, 1, 1) }, sat: { value: 1 }, hit: { value: 0 }, low: 0, movers: [], shutter: { value: 0 }, crisp: { value: 0.65 }, ray: { value: 0 }, sunP: { value: new THREE.Vector2(0.5, 0.6) } };
+export const FXP = { on: true, speed: { value: 0 }, bloom: { value: 0.5 }, vig: { value: 0.3 }, tint: { value: new THREE.Color(1, 1, 1) }, sat: { value: 1 }, hit: { value: 0 }, low: 0, movers: [], shutter: { value: 0 }, crisp: { value: 0.65 }, ray: { value: 0 }, sunP: { value: new THREE.Vector2(0.5, 0.6) }, film: { value: 0 } };
 /** what a wet floor sees: the last picture, soft */
 export const WET = { tPrev: { value: null }, wetOn: { value: 0 } };
 export function initPost(renderer, scene, cam) {
@@ -29,16 +29,18 @@ void main(){vec3 c=tm(texture2D(a,u).rgb);if(!(c.r+c.g+c.b<4.))c=vec3(1.);vec3 y
  /* a calm weight: bright sparks do not win */float wn=mix(.1,.92,smoothstep(1.,7.,sp)),w1=wn/(1.+y.x),w2=(1.-wn)/(1.+h.x);vec3 r=rg((y*w1+h*w2)/(w1+w2));gl_FragColor=vec4(it(clamp(r,0.,.985)),v.z);}`, { hs: { value: null }, ...MU });
   const pick = mk('uniform float th;void main(){vec3 c=texture2D(a,u).rgb*th;float m=max(c.r,max(c.g,c.b)),k=max(0.,m-1.05);k=k*k/(k+.55);gl_FragColor=vec4(c/max(m,1e-4)*min(k,7.),1.);}', { th: { value: 1 } }), up = mk('uniform sampler2D b;void main(){vec3 c=texture2D(a,u).rgb*4.;c+=(texture2D(a,u+vec2(px.x,0)).rgb+texture2D(a,u-vec2(px.x,0)).rgb+texture2D(a,u+vec2(0,px.y)).rgb+texture2D(a,u-vec2(0,px.y)).rgb)*2.;c+=texture2D(a,u+px).rgb+texture2D(a,u-px).rgb+texture2D(a,u+vec2(px.x,-px.y)).rgb+texture2D(a,u+vec2(-px.x,px.y)).rgb;gl_FragColor=vec4(texture2D(b,u).rgb+c/16.*.95,1.);}', { b: { value: null } });
   const fin = mk(`uniform float shutter;${WAS}
-uniform sampler2D gl,sf;uniform float crisp,speed,bloom,vig,sat,hit,asp,ray;uniform vec3 tint;uniform vec2 sunP;
+uniform sampler2D gl,sf;uniform float crisp,speed,bloom,vig,sat,hit,asp,ray,film;uniform vec3 tint;uniform vec2 sunP;
 void main(){vec2 q=u-.5,r=q*vec2(asp,1.);float d=dot(r,r);vec3 c=texture2D(a,u).rgb;
  /* crisp: small details stay clear on a phone and at full speed */{vec3 n=min(texture2D(a,u+vec2(0.,px.y)).rgb,vec3(40.)),e=min(texture2D(a,u+vec2(px.x,0.)).rgb,vec3(40.)),s=min(texture2D(a,u-vec2(0.,px.y)).rgb,vec3(40.)),w=min(texture2D(a,u-vec2(px.x,0.)).rgb,vec3(40.));vec3 lo=min(c,min(min(n,e),min(s,w))),hi=max(c,max(max(n,e),max(s,w))),r2=clamp(c+(c-(n+e+s+w)*.25)*crisp,lo,hi);c=r2;}
  /* real motion blur: each point smears only as far as it really moved. The pods stay sharp, and never smear into the road */
  vec4 me=texture2D(a,u);vec3 vv=was(u,texture2D(dp,u).r);vec2 mb=vv.xy*shutter*live*(1.+speed*.8);float ml=length(mb*vec2(asp,1.));mb*=min(1.,.0045/max(ml,1e-5));ml=min(ml,.0045);if(shutter>0.&&vv.z>.5&&ml>px.y*1.2){float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5,t=1.;vec3 s=c;for(int i=-4;i<=4;i++){if(i==0)continue;vec2 q3=u+mb*((float(i)+j)/8.);if(q3.x<0.||q3.y<0.||q3.x>1.||q3.y>1.)continue;vec4 z=texture2D(a,q3);float w=step(.5,z.a);s+=min(z.rgb,vec3(20.))*w;t+=w;}c=s/t;}
  if(ray>.01){vec2 st=(sunP-u)*.055;vec2 q2=u+st*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 rs=vec3(0.);float wt=1.;for(int i=0;i<16;i++){vec3 z=min(texture2D(sf,clamp(q2,.002,.998)).rgb,vec3(6.));float l=max(z.r,max(z.g,z.b));rs+=z*smoothstep(1.1,2.6,l)*wt;wt*=.93;q2+=st;}c+=rs*ray*.055*exp(-length((sunP-u)*vec2(asp,1.))*1.1);}
  vec3 b=texture2D(gl,u).rgb;c+=b*bloom/toneMappingExposure;c*=tint;c*=1.-vig*smoothstep(.12,.95,d);c=mix(c,c*vec3(1.5,.45,.4),hit*smoothstep(.08,.6,d));if(!(c.r+c.g+c.b<1e5))c=vec3(1.);gl_FragColor=vec4(max(c,0.),1.);
+ if(film>.5){vec3 g=pow(clamp(AgXToneMapping(gl_FragColor.rgb),0.,1.),vec3(.4545));g=mix(vec3(dot(g,vec3(.3,.59,.11))),g,1.24);g=clamp(g,0.,1.);g=mix(g,g*g*(3.-2.*g),.34);gl_FragColor.rgb=pow(g,vec3(2.2));}else{
 #include <tonemapping_fragment>
+ }
 #include <colorspace_fragment>
- gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11))),gl_FragColor.rgb,sat);gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;}`, { gl: { value: null }, sf: { value: null }, asp: { value: 1 }, crisp: FXP.crisp, speed: FXP.speed, bloom: FXP.bloom, vig: FXP.vig, sat: FXP.sat, hit: FXP.hit, tint: FXP.tint, ray: FXP.ray, sunP: FXP.sunP, shutter: FXP.shutter, ...MU });
+ gl_FragColor.rgb=mix(vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11))),gl_FragColor.rgb,sat);gl_FragColor.rgb+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;}`, { gl: { value: null }, sf: { value: null }, asp: { value: 1 }, crisp: FXP.crisp, speed: FXP.speed, bloom: FXP.bloom, vig: FXP.vig, sat: FXP.sat, hit: FXP.hit, tint: FXP.tint, ray: FXP.ray, sunP: FXP.sunP, film: FXP.film, shutter: FXP.shutter, ...MU });
   const plain = mk('void main(){gl_FragColor=vec4(texture2D(a,u).rgb,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}', {});
   const tri = new T.BufferGeometry(); tri.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); tri.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); const mesh = new T.Mesh(tri, down), sc = new T.Scene(), oc = new T.Camera(); mesh.frustumCulled = false; sc.add(mesh);
   const pass = (m, src, to) => { mesh.material = m; m.uniforms.a.value = src.texture; m.uniforms.px.value.set(1 / src.width, 1 / src.height); renderer.setRenderTarget(to); raw(sc, oc); };
@@ -57,7 +59,7 @@ void main(){vec2 q=u-.5,r=q*vec2(asp,1.);float d=dot(r,r);vec3 c=texture2D(a,u).
     fin.uniforms.gl.value = last.texture; fin.uniforms.sf.value = D[0].texture; fin.uniforms.asp.value = W / H; pass(fin, cur, null); renderer.shadowMap.autoUpdate = sh; I.calls = calls; I.triangles = tr;
   };
   const cp = renderer.compile.bind(renderer); renderer.compile = (s, c) => { if (!FXP.on) return cp(s, c); renderer.setRenderTarget(main); const r = cp(s, c); renderer.setRenderTarget(null); return r; };
-  FXP.samples = (n) => { if (main.samples !== n) { main.samples = n; main.dispose(); } };
+  FXP.sn = 4; FXP.samples = (n) => { FXP.sn = n; if (main.samples !== n) { main.samples = n; main.dispose(); } };
 }
 /** make a floor wet: it mirrors the lights in front of you, softly, stronger far away */
 export function wet(m, k = 0.5, rough = null) {
