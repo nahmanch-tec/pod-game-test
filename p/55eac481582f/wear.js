@@ -1,0 +1,43 @@
+/* What the rider wears: outfits, helmets, man or woman.
+   The shapes are the approved pictures (hq/wear.py), made light by hq/wexp.py */
+import * as THREE from 'three';
+export const HELMETS = [{ k: 'classic', n: 'Classic', d: 'The color of your pod', c: '#3b56d6' }, { k: 'flame', n: 'Flame', d: 'Fire on your head', c: '#c4501c', coins: 5000 }, { k: 'shark', n: 'Shark', d: 'It bites', c: '#1f6fb0', coins: 8000 }, { k: 'cat', n: 'Neon Cat', d: 'Cute and fast', c: '#c2307c', coins: 12000 }, { k: 'punk', n: 'Punk', d: 'Big pink hair', c: '#6a3fe0', gems: 300 }, { k: 'disco', n: 'Disco', d: 'Shines in every tunnel', c: '#2b4bb0', gems: 500 }, { k: 'dragon', n: 'Dragon', d: 'Horns and teeth', c: '#1c8a4a', pack: 1 }, { k: 'samurai', n: 'Samurai', d: 'Gold moon, red steel', c: '#b01c34', p: '$2.95' }, { k: 'king', n: 'Galaxy King', d: 'Stars and a gold crown', c: '#6a35d9', p: '$3.95' }];
+export const OUTFITS = [{ k: 'hoodie', n: 'Street Hoodie', d: 'Black, with a lightning bolt', c: '#3b56d6' }, { k: 'varsity', n: 'Varsity', d: 'Purple and gold jacket', c: '#6a3fc8', coins: 5000 }, { k: 'graffiti', n: 'Graffiti', d: 'Paint from the street', c: '#b03070', coins: 8000 }, { k: 'puffer', n: 'Candy Puffer', d: 'Three candy colors', c: '#0f8f94', coins: 12000 }, { k: 'tech', n: 'Neon Tech', d: 'Light lines', c: '#1f5aa0', gems: 300 }, { k: 'fire', n: 'Fire Biker', d: 'Flames on the arms', c: '#c4501c', gems: 500 }, { k: 'dragon', n: 'Red Dragon', d: 'Red scales, gold chain', c: '#a01c34', p: '$2.95' }, { k: 'gold', n: 'Gold King', d: 'Black and real gold look', c: '#a07a14', p: '$3.95' }];
+/* how shiny, and how much of its own light, for each cloth and each helmet */
+const LOOK = { hoodie: [0.75, 0.5], varsity: [0.62, 0.36], graffiti: [0.68, 0.34], puffer: [0.26, 0.3, 0.8], tech: [0.4, 0.75], fire: [0.32, 0.6, 0.5], dragon: [0.32, 0.45, 0.3], gold: [0.36, 0.4], h_flame: [0.16, 0.5, 1], h_shark: [0.16, 0.26, 1], h_cat: [0.16, 0.3, 1], h_punk: [0.28, 0.25, 0.6], h_dragon: [0.22, 0.45, 0.7], h_samurai: [0.16, 0.5, 1], h_king: [0.16, 0.6, 1] };
+
+export function initWear({ pod, env, save }) {
+  const P = (o) => new THREE.MeshPhysicalMaterial({ envMap: env, envMapIntensity: 1.1, ...o }), /* strong colors: the sky light of the race makes everything pale */
+  self = (m, k, sat = 1.45) => { m.onBeforeCompile = (q) => { q.fragmentShader = q.fragmentShader.replace('#include <alphamap_fragment>', `{ float l = dot( diffuseColor.rgb, vec3( .3, .59, .11 ) ); diffuseColor.rgb = max( mix( vec3( l ), diffuseColor.rgb, ${sat.toFixed(2)} ), 0. ) * ${(1 - (sat - 1) * 0.35).toFixed(2)}; }`).replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += diffuseColor.rgb * ${k.toFixed(2)};`); }; m.customProgramCacheKey = () => 'self' + k + sat; return m; };
+  const mat = { skin: self(P({ vertexColors: true, roughness: 0.55 }), 0.25, 1.1), paint: self(P({ vertexColors: true, roughness: 0.22, clearcoat: 1 }), 0.25), cloth: self(P({ vertexColors: true, roughness: 0.78 }), 0.3), glowp: self(P({ vertexColors: true, roughness: 0.3 }), 0.6), metal: self(P({ vertexColors: true, metalness: 0.85, roughness: 0.2, envMapIntensity: 1.6 }), 0.16), lit: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), soft: pod.mt.soft, glass: pod.mt.glass, black: P({ color: '#0b0c10', roughness: 0.2 }) };
+  const HAIR = { def: ['#2a1408', '#6a3614'], cat: ['#ff3f9c', '#ff8cc8'], king: ['#5a2cff', '#22c8ff'], flame: ['#d81404', '#ff8a10'], dragon: ['#141418', '#2a2a32'] }, hairU = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() } }, hairM = P({ vertexColors: true, roughness: 0.38, side: THREE.DoubleSide }); hairM.onBeforeCompile = (q) => { q.uniforms.hA = hairU.a; q.uniforms.hB = hairU.b; q.fragmentShader = 'uniform vec3 hA,hB;\n' + q.fragmentShader.replace('#include <color_fragment>', 'diffuseColor.rgb = mix( hA, hB, vColor.r );').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .22;'); }; hairM.customProgramCacheKey = () => 'hair';
+  const get = async (u) => { const r = await fetch('a/' + u); if (!r.ok) throw Error(u); return r; }, pic = async (u, c) => { const t = await new THREE.TextureLoader().loadAsync('a/' + u); t.flipY = false; t.anisotropy = 8; if (c) t.colorSpace = THREE.SRGBColorSpace; return t; }, cache = {};
+  const load = (n) => (cache[n] ||= make(n).catch((e) => { delete cache[n]; throw e; }));
+  async function make(n) {
+    const b = await (await get(n + '.bin')).arrayBuffer(), L = new DataView(b).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, L))), g = new THREE.Group(), K = J.np, key = n[0] === 'r' ? n.split('_')[1] : n; let tex = null;
+    if (J.parts.some((p) => p.c === 'tex')) { const [map, mm] = await Promise.all([pic(n + '.webp', true), J.m ? pic(n + '_m.webp') : null]), [ro, em, cc = 0] = LOOK[key]; tex = self(P({ map, roughness: ro, clearcoat: cc, clearcoatRoughness: 0.08 }), em * 0.8); if (mm) { tex.metalnessMap = mm; tex.metalness = 0.9; } }
+    for (const p of J.parts) {
+      const q = new THREE.BufferGeometry(); let o = 4 + L + p.o; const F = [], N = [];
+      for (let k = 0; k < K; k++) { const a = new Int16Array(b.slice(o, (o += p.n * 8))), f = new Float32Array(p.n * 3); for (let i = 0; i < p.n; i++) for (let j = 0; j < 3; j++) f[i * 3 + j] = (a[i * 4 + j] / 32767) * J.sc; F.push(f); }
+      for (let k = 0; k < K; k++) { const a = new Int8Array(b.slice(o, (o += p.n * 4))), f = new Float32Array(p.n * 3); for (let i = 0; i < p.n; i++) for (let j = 0; j < 3; j++) f[i * 3 + j] = a[i * 4 + j] / 127; N.push(f); }
+      const C = new Uint8Array(b.slice(o, (o += p.n * 4))), U = new Uint16Array(b.slice(o, (o += p.n * 4))), I = p.w === 2 ? new Uint16Array(b.slice(o, o + p.i * 2)) : new Uint32Array(b.slice(o, o + p.i * 4)), c3 = new Float32Array(p.n * 3), cc = new THREE.Color();
+      for (let i = 0; i < p.n; i++) { cc.setRGB(C[i * 4] / 255, C[i * 4 + 1] / 255, C[i * 4 + 2] / 255, THREE.SRGBColorSpace); c3.set([cc.r, cc.g, cc.b], i * 3); }
+      q.setAttribute('position', new THREE.BufferAttribute(F[0], 3)); q.setAttribute('normal', new THREE.BufferAttribute(N[0], 3)); q.setAttribute('color', new THREE.BufferAttribute(c3, 3)); if (p.c === 'tex') q.setAttribute('uv', new THREE.BufferAttribute(U, 2, true)); q.setIndex(new THREE.BufferAttribute(I, 1));
+      if (K > 1) { const rel = (S) => S.slice(1).map((f) => new THREE.BufferAttribute(f.map((v, i) => v - S[0][i]), 3)); q.morphAttributes = { position: rel(F), normal: rel(N) }; q.morphTargetsRelative = true; }
+      const m = new THREE.Mesh(q, p.c === 'tex' ? tex : p.c === 'hair' ? hairM : p.c === 'shell' ? (n === 'h_classic' ? pod.mt.helm : mat.black) : p.c === 'paint' && n[0] === 'r' && key !== 'puffer' ? mat.cloth : mat[p.c]); m.name = p.c; m.frustumCulled = false; m.castShadow = p.c === 'tex' || p.c === 'shell'; g.add(m);
+    }
+    /* the head follows the body: the same 4 poses as the clothes */
+    const C = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1), Ci = C.clone().invert(); return { n, g, hm: J.hm && J.hm.map((m) => C.clone().multiply(new THREE.Matrix4().set(...m)).multiply(new THREE.Matrix4().makeTranslation(0, 0, J.hz)).multiply(Ci).elements.slice()) };
+  }
+  const head = new THREE.Group(); head.matrixAutoUpdate = false; pod.body.add(head); let body = null, want = '';
+  async function equip() {
+    const w = save.sex === 'w', o = `r_${save.outfit}_${w ? 8 : 5}`, h = 'h_' + save.helmet, id = (want = o + h);
+    try {
+      const [B, base, H, hr] = await Promise.all([load(o), load('h_classic'), load(h), w ? load('hair') : null]); if (id !== want) return; if (body) pod.body.remove(body.g); body = B; pod.body.add(B.g); head.clear(); head.add(base.g); base.g.traverse((m) => { if (m.name === 'shell') m.visible = save.helmet === 'classic'; }); if (H !== base) head.add(H.g);
+      if (hr) { head.add(hr.g); const q = HAIR[save.helmet] || HAIR.def; hairU.a.value.set(q[0]); hairU.b.value.set(q[1]); } for (const m of pod.morph) m.visible = false;
+    } catch (e) { console.warn('wear', e.message); /* no net: the rider keeps what he wears now */ }
+  }
+  const w = [0, 0, 0];
+  function tick(a, l, r) { if (!body) return; w[0] = a; w[1] = l; w[2] = r; for (const m of body.g.children) for (let i = 0; i < 3; i++) m.morphTargetInfluences[i] = w[i]; const e = head.matrix.elements, M = body.hm; for (let i = 0; i < 16; i++) { let v = M[0][i]; for (let k = 0; k < 3; k++) v += (M[k + 1][i] - M[0][i]) * w[k]; e[i] = v; } head.matrixWorldNeedsUpdate = true; }
+  return { load, equip, tick, ready: () => body && body.n + '|' + save.helmet };
+}
