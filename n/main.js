@@ -1,24 +1,24 @@
-import { initUI, STAGE } from './ui.js?v=1798674510';
+import { initUI, STAGE } from './ui.js?v=1798676195';
 import * as THREE from 'three';
 import { GLTFLoader } from '../v/addons/GLTFLoader.js';
 import { RGBELoader } from '../v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=1798674510';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=1798674510';
-import * as snd from './audio.js?v=1798674510';
-import { initW2 } from './w2.js?v=1798674510';
-import { initW3 } from './w3.js?v=1798674510';
-import { initW4 } from './w4.js?v=1798674510';
-import { initW5 } from './w5.js?v=1798674510';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=1798674510';
-import { initGuns } from './guns.js?v=1798674510';
-import { initHunter } from './hunter.js?v=1798674510';
-import { initFoes, FOES } from './foes.js?v=1798674510';
-import { initPodium } from './podium.js?v=1798674510';
-import { initWear } from './wear.js?v=1798674510';
-import { buttonsPage, stagePage } from './first.js?v=1798674510';
-import { initW1, CITY } from './w1.js?v=1798674510';
-import { initFresh, freshen } from './fresh.js?v=1798674510';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=1798674510';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=1798676195';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=1798676195';
+import * as snd from './audio.js?v=1798676195';
+import { initW2 } from './w2.js?v=1798676195';
+import { initW3 } from './w3.js?v=1798676195';
+import { initW4 } from './w4.js?v=1798676195';
+import { initW5 } from './w5.js?v=1798676195';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=1798676195';
+import { initGuns } from './guns.js?v=1798676195';
+import { initHunter } from './hunter.js?v=1798676195';
+import { initFoes, FOES } from './foes.js?v=1798676195';
+import { initPodium } from './podium.js?v=1798676195';
+import { initWear } from './wear.js?v=1798676195';
+import { buttonsPage, stagePage } from './first.js?v=1798676195';
+import { initW1, CITY } from './w1.js?v=1798676195';
+import { initFresh, freshen } from './fresh.js?v=1798676195';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=1798676195';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -452,7 +452,7 @@ if (!TEST && !FILM) { const t = setInterval(() => { if (!booted || ready3 || !PO
 const FIRE0 = FIRE.map((c) => [...c]), hot = (v) => { [[1, 0.86, 0.52], [1, 0.58, 0.2], [1, 0.36, 0.08]].forEach((c, i) => FIRE[i].splice(0, 3, ...(v ? c : FIRE0[i]))); };
 /* an old page with new files: load the page again, one time */
 const reload1 = () => { try { if (sessionStorage.podAgain) return false; sessionStorage.podAgain = 1; location.reload(); return true; } catch { return false; } };
-async function online() { hot(1); const { initOnline, DEF } = await import('./online.js' + (new URL(import.meta.url).search || '?v=0')); if (ON?.on) return; if (!ON) { const fl = new V3(), fv = new V3(); ON = initOnline({ G, scene, cam, RV, snd, M, save, keep, at, pad, buzz, pos, pod: () => pod, level: () => lvl, fx: { burst, explode }, puff, mid: MIDP, renderer, cityTick: (l, s) => CITY.tick(l, s), wear: (a, b, c) => WR.tick(a, b, c), tail: tailTick, ready: (f) => (ready3 ? ready3.then(f) : f()), home: () => { hot(0); ON.close(); lvl.dispose(); lvl = null; toLevel(0); G.mode = 'menu'; HU.g.visible = false; home(); },
+async function online() { hot(1); const { initOnline, DEF } = await import('./online.js' + (new URL(import.meta.url).search || '?v=0')); if (ON?.on) return; if (!ON) { const fl = new V3(), fv = new V3(); ON = initOnline({ G, scene, cam, RV, snd, M, save, keep, at, pad, buzz, pos, pod: () => pod, level: () => lvl, fx: { burst, explode }, puff, mid: MIDP, renderer, tint: (c) => { const m = pod.mt; m.shell.color.set(c); m.shell.emissive.set(c); m.shell.emissiveIntensity = 0.05; m.shell.roughness = 0.14; m.helm.color.set(c); m.helm.emissive.set(c); m.helm.emissiveIntensity = 0.03; }, cityTick: (l, s) => CITY.tick(l, s), wear: (a, b, c) => WR.tick(a, b, c), tail: tailTick, ready: (f) => (ready3 ? ready3.then(f) : f()), home: () => { hot(0); skin(); ON.close(); lvl.dispose(); lvl = null; toLevel(0); G.mode = 'menu'; HU.g.visible = false; home(); },
     flame: (p, h, v) => { fl.set(pos.x - Math.sin(h) * 1.4, pos.y - 0.1, pos.z - Math.cos(h) * 1.4); puff(fl, fv.set(Math.sin(h) * v * 0.45 + rnd(1.5), rnd(1), Math.cos(h) * v * 0.45 + rnd(1.5)), 0.24, 0.4, 0.95, FIRE[1], FIRE[2], 0.16, 0, 1.6, 0.4); },
     world: (dt, me) => { fxTick(dt); sparkTick(dt); debrisTick(dt); boomTick(dt); setSky(def().sky, 0, 0); CITY.live(lvl, me.near ?? 0, dt, CUR, X_sd()); if (CITY.on) skyT(CITY.noise, dt); linesTick(dt, me.bo > 0 ? 0.6 : 0); RUN.value.set(me.near ?? 0, me.h, Math.abs(me.u) < 8 ? 1 : 0.15, 0); hp.set(Math.round((me.x + Math.sin(me.h) * 26) / 4) * 4, Math.round(me.y / 4) * 4, Math.round((me.z + Math.cos(me.h) * 26) / 4) * 4); sun.target.position.copy(hp); sun.position.copy(hp).addScaledVector(sunDir, 95); sun.target.updateMatrixWorld(); } }); }
   letGo(); show(null); $('hud').hidden = true; for (const r of RV.l) hide(r); for (const k in RV.m) RV.m[k].instanceMatrix.needsUpdate = true; RV.tail.instanceMatrix.needsUpdate = true; HU.g.visible = false; HU.l.intensity = 0; HU.arms(false); clueG.visible = false; puffs.forEach((p) => { p.s = -999; p.o.visible = false; }); trail.length = 0; toLevel(0, 0, DEF); { const b = new THREE.Box3(), v = new V3(); for (let s = 0; s < 1920; s += 20) b.expandByPoint(spot(lvl.path, null, s, 0, 0, v)); b.getCenter(MIDP); ON.open(); } }
