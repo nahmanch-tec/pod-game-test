@@ -1,4 +1,4 @@
-import { CITY } from './w1.js?v=1798698905';
+import { CITY } from './w1.js?v=1798701506';
 // Sky City: the 15 new dangers, the wow moments, and one sky for each level.
 // Every danger has one fixed rule for where it is when you arrive, so it is always fair. The moving picture always ends exactly there.
 import * as THREE from 'three';
@@ -70,7 +70,7 @@ export const NEW = {
 /* ---------- a time of day for each level */
 export const LOOK = {
   morning: { top: '#1c5fc4', mid: '#ffc58c', low: '#e6a884', sunC: '#ffc890', sun: '#ffcf96', si: 4.3, fog: '#e9b99a', n: 130, f: 860, env: 0.5, ex: 1.0, dir: [0.74, 0.5, -0.42], sd: [0.45, 0.16, 0.88], k: 0.55, puff: '#ffffff', win: 0 },
-  /* the free world: my own ray-marched sky (work/fw/sky.c) */ free: { top: '#2f62b0', mid: '#a8c6e6', low: '#8b98a5', sunC: '#fff2dc', sun: '#fff0d8', si: 5.4, fog: '#a9bccf', n: 180, f: 4600, env: 1.0, ex: 0.92, dir: [0.6025, 0.742, 0.2939], sd: [0.6025, 0.742, 0.2939], k: 0, puff: '#ffffff', win: 0 },
+  /* the free world: my own ray-marched sky (work/fw/sky.c) */ free: { top: '#2f62b0', mid: '#a8c6e6', low: '#8b98a5', sunC: '#ffeccb', sun: '#ffdfb2', si: 6.7, fog: '#a9bccf', n: 180, f: 4600, env: 1.0, ex: 1.05, dir: [0.6025, 0.742, 0.2939], sd: [0.6025, 0.742, 0.2939], k: 0, puff: '#ffffff', win: 0 },
   noon: { top: '#0b52c0', mid: '#7cc6f6', low: '#a8d8f0', sunC: '#fff4d8', sun: '#ffeccc', si: 4.4, fog: '#94cdf0', n: 170, f: 980, env: 0.52, ex: 0.98, dir: [0.6, 0.75, -0.3], sd: [-0.5, 0.5, 0.7], k: 0.8, puff: '#ffffff', win: 0 },
   gold: { top: '#2c3f9c', mid: '#ff9440', low: '#c8644a', sunC: '#ffb35c', sun: '#ffae62', si: 4.8, fog: '#e88a58', n: 110, f: 760, env: 0.46, ex: 1.0, dir: [0.8, 0.36, -0.3], sd: [0.3, 0.1, 0.95], k: 0.6, puff: '#ffdcb8', win: 0 },
   storm: { top: '#0c1322', mid: '#40566e', low: '#22304a', sunC: '#a9c4e0', sun: '#bcd0ec', si: 1.6, fog: '#33465f', n: 60, f: 430, env: 0.42, ex: 1.05, dir: [0.4, 0.8, -0.35], sd: [0.2, 0.5, 0.8], k: 1, puff: '#8b9aab', win: 0 },

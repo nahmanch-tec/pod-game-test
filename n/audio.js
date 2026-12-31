@@ -74,7 +74,7 @@ const lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const spotOf = (p) => { const dx = p.x - ear.x, dy = p.y - ear.y, dz = p.z - ear.z, d = Math.hypot(dx, dy, dz); return { d, pan: lim((-dx * Math.cos(ear.h) + dz * Math.sin(ear.h)) / 25, -0.8, 0.8), v: 1 / (1 + d / 18), lp: lim(16000 * (1200 / 16000) ** (d / 200), 900, 16000) }; };
 const panner = (v = 0) => { if (!C.createStereoPanner) return C.createGain(); const p = C.createStereoPanner(); p.pan.value = v; return p; }, panTo = (n, v, t) => n.pan?.setTargetAtTime(v, t, 0.08);
 /* how loud each sound is here, against the music. Measured offline (studio/reviews/build2_engine.md) */
-const LOUD = { gun: 2.9, ping: 7, tap: 8, coin: 4, load: 3.6, no: 4, tick: 2.4, near: 3, graze: 2, boom: 1, ko: 1, flare: 1, land: 3, check: 2, open: 2.6, ring: 1.3, bump: 1.5, boost: 3.4, shield: 2.2, win: 1.3, prize: 1.7, warn: 2.1, bark: 1.3, pass: 2.4, spray: 1.7, dodged: 1.8, hello: 1.9, empty: 4 }, WARM = ['boost', 'warp', 'near', 'pass', 'spray'];
+const LOUD = { gun: 2.9, ping: 10, tap: 8, coin: 5.5, load: 3.6, no: 5.6, tick: 2.4, near: 4.2, graze: 2, boom: 1, ko: 1, flare: 1, land: 3, check: 2, open: 2.6, ring: 1.3, bump: 1.5, boost: 3.4, shield: 2.2, win: 1.3, prize: 1.7, warn: 2.1, bark: 1.3, pass: 2.4, spray: 1.7, dodged: 1.8, hello: 1.9, empty: 4 }, WARM = ['boost', 'warp', 'near', 'pass'];
 let voices = [];
 /** play a sound of the free world. p: where it is (nothing: at your own pod) */
 export function fx(n, p, ...q) { const f = play[n] || CITY[n]; if (!f || !C) return; if (!WLD) return f(...q); const t = now(); voices = voices.filter((v) => v[0] > t); let k = LOUD[n] || 1, o = null; if (p) { o = spotOf(p); if (o.d > 420) return; k *= 1.4 * (n === 'boom' ? 1 / (1 + o.d / 40) : o.v); } /* 24 sounds at most: the near ones win */ if (voices.length > 23) { const far = voices.reduce((a, b) => (b[1] > a[1] ? b : a)); if (!o || o.d < far[1]) voices.splice(voices.indexOf(far), 1); else return; } voices.push([t + 0.7, o ? o.d : 0]);
@@ -86,7 +86,7 @@ const CITY = {
   pass(k = 1) { hiss(0.5, 0.42 * k, 1500, 420, 0.9); tone(150, 0.42, 0.14 * k, 'triangle', 92); },
   spray() { hiss(0.62, 0.16, 3600, 2200, 0.5); },
   dodged() { tone(520, 0.16, 0.2, 'triangle', 780); tone(780, 0.28, 0.2, 'triangle', 1170, 0.11); }, hello() { tone(hz(24), 0.22, 0.13, 'sine'); tone(hz(31), 0.34, 0.13, 'sine', 0, 0.13); },
-  empty() { hiss(0.3, 0.3, 2600, 500, 1.1); }, heart() { tone(62, 0.16, 0.55, 'sine', 44); tone(180, 0.07, 0.10, 'triangle', 90); tone(58, 0.2, 0.4, 'sine', 40, 0.24); },
+  empty() { hiss(0.3, 0.3, 2600, 500, 1.1); }, heart() { tone(62, 0.16, 0.55, 'sine', 44); tone(180, 0.07, 0.10, 'triangle', 90); tone(58, 0.2, 0.4, 'sine', 40, 0.24); tone(480, 0.05, 0.35, 'triangle', 300); tone(480, 0.05, 0.28, 'triangle', 300, 0.24); },
 };
 /* a tone that stays for a while, through a soft filter */
 function sus(f, d, v, type, lp, w = 0) { const t = now() + w, o = C.createOscillator(), l = C.createBiquadFilter(), g = C.createGain(); o.type = type; o.frequency.value = f; l.type = 'lowpass'; l.frequency.value = lp; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.018); g.gain.setValueAtTime(v, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.06); o.connect(l).connect(g).connect(DST || sfx); o.start(t); o.stop(t + d + 0.08); }
