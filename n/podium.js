@@ -1,6 +1,6 @@
 /* The party after the race: the first three stand on the stage, with their own pods, riders and weapons */
 import * as THREE from 'three';
-import { FXP, wet, studioEnv } from './post.js?v=1798679306';
+import { FXP, wet, studioEnv } from './post.js?v=1798679441';
 const V3 = THREE.Vector3, sm = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, rnd = (k) => (Math.random() - 0.5) * 2 * k;
 const METAL = [['#ffb81f', '#ffd35a'], ['#b9c6dc', '#dfe9ff'], ['#d0703a', '#ff9c5c']];
 export function initPodium({ renderer, cam, pod, GN, WR, SKIN, FOES, rails }) {
