@@ -1,7 +1,7 @@
 /* The director of Ness Studio.
    1 eyes(): chooses the camera while the real game runs   2 look(): the picture check   3 scenes() and story(): from great moments to one short story
    4 learn(): what works, from the numbers the owner writes. It never changes the game and never posts. */
-import { GAME } from './games.js?v=1798678047';
+import { GAME } from './games.js?v=1798678174';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, sm = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, T = window, SLOW = 0.34;
 /* ---------- 1 the cameras. Everything that happens is the real race, only the view and the speed change */
 export function eyes() {
