@@ -1,12 +1,12 @@
 // World 4, Frozen Frontier: a wide frozen lake between white mountains, blue ice, an old silver machine under the snow, and 15 dangers.
 // Ice and snow are the world. Red bands on the ice are always danger.
-import { terra, TT } from './terra.js?v=1798676195';
+import { terra, TT } from './terra.js?v=1798676250';
 import * as THREE from 'three';
 import { mergeGeometries } from '../v/addons/BufferGeometryUtils.js';
-import { wet } from './post.js?v=1798676195';
-import { NEW, LOOK } from './more.js?v=1798676195';
-import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=1798676195';
-import { gem, stone, tilt, X2 } from './w2.js?v=1798676195';
+import { wet } from './post.js?v=1798676250';
+import { NEW, LOOK } from './more.js?v=1798676250';
+import { SKIN, spot, heading, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=1798676250';
+import { gem, stone, tilt, X2 } from './w2.js?v=1798676250';
 const V3 = THREE.Vector3, PI = Math.PI, std = (o) => new THREE.MeshStandardMaterial(o), Y = {}; let E;
 const flat = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; };
 const join = (l) => mergeGeometries(l.map(flat)), bx = (w, h, d, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z), cyl = (r, l, n = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, l, n);
