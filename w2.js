@@ -1,11 +1,11 @@
 // World 2, Crystal Canyon: the rock walls, the glowing river, the crystal roads, and 15 dangers.
 // Blue crystals are the world. Red crystals are always danger.
-import { terra, TT } from './terra.js?v=96';
+import { terra, TT } from './terra.js?v=97';
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { wet } from './post.js?v=96';
-import { NEW } from './more.js?v=96';
-import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=96';
+import { wet } from './post.js?v=97';
+import { NEW } from './more.js?v=97';
+import { SKIN, spot, laneU, fuse, clamp, lerp, smooth, rng } from './world.js?v=97';
 const V3 = THREE.Vector3, std = (o) => new THREE.MeshStandardMaterial(o), X = {}; let E;
 /* ---------- noise */
 const H = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };

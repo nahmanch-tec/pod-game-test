@@ -1,28 +1,28 @@
-import { initUI, STAGE } from './ui.js?v=96';
+import { initUI, STAGE } from './ui.js?v=97';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=96';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=96';
-import * as snd from './audio.js?v=96';
-import { initW2 } from './w2.js?v=96';
-import { initW3 } from './w3.js?v=96';
-import { initW4 } from './w4.js?v=96';
-import { initW5 } from './w5.js?v=96';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=96';
-import { initGuns } from './guns.js?v=96';
-import { initHunter } from './hunter.js?v=96';
-import { initFoes, FOES } from './foes.js?v=96';
-import { initPodium } from './podium.js?v=96';
-import { initWear } from './wear.js?v=96';
-import { buttonsPage, stagePage } from './first.js?v=96';
-import { initW1, CITY } from './w1.js?v=96';
-import { initFresh, freshen } from './fresh.js?v=96';
-import { initMulti, worldRace } from './multi.js?v=96';
-import { initPick } from './pick.js?v=96';
-import { SKIN, trailColor, unpack } from './looks.js?v=96';
-import { powerParts, makeRain } from './propods.js?v=96';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=96';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=97';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=97';
+import * as snd from './audio.js?v=97';
+import { initW2 } from './w2.js?v=97';
+import { initW3 } from './w3.js?v=97';
+import { initW4 } from './w4.js?v=97';
+import { initW5 } from './w5.js?v=97';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=97';
+import { initGuns } from './guns.js?v=97';
+import { initHunter } from './hunter.js?v=97';
+import { initFoes, FOES } from './foes.js?v=97';
+import { initPodium } from './podium.js?v=97';
+import { initWear } from './wear.js?v=97';
+import { buttonsPage, stagePage } from './first.js?v=97';
+import { initW1, CITY } from './w1.js?v=97';
+import { initFresh, freshen } from './fresh.js?v=97';
+import { initMulti, worldRace } from './multi.js?v=97';
+import { initPick } from './pick.js?v=97';
+import { SKIN, trailColor, unpack } from './looks.js?v=97';
+import { powerParts, makeRain } from './propods.js?v=97';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=97';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', trails: ['light'], trail: 'light', season: null, mpPack: false, pro: false, proPod: 'falcon', proDay: '', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -499,7 +499,7 @@ const tune1 = () => { snd.start(); if (G.mode === 'menu') snd.music(true); }, EV
 function tapStart() { if (FILM || (window.__TEST && !window.__TAP)) return; setTimeout(() => { if (snd.live()) return; const t = $('tap'); t.hidden = false; t.addEventListener('click', () => { t.hidden = true; tune1(); }, { once: true }); }, 250); }
 /* the home page is a picture and buttons: it opens at once, the 3D comes behind it */
 if (!TEST && !FILM) { size(); G.mode = 'menu'; show('menu'); $('load').hidden = true; }
-load().then(() => { booted = true; dispatchEvent(new Event('rp-ready')); if (TRY) { for (const l of LEVELS.slice(0, TRY - 1)) save.st[l.id] = 3; save.last = TRY - 1; } size(); toLevel(0); home(STAGE.includes(cur) ? cur : 'menu'); try { tune1(); } catch { /* waits for a touch */ } /* the home page is a picture: show it now, and get the 3D ready behind it */ if (TEST) { renderer.compile(scene, cam); warmed(); FO.start(); } else ready3 = renderer.compileAsync(scene, cam).then(() => warmed(), () => warmed()).then(() => { ready3 = null; }); $('load').hidden = true; setTimeout(() => FO.start(), 900); tapStart(); for (const f of bootW.splice(0)) f(); requestAnimationFrame(frame); }).catch((e) => { console.error(e); $('load').hidden = false; $('loadT').textContent = 'The game could not load. Please close it and open it again.'; $('bar').style.width = 0; });
+load().then(() => { booted = true; dispatchEvent(new Event('rp-ready')); size(); toLevel(0); home(STAGE.includes(cur) ? cur : 'menu'); try { tune1(); } catch { /* waits for a touch */ } /* the home page is a picture: show it now, and get the 3D ready behind it */ if (TEST) { renderer.compile(scene, cam); warmed(); FO.start(); } else ready3 = renderer.compileAsync(scene, cam).then(() => warmed(), () => warmed()).then(() => { ready3 = null; }); $('load').hidden = true; setTimeout(() => FO.start(), 900); tapStart(); for (const f of bootW.splice(0)) f(); requestAnimationFrame(frame); }).catch((e) => { console.error(e); $('load').hidden = false; $('loadT').textContent = 'The game could not load. Please close it and open it again.'; $('bar').style.width = 0; });
 /* the winners stage is built on a quiet page, never during a race */
 if (!TEST && !FILM) { const t = setInterval(() => { if (!booted || ready3 || !PO || document.hidden || !['menu', 'how'].includes(G.mode)) return; clearInterval(t); PO.warm([meSpec(), FOES[0], FOES[1]]).then((w) => { const go = () => { if (!['menu', 'how', 'pause'].includes(G.mode)) return setTimeout(go, 400); if (PG) return; renderer.render(PO.ground(), cam); paint(); w.visible = false; }; go(); }); }, 700); }
 /* the online test: only with ?online in the address */
@@ -539,6 +539,5 @@ async function online() { hot(1); const { initOnline, DEF } = await import('./on
   letGo(); show(null); $('hud').hidden = true; for (const r of RV.l) hide(r); for (const k in RV.m) RV.m[k].instanceMatrix.needsUpdate = true; RV.tail.instanceMatrix.needsUpdate = true; HU.g.visible = false; HU.l.intensity = 0; HU.arms(false); clueG.visible = false; puffs.forEach((p) => { p.s = -999; p.o.visible = false; }); trail.length = 0; toLevel(0, 0, DEF); { const b = new THREE.Box3(), v = new V3(); for (let s = 0; s < 1920; s += 20) b.expandByPoint(spot(lvl.path, null, s, 0, 0, v)); b.getCenter(MIDP); freeQ(true); ON.open(); } }
 const MIDP = new V3();
 if (/[?&]online/.test(location.search) && !FILM) mpAct('open'); /* the free world is on hold: only with this word */ if (/[?&]freeworld/.test(location.search) && !FILM) { const go = () => (booted && RV.tail ? online().then(() => { try { delete sessionStorage.podAgain; } catch {} }, (e) => { console.error(e.stack); reload1(); }) : setTimeout(go, 150)); go(); }
-if (TRY) window.podTest = { win, G, RV, lv: () => lvl };
 if (TEST) { window.__setLook = setLook; window.__PK = PK; window.MS_ = MS; window.hud = hud; window.spot_ = spot; Object.assign(window, { stumble, slammed, knock, pos, hitMe, MU }); } if (TEST || FILM) Object.assign(window, { MU, mpAct, worldRace, trim,ON_: () => ON, beat, quality: () => ({ free: FREE && { ...FREE }, low: FXP.low, sn: FXP.sn, PR, shLow, map: sun.shadow.mapSize.x, crisp: FXP.crisp.value }), online, HU_: () => HU, takeLast, doRoll,  FO_: () => FO, PO_: () => PO, me3: () => meSpec(), FOES, snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, FXP, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
 if (FILM) { const t = setInterval(() => { if ($('load').hidden) { clearInterval(t); import((/[?&]studio/.test(location.search) ? './studio.js?' : './film.js?') + Date.now()); } }, 100); }
