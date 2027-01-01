@@ -33,7 +33,7 @@ export function initFoes(X) {
   }
   /* ---------- shooting */
   const same = (p, q) => (p.lane || null) === (q.lane || null), alive = (r) => !r.out && r.ko <= 0 && !(r.inv > G.clock);
-  function shot(r) {
+  function shot(r) { r.bul--;
     const W = GUN[r.w], q = r.gun, s = (r.sd = -(r.sd || 1)); const B = BL[bi++ % N]; Object.assign(B, { t: W.T * (0.8 + clamp(Math.abs((q.me ? G.s : q.t.s) - r.s) / 60, 0, 1.2)), W, r, s, q, me: q.me, tr: q.t, off: rnd(0.35), u: q.u, fl: 0 }); if (q.me && q.i === 0) X.danger(r); B.T = B.t; const near = r.p.distanceTo(pos); if (near < 55) snd.play[W.s]?.(); r.kick = 1;
     muzzle(r, s, a); puff(a, d.set(Math.sin(r.h || 0) * r.v, 1, Math.cos(r.h || 0) * r.v), 0.12, 0.9 * Math.sqrt(W.r), 0.3, [1, 0.9, 0.6], cc(W.c), 0.9, 1);
   }
@@ -50,7 +50,7 @@ export function initFoes(X) {
   function brain(r, dt, run) {
     if (r.net || r.fin) { r.gun = null; return; } /* a real player: his own phone flies him */
     if (r.gun) { const q = r.gun; q.w -= dt; if (!run || !alive(r) || (q.t && (!alive(q.t) || !same(r, q.t))) || (q.me && !same(r, G))) { r.gun = null; return; } if (q.me && q.w > 0.12 && q.i === 0) q.u += clamp(G.u - q.u, -5 * dt, 5 * dt); if (q.w <= 0) { shot(r); q.i++; q.w = GUN[r.w].gap; if (q.i >= GUN[r.w].n) r.gun = null; } return; }
-    if (!run || !alive(r) || G.intro > 0 || (r.gt = (r.gt ?? 2 + Math.random() * 4) - dt) > 0) return; r.gt = 1.1 + Math.random() * 1.7;
+    if (!run || !alive(r) || G.intro > 0 || (r.gt = (r.gt ?? 2 + Math.random() * 4) - dt) > 0) return; r.gt = 1.1 + Math.random() * 1.7; if (r.bul <= 0) return; /* no bullets left: he must find a box */
     const R_ = def().rage, busy = RV.l.some((q) => q.gun?.me), clear = !busy && G.t > (def().learn ? 11 : 6) && meT <= 0 && G.inv <= 0 && G.heat <= 0 && !G.atk && !G.warp && !lvl().obs.some((e) => !e.gone && (e.L || null) === (G.lane || null) && e.s > G.s - 2 && e.s < G.s + 34), ds = Math.abs(r.s - G.s);
     if (clear && same(r, G) && ds > 5 && ds < 54 && Math.random() < 0.8) { meT = def().learn ? 12 : R_ ? 4 + 3 * Math.random() : 6.5 + 3 * Math.random(); r.gun = { me: true, u: G.u, i: 0, w: 0.75 }; snd.play.lock(); return; }
     const t = G.mp ? null : RV.l.filter((q) => q !== r && alive(q) && same(q, r) && Math.abs(q.s - r.s) > 1.5 && Math.abs(q.s - r.s) < 46).sort((p, q) => Math.abs(p.s - r.s) - Math.abs(q.s - r.s))[0]; if (t) r.gun = { t, i: 0, w: 0.15, kill: Math.random() < 0.2 && G.outT > 5 };
