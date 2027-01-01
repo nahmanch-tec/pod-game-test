@@ -1,5 +1,5 @@
 // Levels made for two thumbs: the pod flies close to the road and only goes left and right. Same seed, same track.
-import { rng } from './world.js?v=98';
+import { rng } from './world.js?v=99';
 export const LANE = { deck: 3.1, hall: 3.1, colon: 2.5, gdeck: 1.85, tube: 1.9, glass: 3.1, cloud: 3.1, air: 3.4, warp: 3.2, high: 2.1, none: 2.1 }, MID = 1.4;
 const T = (a, r) => a[(r() * a.length) | 0], other = (l, r) => { let n = l; while (n === l) n = ((r() * 3) | 0) - 1; return n; };
 /* each pattern starts at metre d and gives back where it ends. g: metres between two dangers. c.l is the free lane, so coins always show a safe way */
