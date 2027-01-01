@@ -23,17 +23,17 @@ export function initFoes(X) {
     return g;
   }
   /* ---------- put the rider and the weapon on the pod */
-  function dress(r, k) {
-    const f = FOES[k], g = (r.hi = new THREE.Group()), head = new THREE.Group(); g.visible = false; g.rotation.order = 'YXZ'; scene.add(g); r.w = f.w; r.f = f; r.arms = new THREE.Group(); g.add(r.arms); r.spn = [];
+  function dress(r, f) {
+    if (r.hi) { scene.remove(r.hi); r.near = false; r.ok = false; } const g = (r.hi = new THREE.Group()), head = new THREE.Group(); g.visible = false; g.rotation.order = 'YXZ'; scene.add(g); r.w = f.w; r.f = f; r.arms = new THREE.Group(); g.add(r.arms); r.spn = [];
     const flat = (q) => { q.traverse((m) => { if (m.isMesh) { m.castShadow = false; m.frustumCulled = false; } }); return q; };
-    r.load = Promise.all([WR.load(`r_${f.out}_${f.sex}`), WR.load('h_classic'), WR.load('h_' + f.hel), f.w === 'rail' ? null : GN.load(f.w)]).then(([B, C, H, K]) => {
+    r.load = Promise.all([WR.load(`r_${f.out}_${f.sex}`), WR.load('h_classic'), WR.load('h_' + f.hel), f.w === 'rail' ? null : GN.load(f.w)]).then(([B, C, H, K]) => { if (r.hi !== g) return; /* he changed his clothes meanwhile */
       const body = flat(B.g.clone()), w = [0.55, 0, 0]; for (const m of body.children) { m.morphTargetInfluences = [...w]; m.updateMorphTargets && 0; } g.add(body); head.matrixAutoUpdate = false; const e = head.matrix.elements; for (let i = 0; i < 16; i++) e[i] = B.hm[0][i] + (B.hm[1][i] - B.hm[0][i]) * w[0]; const c = flat(C.g.clone()); c.traverse((m) => { if (m.name === 'shell') m.visible = false; }); head.add(c, flat(H.g.clone())); g.add(head);
       if (!K) r.arms.add(rails(f.l)); else { const q = flat(K.g.clone()), acc = GN.mat.acc.clone(), gl = GN.mat.glow.clone(); acc.color.set(f.l); gl.color.set(f.l).multiplyScalar(1.6); q.traverse((m) => { if (m.material === GN.mat.acc) m.material = acc; if (m.material === GN.mat.glow) m.material = gl; }); q.children.forEach((s, i) => { r.spn.push(s.children[0]); if (f.w === 'wing') { s.rotation.z = (i ? 1 : -1) * 0.3; } }); r.arms.add(q); } r.ok = true;
     }).catch((e) => console.warn('foe', e.message));
   }
   /* ---------- shooting */
   const same = (p, q) => (p.lane || null) === (q.lane || null), alive = (r) => !r.out && r.ko <= 0 && !(r.inv > G.clock);
-  function shot(r) {
+  function shot(r) { r.bul--;
     const W = GUN[r.w], q = r.gun, s = (r.sd = -(r.sd || 1)); const B = BL[bi++ % N]; Object.assign(B, { t: W.T * (0.8 + clamp(Math.abs((q.me ? G.s : q.t.s) - r.s) / 60, 0, 1.2)), W, r, s, q, me: q.me, tr: q.t, off: rnd(0.35), u: q.u, fl: 0 }); if (q.me && q.i === 0) X.danger(r); B.T = B.t; const near = r.p.distanceTo(pos); if (near < 55) snd.play[W.s]?.(); r.kick = 1;
     muzzle(r, s, a); puff(a, d.set(Math.sin(r.h || 0) * r.v, 1, Math.cos(r.h || 0) * r.v), 0.12, 0.9 * Math.sqrt(W.r), 0.3, [1, 0.9, 0.6], cc(W.c), 0.9, 1);
   }
@@ -50,10 +50,10 @@ export function initFoes(X) {
   function brain(r, dt, run) {
     if (r.net || r.fin) { r.gun = null; return; } /* a real player: his own phone flies him */
     if (r.gun) { const q = r.gun; q.w -= dt; if (!run || !alive(r) || (q.t && (!alive(q.t) || !same(r, q.t))) || (q.me && !same(r, G))) { r.gun = null; return; } if (q.me && q.w > 0.12 && q.i === 0) q.u += clamp(G.u - q.u, -5 * dt, 5 * dt); if (q.w <= 0) { shot(r); q.i++; q.w = GUN[r.w].gap; if (q.i >= GUN[r.w].n) r.gun = null; } return; }
-    if (!run || !alive(r) || G.intro > 0 || (r.gt = (r.gt ?? 2 + Math.random() * 4) - dt) > 0) return; r.gt = 1.1 + Math.random() * 1.7;
+    if (!run || !alive(r) || G.intro > 0 || (r.gt = (r.gt ?? 2 + Math.random() * 4) - dt) > 0) return; r.gt = 1.1 + Math.random() * 1.7; if (r.bul <= 0) return; /* no bullets left: he must find a box */
     const R_ = def().rage, busy = RV.l.some((q) => q.gun?.me), clear = !busy && G.t > (def().learn ? 11 : 6) && meT <= 0 && G.inv <= 0 && G.heat <= 0 && !G.atk && !G.warp && !lvl().obs.some((e) => !e.gone && (e.L || null) === (G.lane || null) && e.s > G.s - 2 && e.s < G.s + 34), ds = Math.abs(r.s - G.s);
     if (clear && same(r, G) && ds > 5 && ds < 54 && Math.random() < 0.8) { meT = def().learn ? 12 : R_ ? 4 + 3 * Math.random() : 6.5 + 3 * Math.random(); r.gun = { me: true, u: G.u, i: 0, w: 0.75 }; snd.play.lock(); return; }
-    const t = G.mp ? null : RV.l.filter((q) => q !== r && alive(q) && same(q, r) && Math.abs(q.s - r.s) > 1.5 && Math.abs(q.s - r.s) < 46).sort((p, q) => Math.abs(p.s - r.s) - Math.abs(q.s - r.s))[0]; if (t) r.gun = { t, i: 0, w: 0.15, kill: Math.random() < 0.2 && G.outT > 5 };
+    const t = RV.l.filter((q) => q !== r && alive(q) && same(q, r) && Math.abs(q.s - r.s) > 1.5 && Math.abs(q.s - r.s) < 46).sort((p, q) => Math.abs(p.s - r.s) - Math.abs(q.s - r.s))[0]; if (t) r.gun = { t, i: 0, w: 0.15, kill: !G.mp && Math.random() < 0.2 && G.outT > 5 };
   }
   /* the name above a pod */
   function tag(r) { const k = document.createElement('canvas'); k.width = 256; k.height = 72; const x = k.getContext('2d'); x.font = 'italic 900 42px Fig, sans-serif'; const w = Math.min(248, x.measureText(r.n || r.f.n).width + 46); x.fillStyle = 'rgba(10,12,34,.78)'; x.beginPath(); x.roundRect(128 - w / 2, 6, w, 60, 30); x.fill(); x.fillStyle = r.f.c; x.beginPath(); x.arc(128 - w / 2 + 24, 36, 9, 0, 7); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(r.n || r.f.n, 138, 38); const T = new THREE.CanvasTexture(k); T.colorSpace = THREE.SRGBColorSpace; const m = new THREE.SpriteMaterial({ map: T, transparent: true, depthWrite: true, depthTest: true, depthFunc: THREE.AlwaysDepth, alphaTest: 0.4, toneMapped: false, fog: false }); m.color.setScalar(0.92); r.tag = new THREE.Sprite(m); r.tag.renderOrder = 11; scene.add(r.tag); }
@@ -68,5 +68,5 @@ export function initFoes(X) {
     bullets(dt);
   }
   const reset = () => { for (const B of BL) B.t = 0; for (const r of RV.l) { r.gun = null; r.gt = 3 + Math.random() * 4; r.hp = 1; r.turn = 0; } for (let i = 0; i < N; i++) { core.setMatrixAt(i, Z0); glow.setMatrixAt(i, Z0); } core.instanceMatrix.needsUpdate = glow.instanceMatrix.needsUpdate = true; meT = 0; };
-  /* the riders are loaded after the home page is there */ let dressed = false; const start = () => { if (!dressed) { dressed = true; RV.l.forEach((r, i) => dress(r, i)); } }; return { start, tick, reset, ready: () => { start(); return Promise.all(RV.l.map((r) => r.load)); }, GUN, rails };
+  /* the riders are loaded after the home page is there */ let dressed = false; const start = () => { if (!dressed) { dressed = true; RV.l.forEach((r, i) => r.hi || dress(r, FOES[i])); } }; return { dress, start, tick, reset, ready: () => { start(); return Promise.all(RV.l.map((r) => r.load)); }, GUN, rails };
 }
