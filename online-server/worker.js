@@ -48,7 +48,7 @@ export class RaceDO {
     if (!this.race) { this.code = g('room'); this.w = +g('w'); this.pub = k === 'pub'; this.race = new Race({ w: this.w, pub: this.pub, code: this.code, changed: () => this.tell(), send: (id, m) => { try { this.ws.get(id)?.send(JSON.stringify(m)); } catch {} } }); }
     const r = this.race; let id = r.nid; this.ws.set(id, s); if (!r.join(g('n'))) { this.ws.delete(id); s.close(4001, 'full'); return res; }
     const out = () => { if (!this.ws.delete(id)) return; r.leave(id); if (!this.ws.size) { clearInterval(this.timer); this.timer = null; this.race = null; this.tell(); } };
-    let n = 0, t0 = Date.now(); s.addEventListener('message', (e) => { if (typeof e.data !== 'string' || e.data.length > 200) return; const t = Date.now(); if (t - t0 > 1000) { t0 = t; n = 0; } if (++n > 40) return; try { r.msg(id, JSON.parse(e.data)); } catch {} });
+    let n = 0, t0 = Date.now(); s.addEventListener('message', (e) => { if (typeof e.data !== 'string' || e.data.length > 300) return; const t = Date.now(); if (t - t0 > 1000) { t0 = t; n = 0; } if (++n > 40) return; try { r.msg(id, JSON.parse(e.data)); } catch {} });
     s.addEventListener('close', out); s.addEventListener('error', out);
     if (!this.timer) { let last = Date.now(); this.timer = setInterval(() => { const t = Date.now(); this.race?.tick(Math.min(0.5, (t - last) / 1000)); last = t; }, 50); }
     return res;
