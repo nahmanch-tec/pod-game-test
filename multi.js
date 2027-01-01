@@ -1,8 +1,8 @@
 /* The multiplayer race on the phone: joins a room, sends where you are, and moves the other pods.
    Without an internet line the same room runs here, with robots only. */
-import { Race, WORLD, SEATS, FAST } from './race.js?v=99';
-import { LEVELS, makeLevel } from './levels.js?v=99';
-import { pack } from './looks.js?v=99';
+import { Race, WORLD, SEATS, FAST } from './race.js?v=100';
+import { LEVELS, makeLevel } from './levels.js?v=100';
+import { pack } from './looks.js?v=100';
 const SERVER = 'wss://racepod-online.racepod.workers.dev/race', NAMES = ['Sky City', 'Crystal Canyon', 'Neon Reactor', 'Frozen Frontier', 'Lava Frontier'];
 /** the 5 levels of a world, one behind the other, as one long road. The last one brings the big end */
 /* the sky of a PRO race: night and storms */

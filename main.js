@@ -1,28 +1,28 @@
-import { initUI, STAGE } from './ui.js?v=99';
+import { initUI, STAGE } from './ui.js?v=100';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=99';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=99';
-import * as snd from './audio.js?v=99';
-import { initW2 } from './w2.js?v=99';
-import { initW3 } from './w3.js?v=99';
-import { initW4 } from './w4.js?v=99';
-import { initW5 } from './w5.js?v=99';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=99';
-import { initGuns } from './guns.js?v=99';
-import { initHunter } from './hunter.js?v=99';
-import { initFoes, FOES } from './foes.js?v=99';
-import { initPodium } from './podium.js?v=99';
-import { initWear } from './wear.js?v=99';
-import { buttonsPage, stagePage } from './first.js?v=99';
-import { initW1, CITY } from './w1.js?v=99';
-import { initFresh, freshen } from './fresh.js?v=99';
-import { initMulti, worldRace } from './multi.js?v=99';
-import { initPick } from './pick.js?v=99';
-import { SKIN, trailColor, unpack } from './looks.js?v=99';
-import { powerParts, makeRain } from './propods.js?v=99';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=99';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=100';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=100';
+import * as snd from './audio.js?v=100';
+import { initW2 } from './w2.js?v=100';
+import { initW3 } from './w3.js?v=100';
+import { initW4 } from './w4.js?v=100';
+import { initW5 } from './w5.js?v=100';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=100';
+import { initGuns } from './guns.js?v=100';
+import { initHunter } from './hunter.js?v=100';
+import { initFoes, FOES } from './foes.js?v=100';
+import { initPodium } from './podium.js?v=100';
+import { initWear } from './wear.js?v=100';
+import { buttonsPage, stagePage } from './first.js?v=100';
+import { initW1, CITY } from './w1.js?v=100';
+import { initFresh, freshen } from './fresh.js?v=100';
+import { initMulti, worldRace } from './multi.js?v=100';
+import { initPick } from './pick.js?v=100';
+import { SKIN, trailColor, unpack } from './looks.js?v=100';
+import { powerParts, makeRain } from './propods.js?v=100';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=100';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', trails: ['light'], trail: 'light', season: null, mpPack: false, pro: false, proPod: 'falcon', proDay: '', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -253,7 +253,7 @@ function thin(L) { const d = L.def, far = d.learn ? 165 : d.endless ? 125 : [0, 
 Level.prep = (L) => { if (L.def.id === 'ON') return; thin(L); freshen(L); };
 function toLevel(i, seed, D) { if (!D && lvl && lvl.def.id === LEVELS[i].id && !seed) return; lvl?.dispose(); G.L = i; podLight(LOOK[(D || LEVELS[i]).sky[0][1]]); lvl = new Level(D || makeLevel({ ...LEVELS[i], seed: seed || LEVELS[i].seed }), kit, M, scene); CITY.show(!lvl.def.world); for (const p of puffs) p.s = -999; { const T = lvl.def.tint, w = lvl.def.world === 5 ? '#5a4a42' : lvl.def.world === 4 ? '#b8e4fa' : lvl.def.world === 3 ? T?.steel || '#6a7682' : lvl.def.world ? T?.rock || '#6a5ea0' : '#ddd8ce', c = new THREE.Color(); for (let q = 0; q < DB.n; q++) DB.m.setColorAt(q, c.set(q % 4 === 0 ? '#e0351c' : w)); DB.m.instanceColor.needsUpdate = true; } }
 function reset(first) {
-  Object.assign(G, { s: 24, u: 0, y: MID, tu: 0, ty: MID, vu: 0, vy: 0, v: 28, vb: 39, t: 0, w: 0, lane: null, boost: 0.7, hold: false, free: 0, coins: 0, cr: 0, ko: 0, mult: 1, multT: 0, best: 1, score: 0, sh: 0, mag: 0, slow: 0, clue: 0, chain: 0, chainT: 0, inv: 1, prize: false, gap: 34, heat: 0, rk: 0, rollT: 0, ts: 1, slowmo: 0, pace: 24, outT: def().out + 3, outN: 0, dan: 0, near: 0, press: 0, held: 0, burst: 0, used: {}, tip: 0, hiS: -99, af: 0, vmax: 0, smash: 0, close_: 99, lives: 0, camS: null, intro: first ? 2.3 : 0, log: [], pip: 0, shake: 0, said: 0, warned: false, warp: false }); BE.t = 0; BE.next = def().beam; for (const m of MS) m.on = false; Object.assign(G, { rk: def().world > 1 ? 2 : 0, atk: null, tgt: 0, stun: 0, hitT: 0, rec: 0, go: 0, rub: 0, dmg: 0, cool: 0, slamIn: 13, shotIn: 24 }); for (const r of RV.l) r.slam = false;
+  Object.assign(G, { s: 24, u: 0, y: MID, tu: 0, ty: MID, vu: 0, vy: 0, v: 28, vb: 39, t: 0, w: 0, lane: null, boost: 0.7, hold: false, free: 0, coins: 0, cr: 0, ko: 0, mult: 1, multT: 0, best: 1, score: 0, sh: 0, mag: 0, slow: 0, clue: 0, chain: 0, chainT: 0, inv: 1, prize: false, gap: 34, heat: 0, rk: 0, rollT: 0, ts: 1, slowmo: 0, pace: 24, outT: def().out + 3, outN: 0, dan: 0, sgn: 0, near: 0, press: 0, held: 0, burst: 0, used: {}, tip: 0, hiS: -99, af: 0, vmax: 0, smash: 0, close_: 99, lives: 0, camS: null, intro: first ? 2.3 : 0, log: [], pip: 0, shake: 0, said: 0, warned: false, warp: false }); BE.t = 0; BE.next = def().beam; for (const m of MS) m.on = false; Object.assign(G, { rk: def().world > 1 ? 2 : 0, atk: null, tgt: 0, stun: 0, hitT: 0, rec: 0, go: 0, rub: 0, dmg: 0, cool: 0, slamIn: 13, shotIn: 24 }); for (const r of RV.l) r.slam = false;
   for (const o of lvl.obs) { o.t0 = undefined; o.md = 9; o.done = o.warned = o.gone = o.touch = o.land = o.seen = o.blk = false; o.brk = o.bt = 0; o.fu = o.hs = undefined; } for (const c of lvl.coins) { c.got = c.fly = c.mine = false; c.at = 0; if (c.p0) c.p.copy(c.p0); } for (const r of lvl.rings) { r.done = r.gone = false; } for (const i of lvl.items) { i.got = false; i.at = 0; }
   GN.reset(); FO.reset(); trail.length = 0; puffs.forEach((p) => (p.s = -999)); rivalsReset(); G.world2 = def().world > 1; PK.reset(); lvl.lay(G.s, null, true); bagDraw(); hud(true); step(0);
 }
@@ -316,7 +316,7 @@ function hitTest(dt) {
   }
 }
 export function step(rdt) {
-  G.clock += rdt; if (!lvl) return; if (ON?.on) return ON.step(rdt); MU.tick(rdt); if (G.mp) { G.slowmo = 0; G.gap = 46; } const run = G.mode === 'run', S = def(); if (G.slowmo > 0) G.slowmo -= rdt; G.ts += ((G.slowmo > 0 ? 0.28 : G.mode === 'lost' ? 0.35 : 1) - G.ts) * (rdt ? 1 - Math.exp(-rdt / 0.05) : 0); const dt = rdt * G.ts, ez = (t) => 1 - Math.exp(-dt / t);
+  G.clock += rdt; if (!lvl) return; if (ON?.on) return ON.step(rdt); MU.tick(rdt); if (G.mp) { G.slowmo = 0; G.gap = 46; } const run = G.mode === 'run', S = def(); if (G.slowmo > 0) G.slowmo -= rdt; /* the big sign over the road: one soft second in slow motion, once in a level. You keep the control. Never in multiplayer, and not while the monster is near */ if (run && lvl.hero && !G.mp && !G.sgn && !G.lane && G.s > lvl.hero - 60) { G.sgn = 1; if (G.s < lvl.hero - 42 && !(G.dan > 0) && G.gap > 15 && !(G.hitT > 0)) { G.slowmo = 1.1; G.slowTs = 0.36; snd.play.slow(); } } if (!(G.slowmo > 0)) G.slowTs = 0; { const q = G.slowTs > 0; if (q !== G.sgq) { G.sgq = q; $('toast').style.visibility = q ? 'hidden' : ''; } } G.ts += ((G.slowmo > 0 ? G.slowTs || 0.28 : G.mode === 'lost' ? 0.35 : 1) - G.ts) * (rdt ? 1 - Math.exp(-rdt / (G.slowTs ? 0.12 : 0.05)) : 0); const dt = rdt * G.ts, ez = (t) => 1 - Math.exp(-dt / t);
   if (run) {
     G.t += dt; G.w += dt * (G.slow > 0 ? 0.4 : 1); for (const k of ['slow', 'mag', 'clue', 'free', 'burst', 'inv', 'chainT', 'heat', 'rollT', 'multT', 'intro', 'pip']) if (G[k] > 0) G[k] = Math.max(0, G[k] - dt); if (G.chainT <= 0) G.chain = 0; if (G.multT <= 0 && G.mult > 1) { G.mult = 1; hud(); }
     const warp = lvl.warps.some((q) => G.s > q.s0 + 2 && G.s < q.s1 - 4), fast = G.burst > 0 || G.free > 0 || warp; G.boost = Math.min(1, G.boost + dt / 50); auto(); if (fast && !G.fast) { snd.play.boost(); buzz(12); G.shake = Math.max(G.shake, 0.3); } G.fast = fast; if (warp !== G.warp) { G.warp = warp; flash('white'); if (warp) { snd.play.warp(); toast('WARP', 1); } else snd.play.giant(); }

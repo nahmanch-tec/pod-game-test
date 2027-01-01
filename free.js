@@ -1,18 +1,18 @@
 /* The free world of the online game: a real sky, a sea, a coast with streets, houses, a bridge, mountains, and clouds you fly through */
 import * as THREE from 'three';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
-import { CITY } from './w1.js?v=99';
-import { rng } from './world.js?v=99';
-import { X_dome, X_sd, CUR } from './more.js?v=99';
-import { FXP } from './post.js?v=99';
-import { makeShops } from './shops.js?v=99';
-import { KINDS, carGeo, carMat } from './cars.js?v=99';
-import { makeFolk } from './folk.js?v=99';
-import { makeHeli } from './heli.js?v=99';
-import { loadAutos } from './autos.js?v=99';
-import { loadTrees } from './trees.js?v=99';
-import { loadProps } from './props.js?v=99';
-import { TX, loadGround, houseMat, slabs, WAIT } from './real.js?v=99';
+import { CITY } from './w1.js?v=100';
+import { rng } from './world.js?v=100';
+import { X_dome, X_sd, CUR } from './more.js?v=100';
+import { FXP } from './post.js?v=100';
+import { makeShops } from './shops.js?v=100';
+import { KINDS, carGeo, carMat } from './cars.js?v=100';
+import { makeFolk } from './folk.js?v=100';
+import { makeHeli } from './heli.js?v=100';
+import { loadAutos } from './autos.js?v=100';
+import { loadTrees } from './trees.js?v=100';
+import { loadProps } from './props.js?v=100';
+import { TX, loadGround, houseMat, slabs, WAIT } from './real.js?v=100';
 const SUN = new THREE.Vector3(0.6025, 0.742, 0.2939);
 const V3 = THREE.Vector3, PI = Math.PI; export const GY = -78, CELL = [86, 66], MAPR = 690;
 /* the shape of the land. The same numbers are in the picture (GLSL) and here, for the houses */
