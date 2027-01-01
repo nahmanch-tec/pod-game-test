@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><base href="p/a0e97bb919af/"><script>window.RP={"id": "a0e97bb919af", "prev": ["55eac481582f", "d4d4ada1e724"], "root": "../../"}</script><script>/* Starts the game, and goes back to the last good version when the new one does not start.
+<html lang="en"><head><meta charset="utf-8"><base href="p/6676ff541f22/"><script>window.RP={"id": "6676ff541f22", "prev": ["a0e97bb919af", "55eac481582f"], "root": "../../"}</script><script>/* Starts the game, and goes back to the last good version when the new one does not start.
    next.html has RP = { id: this version, prev: the versions before it that are still there, root }. A step back opens p/<number>/play.html: the same page inside the folder of the older version. The address then says next.html again, so a refresh and an invitation always lead to the newest version.
    What must live through a reload is in window.name: it works also when the phone allows no storage */
 { if (!window.RP) { const m = /^(.*\/)p\/([0-9a-f]{12})\//.exec(location.pathname), q = m[1] + 'next.html' + location.search; document.write(`<base href="${m[0]}">`); window.RP = { id: m[2], prev: [], root: '../../', old: 1 }; history.replaceState(null, '', q); }

@@ -33,7 +33,7 @@ export function initFoes(X) {
   }
   /* ---------- shooting */
   const same = (p, q) => (p.lane || null) === (q.lane || null), alive = (r) => !r.out && r.ko <= 0 && !(r.inv > G.clock);
-  function shot(r) {
+  function shot(r) { r.bul--;
     const W = GUN[r.w], q = r.gun, s = (r.sd = -(r.sd || 1)); const B = BL[bi++ % N]; Object.assign(B, { t: W.T * (0.8 + clamp(Math.abs((q.me ? G.s : q.t.s) - r.s) / 60, 0, 1.2)), W, r, s, q, me: q.me, tr: q.t, off: rnd(0.35), u: q.u, fl: 0 }); if (q.me && q.i === 0) X.danger(r); B.T = B.t; const near = r.p.distanceTo(pos); if (near < 55) snd.play[W.s]?.(); r.kick = 1;
     muzzle(r, s, a); puff(a, d.set(Math.sin(r.h || 0) * r.v, 1, Math.cos(r.h || 0) * r.v), 0.12, 0.9 * Math.sqrt(W.r), 0.3, [1, 0.9, 0.6], cc(W.c), 0.9, 1);
   }
@@ -48,14 +48,15 @@ export function initFoes(X) {
   }
   const line = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 6).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff2010').multiplyScalar(2), transparent: true, opacity: 0.8, depthWrite: false })); line.visible = false; line.frustumCulled = false; scene.add(line); let meT = 0;
   function brain(r, dt, run) {
+    if (r.net || r.fin) { r.gun = null; return; } /* a real player: his own phone flies him */
     if (r.gun) { const q = r.gun; q.w -= dt; if (!run || !alive(r) || (q.t && (!alive(q.t) || !same(r, q.t))) || (q.me && !same(r, G))) { r.gun = null; return; } if (q.me && q.w > 0.12 && q.i === 0) q.u += clamp(G.u - q.u, -5 * dt, 5 * dt); if (q.w <= 0) { shot(r); q.i++; q.w = GUN[r.w].gap; if (q.i >= GUN[r.w].n) r.gun = null; } return; }
-    if (!run || !alive(r) || G.intro > 0 || (r.gt = (r.gt ?? 2 + Math.random() * 4) - dt) > 0) return; r.gt = 1.1 + Math.random() * 1.7;
+    if (!run || !alive(r) || G.intro > 0 || (r.gt = (r.gt ?? 2 + Math.random() * 4) - dt) > 0) return; r.gt = 1.1 + Math.random() * 1.7; if (r.bul <= 0) return; /* no bullets left: he must find a box */
     const R_ = def().rage, busy = RV.l.some((q) => q.gun?.me), clear = !busy && G.t > (def().learn ? 11 : 6) && meT <= 0 && G.inv <= 0 && G.heat <= 0 && !G.atk && !G.warp && !lvl().obs.some((e) => !e.gone && (e.L || null) === (G.lane || null) && e.s > G.s - 2 && e.s < G.s + 34), ds = Math.abs(r.s - G.s);
     if (clear && same(r, G) && ds > 5 && ds < 54 && Math.random() < 0.8) { meT = def().learn ? 12 : R_ ? 4 + 3 * Math.random() : 6.5 + 3 * Math.random(); r.gun = { me: true, u: G.u, i: 0, w: 0.75 }; snd.play.lock(); return; }
-    const t = RV.l.filter((q) => q !== r && alive(q) && same(q, r) && Math.abs(q.s - r.s) > 1.5 && Math.abs(q.s - r.s) < 46).sort((p, q) => Math.abs(p.s - r.s) - Math.abs(q.s - r.s))[0]; if (t) r.gun = { t, i: 0, w: 0.15, kill: Math.random() < 0.2 && G.outT > 5 };
+    const t = G.mp ? null : RV.l.filter((q) => q !== r && alive(q) && same(q, r) && Math.abs(q.s - r.s) > 1.5 && Math.abs(q.s - r.s) < 46).sort((p, q) => Math.abs(p.s - r.s) - Math.abs(q.s - r.s))[0]; if (t) r.gun = { t, i: 0, w: 0.15, kill: Math.random() < 0.2 && G.outT > 5 };
   }
   /* the name above a pod */
-  function tag(r) { const k = document.createElement('canvas'); k.width = 256; k.height = 72; const x = k.getContext('2d'); x.font = 'italic 900 42px Fig, sans-serif'; const w = Math.min(248, x.measureText(r.f.n).width + 46); x.fillStyle = 'rgba(10,12,34,.78)'; x.beginPath(); x.roundRect(128 - w / 2, 6, w, 60, 30); x.fill(); x.fillStyle = r.f.c; x.beginPath(); x.arc(128 - w / 2 + 24, 36, 9, 0, 7); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(r.f.n, 138, 38); const T = new THREE.CanvasTexture(k); T.colorSpace = THREE.SRGBColorSpace; const m = new THREE.SpriteMaterial({ map: T, transparent: true, depthWrite: true, depthTest: true, depthFunc: THREE.AlwaysDepth, alphaTest: 0.4, toneMapped: false, fog: false }); m.color.setScalar(0.92); r.tag = new THREE.Sprite(m); r.tag.renderOrder = 11; scene.add(r.tag); }
+  function tag(r) { const k = document.createElement('canvas'); k.width = 256; k.height = 72; const x = k.getContext('2d'); x.font = 'italic 900 42px Fig, sans-serif'; const w = Math.min(248, x.measureText(r.n || r.f.n).width + 46); x.fillStyle = 'rgba(10,12,34,.78)'; x.beginPath(); x.roundRect(128 - w / 2, 6, w, 60, 30); x.fill(); x.fillStyle = r.f.c; x.beginPath(); x.arc(128 - w / 2 + 24, 36, 9, 0, 7); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(r.n || r.f.n, 138, 38); const T = new THREE.CanvasTexture(k); T.colorSpace = THREE.SRGBColorSpace; const m = new THREE.SpriteMaterial({ map: T, transparent: true, depthWrite: true, depthTest: true, depthFunc: THREE.AlwaysDepth, alphaTest: 0.4, toneMapped: false, fog: false }); m.color.setScalar(0.92); r.tag = new THREE.Sprite(m); r.tag.renderOrder = 11; scene.add(r.tag); }
   const sv = new V3();
   function tick(dt, run, cam) {
     for (const r of RV.l) { const on = X.names() && run && !r.out && r.ko <= 0 && G.intro <= 0 && r.s > G.s + 2; if (on && !r.tag && r.f) tag(r); if (r.tag) { r.tag.visible = on; if (on) { const D = r.p.distanceTo(cam.position), z = Math.max(1.9, D * 0.128); r.tag.visible = D < 62; r.tag.position.copy(r.p); r.tag.position.y += 1.75 + z * 0.16; r.tag.scale.set(z, z * 0.281, 1); r.tag.material.opacity = Math.min(1, (62 - D) / 12); } } }
