@@ -1,9 +1,9 @@
 /* RacePod online test: fly free over Sky City with real players. Practice with robots when no server is there */
-import { farTowers, farReady } from './far.js?v=92';
+import { farTowers, farReady } from './far.js?v=93';
 import * as THREE from 'three';
-import { Room, road, gateS, GH, SIDE, TURN, LAP, HP, MAX } from './room.js?v=92';
-import { initFree, GY, bridgeY } from './free.js?v=92';
-import { FXP } from './post.js?v=92';
+import { Room, road, gateS, GH, SIDE, TURN, LAP, HP, MAX } from './room.js?v=93';
+import { initFree, GY, bridgeY } from './free.js?v=93';
+import { FXP } from './post.js?v=93';
 import { mergeGeometries } from './v/addons/BufferGeometryUtils.js';
 const V3 = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /* the server of the test. Empty: only practice */

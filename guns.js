@@ -6,7 +6,7 @@ export const KITS = [{ k: 'storm', n: 'Twin Storm', d: 'Special: 8 missiles toge
 export const BOOSTS = [{ k: 'fire', n: 'Fire Jet', d: 'One clean flame' }, { k: 'rings', n: 'Sonic Rings', d: 'In turbo, pushes pods away', coins: 12000 }, { k: 'bolt', n: 'Lightning', d: 'In turbo, slows pods behind', gems: 400 }, { k: 'mega', n: 'Mega Smoke', d: 'In turbo, missiles miss you', gems: 800 }];
 /** better guns: fewer bullets for one pod, and the special move comes sooner */
 export const UP = [0, 1500, 3000, 6000, 12000], hitsFor = (l) => [16, 14, 12, 10, 8][l - 1] || 16, waitFor = (l) => [30, 27, 24, 21, 18][l - 1] || 30;
-const SIZE = 1, FLAME = { classic: '#ff5a14', fire: '#ff6a04', shadow: '#ff1408', neon: '#ff2fa0', elite: '#ffb01a', crystal: '#22e8ff', ice: '#3fb4ff', rose: '#ff5fa0', toxic: '#8dff1a', galaxy: '#c04aff' };
+const SIZE = 1, FLAME = { classic: '#ff5a14', fire: '#ff6a04', shadow: '#ff1408', neon: '#ff2fa0', elite: '#ffb01a', crystal: '#22e8ff', ice: '#3fb4ff', rose: '#ff5fa0', toxic: '#8dff1a', galaxy: '#c04aff', falcon: '#ff7a1a', titan: '#ff5a10', phantom: '#c04aff' };
 
 export function initGuns(X) {
   const { scene, cam, M, pod, save, keep, G, RV, spot, heading, puff, explode, knock, burst, boomAt, snd, buzz, toast, pop, hud, MS, shatter, NEW, stunt, pos, clearRoad } = X;

@@ -6,7 +6,7 @@ export function initPick({ THREE, scene, G, RV, lvl, M, MU, loot, toast, burst, 
   const same = (q, r) => (q.L || null) === (r.lane || null);
   /* everybody starts with the same: you have your bullets and missiles, they have theirs */
   function reset() { for (const r of RV.l) Object.assign(r, { coins: 0, b: 0, plus: 0, tb: 0, sh: 0, magT: 0, easy: 0, rk: G.mp || G.world2 ? 2 : 0, bul: 90, life: 0, rkT: 5 + Math.random() * 6 }); }
-  /* the same booster as yours: 20 meters a second faster, 2.6 seconds */ function turbo(r, T = 2.6) { r.b = 0; r.tb = Math.max(r.tb, T); }
+  /* the same booster as yours: 20 meters a second faster, 2.6 seconds */ function turbo(r, T = r.pw === 'falcon' ? 5.2 : 2.6) { r.b = 0; r.tb = Math.max(r.tb, T); }
   /* a pod gets a bonus and it works for him */
   function gift(r, k) {
     if (k === 'bag') k = ['shield', 'energy', 'magnet'][(Math.random() * 3) | 0]; if (k === 'coins') r.coins += 25; else if (k === 'crystal') r.coins += 10; else if (k === 'capsule') r.coins += 60; else if (k === 'energy') turbo(r); else if (k === 'rocket') r.rk = Math.min(6, r.rk + 2); else if (k === 'bullet') r.bul = Math.min(200, r.bul + 30); else if (k === 'shield') r.sh = Math.min(2, r.sh + 1); else if (k === 'magnet') r.magT = 9; else if (k === 'slow') r.easy = 5; else if (k === 'life') r.life = 1;
