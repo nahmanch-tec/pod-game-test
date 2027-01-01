@@ -1,6 +1,6 @@
 /* Real-looking people with recorded motion (Microsoft Rocketbox, MIT) and dogs (Khronos Fox, CC0/CC-BY). They walk, wait at the light, cross the street, talk, argue, call, film you, and run when you fly low. Nobody can hurt them */
-import { FXP } from './post.js?v=97';
-import { WAIT } from './real.js?v=97';
+import { FXP } from './post.js?v=98';
+import { WAIT } from './real.js?v=98';
 import * as THREE from 'three';
 const mod = (a, n) => ((a % n) + n) % n, TAU = Math.PI * 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const SK = `
