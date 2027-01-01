@@ -1,28 +1,28 @@
-import { initUI, STAGE } from './ui.js?v=93';
+import { initUI, STAGE } from './ui.js?v=94';
 import * as THREE from 'three';
 import { GLTFLoader } from './v/addons/GLTFLoader.js';
 import { RGBELoader } from './v/addons/RGBELoader.js';
-import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=93';
-import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=93';
-import * as snd from './audio.js?v=93';
-import { initW2 } from './w2.js?v=93';
-import { initW3 } from './w3.js?v=93';
-import { initW4 } from './w4.js?v=93';
-import { initW5 } from './w5.js?v=93';
-import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=93';
-import { initGuns } from './guns.js?v=93';
-import { initHunter } from './hunter.js?v=93';
-import { initFoes, FOES } from './foes.js?v=93';
-import { initPodium } from './podium.js?v=93';
-import { initWear } from './wear.js?v=93';
-import { buttonsPage, stagePage } from './first.js?v=93';
-import { initW1, CITY } from './w1.js?v=93';
-import { initFresh, freshen } from './fresh.js?v=93';
-import { initMulti, worldRace } from './multi.js?v=93';
-import { initPick } from './pick.js?v=93';
-import { SKIN, trailColor, unpack } from './looks.js?v=93';
-import { powerParts, makeRain } from './propods.js?v=93';
-import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=93';
+import { Level, makeKit, fuse, spot, heading, stretch, laneU, laneY, clamp, lerp, smooth } from './world.js?v=94';
+import { LEVELS, makeLevel, LANE, MID } from './levels.js?v=94';
+import * as snd from './audio.js?v=94';
+import { initW2 } from './w2.js?v=94';
+import { initW3 } from './w3.js?v=94';
+import { initW4 } from './w4.js?v=94';
+import { initW5 } from './w5.js?v=94';
+import { initPost, FXP, WET, wet, studioEnv } from './post.js?v=94';
+import { initGuns } from './guns.js?v=94';
+import { initHunter } from './hunter.js?v=94';
+import { initFoes, FOES } from './foes.js?v=94';
+import { initPodium } from './podium.js?v=94';
+import { initWear } from './wear.js?v=94';
+import { buttonsPage, stagePage } from './first.js?v=94';
+import { initW1, CITY } from './w1.js?v=94';
+import { initFresh, freshen } from './fresh.js?v=94';
+import { initMulti, worldRace } from './multi.js?v=94';
+import { initPick } from './pick.js?v=94';
+import { SKIN, trailColor, unpack } from './looks.js?v=94';
+import { powerParts, makeRain } from './propods.js?v=94';
+import { NEW, initMore, sky as setSky, sunDir, LOOK, CUR, X_sd, skyT, SKYR } from './more.js?v=94';
 const $ = (i) => document.getElementById(i), V3 = THREE.Vector3, TEST = !!window.__TEST, TEST_SKIP = TEST && !window.__SIDE, FILM = /[?&](film|studio)/.test(location.search);
 /* ---------- saved on this phone only */
 const TRY = +(/[?&]try=(\d+)/.exec(location.search) || [])[1] || 0, KEY = TRY ? 'podtry' : 'podgame2', save = { coins: 0, gems: 0, starter: false, passes: [], long: 0, pods: ['classic'], pod: 'classic', trails: ['light'], trail: 'light', season: null, mpPack: false, pro: false, proPod: 'falcon', proDay: '', st: {}, last: 0, gift: 0, giftAt: '', side: 'right', sideSet: false, name: '', steer: 'arrows', track: 'overdrive', zoom: 'close', best: {}, stars: {}, top: 0, kits: ['storm'], kit: 'storm', kitLv: {}, boosts: ['fire'], boost: 'fire', helmets: ['classic'], helmet: 'classic', outfits: ['hoodie'], outfit: 'hoodie', sex: 'm', bag: { rocket: 0, bullet: 60, life: 1, shield: 2, energy: 2, clue: 1, slow: 1, magnet: 1, flare: 3 }, opt: { all: false, sound: true, music: true, vib: true, cam: true } };
@@ -510,9 +510,9 @@ const MU = initMulti({ rocket: (r, t) => netRocket(r, t), look: (r, t) => setLoo
   /* another player hit me */
   hurt: (n, r) => { if (G.mode !== 'run') return; explode(pos, 0.5, G.v * 0.8, heading(lvl.path, G.lane, G.s)); if (G.sh > 0) { G.sh--; G.inv = 0.8; snd.play.pop(); toast('SHIELD SAVED YOU', 1.2); return hud(); } snd.play.boom(); buzz([50, 30, 70]); flash('red'); G.shake = 1; G.mult = 1; slowDown(0.62, 0.25); toast(n + ' HIT YOU', 1.4); hud(); },
   struck: (r) => { if (r.sh > 0) { PK.saved(r); return; } r.hurt = 1.2; if (r.p.distanceTo(pos) < 120) { explode(r.p, 0.5, r.v * 0.8, heading(lvl.path, r.lane, r.s)); if (r.p.distanceTo(pos) < 60) snd.play.boom(); } },
-  big: (t) => { document.getElementById('mpn')?.remove(); if (!t) return; const d = document.createElement('div'); d.id = 'mpn'; d.textContent = t; $('hud').after(d); setTimeout(() => d.remove(), 950); }, over: () => mpEnd(), /* two pods in the same moment: the room knows the real place. A better place gives the rest of the prize */ real: (p) => { const N = MU.N, o = N.paid; if (!o || p >= o) return; const C = [0, 150, 90, 60, 40, 30, 20], d = C[p] - C[o]; N.paid = p; N.bonus += d; save.coins += d; keep(); } });
+  big: (t) => { document.getElementById('mpn')?.remove(); if (!t) return; const d = document.createElement('div'); d.id = 'mpn'; d.textContent = t; $('hud').after(d); setTimeout(() => d.remove(), 950); }, over: () => mpEnd(), /* the room says my place: the big word, the prize and the table all use this one number */ placed: (p) => { const N = MU.N, o = N.paid; if (!p || p === o || p > 6) return; const C = [0, 150, 90, 60, 40, 30, 20]; G.place = N.place = N.paid = p; if (o) { const d = Math.max(0, C[p] - C[o]); N.bonus += d; save.coins += d; keep(); return; } N.bonus = C[p] + G.coins; save.coins += N.bonus; keep(); $('placeN').textContent = ORD[p]; p < 4 ? snd.play.win() : snd.play.lose(); if (p < 4) burst(pos, 150, '#ffd27a', 14); toast('FINISH! ' + ORD[p].toUpperCase(), 1.6); } });
 const PK = initPick({ THREE, scene, G, RV, lvl: () => lvl, MU, loot, toast: (t, s) => toast(t, s), burst, /* fire behind a pod in turbo */ flame: (r) => { const h = r.q.rotation.y, x = Math.sin(h), z = Math.cos(h); for (let i = 0; i < 2; i++) { fv_.set(r.p.x - x * 1.2 + rnd(0.25), r.p.y - 0.1 + rnd(0.15), r.p.z - z * 1.2 + rnd(0.25)); puff(fv_.clone(), new V3(x * (r.v - 12) + rnd(1.5), rnd(0.8), z * (r.v - 12) + rnd(1.5)), 0.3, 0.75, 1.1, FIRE[0], FIRE[2], 0.9, 1); } } });
-function mpWin() { G.mode = 'won'; G.pip = 0; mpPause(false); G.place = 1 + RV.l.filter((r) => r.fin || r.s > G.s).length; MU.finish(); save.coins += MU.N.bonus; MU.N.paid = G.place; keep(); snd.music(false); G.place < 4 ? snd.play.win() : snd.play.lose(); if (G.place < 4) burst(pos, 150, '#ffd27a', 14); toast('FINISH! ' + ORD[G.place].toUpperCase(), 1.6); mpEnd(); }
+function mpWin() { G.mode = 'won'; G.pip = 0; mpPause(false); snd.music(false); MU.finish(); mpEnd(); }
 function mpEnd() { if (G.mode === 'run') { G.mode = 'won'; toast('TIME IS OVER', 1.6); snd.music(false); } setTimeout(() => { if (G.mp && G.mode === 'won' && cur !== 'mend') show('mend'); }, 1700); }
 /* the small menu in a race. The race never waits */
 function mpPause(v = true) { document.getElementById('mpq')?.remove(); if (!v) return; const d = document.createElement('div'); d.id = 'mpq'; d.innerHTML = '<div><b>The race goes on!</b><button class="g">CONTINUE</button><button>LEAVE THE RACE</button></div>'; const [a, b] = d.querySelectorAll('button'); a.onclick = () => { snd.play.tap(); mpPause(false); }; b.onclick = () => { snd.play.tap(); home('mp'); }; $('hud').after(d); }
@@ -532,5 +532,5 @@ async function online() { hot(1); const { initOnline, DEF } = await import('./on
 const MIDP = new V3();
 if (/[?&]online/.test(location.search) && !FILM) mpAct('open'); /* the free world is on hold: only with this word */ if (/[?&]freeworld/.test(location.search) && !FILM) { const go = () => (booted && RV.tail ? online().then(() => { try { delete sessionStorage.podAgain; } catch {} }, (e) => { console.error(e.stack); reload1(); }) : setTimeout(go, 150)); go(); }
 if (TRY) window.podTest = { win, G, RV, lv: () => lvl };
-if (TEST) { window.__setLook = setLook; window.__PK = PK; window.MS_ = MS; window.hud = hud; window.spot_ = spot; Object.assign(window, { stumble, slammed, knock, pos, hitMe }); } if (TEST || FILM) Object.assign(window, { MU, mpAct, worldRace, trim,ON_: () => ON, beat, quality: () => ({ free: FREE && { ...FREE }, low: FXP.low, sn: FXP.sn, PR, shLow, map: sun.shadow.mapSize.x, crisp: FXP.crisp.value }), online, HU_: () => HU, takeLast, doRoll,  FO_: () => FO, PO_: () => PO, me3: () => meSpec(), FOES, snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, FXP, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
+if (TEST) { window.__setLook = setLook; window.__PK = PK; window.MS_ = MS; window.hud = hud; window.spot_ = spot; Object.assign(window, { stumble, slammed, knock, pos, hitMe, MU }); } if (TEST || FILM) Object.assign(window, { MU, mpAct, worldRace, trim,ON_: () => ON, beat, quality: () => ({ free: FREE && { ...FREE }, low: FXP.low, sn: FXP.sn, PR, shLow, map: sun.shadow.mapSize.x, crisp: FXP.crisp.value }), online, HU_: () => HU, takeLast, doRoll,  FO_: () => FO, PO_: () => PO, me3: () => meSpec(), FOES, snd, spot, UI, WR: () => WR, GN: () => GN, SK: skin, pod_: () => pod, win, caught, revive, cur: () => cur, MS, FX, FXP, explode, foeFire, attack, spot, NEW, renderer, Z, thumb, turbo, laneW, MID, G, step, LEVELS, play, reset, home, show, useIt, lv: () => lvl, shot: paint, info: () => ({ calls: perf.c, triangles: perf.k }), THREE, again, RV, BE, HU, doRoll, fire, save, scene, cam });
 if (FILM) { const t = setInterval(() => { if ($('load').hidden) { clearInterval(t); import((/[?&]studio/.test(location.search) ? './studio.js?' : './film.js?') + Date.now()); } }, 100); }

@@ -1,6 +1,6 @@
 /* Photo materials for the free world (ambientCG and Poly Haven, CC0): streets, sidewalks, grass, house walls, real rooms behind the shop windows */
 import * as THREE from 'three';
-import { CITY } from './w1.js?v=93';
+import { CITY } from './w1.js?v=94';
 const TL = new THREE.TextureLoader();
 /* everything that must be here before you fly */ export const WAIT = [];
 export const photo = (n, srgb = 1, rep = 1) => { let ok; WAIT.push(new Promise((r) => (ok = r))); const t = TL.load(`a/fw/${n}.webp`, ok, undefined, ok); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };

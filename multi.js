@@ -1,8 +1,8 @@
 /* The multiplayer race on the phone: joins a room, sends where you are, and moves the other pods.
    Without an internet line the same room runs here, with robots only. */
-import { Race, WORLD, SEATS, FAST } from './race.js?v=93';
-import { LEVELS, makeLevel } from './levels.js?v=93';
-import { pack } from './looks.js?v=93';
+import { Race, WORLD, SEATS, FAST } from './race.js?v=94';
+import { LEVELS, makeLevel } from './levels.js?v=94';
+import { pack } from './looks.js?v=94';
 const SERVER = 'wss://racepod-online.racepod.workers.dev/race', NAMES = ['Sky City', 'Crystal Canyon', 'Neon Reactor', 'Frozen Frontier', 'Lava Frontier'];
 /** the 5 levels of a world, one behind the other, as one long road. The last one brings the big end */
 /* the sky of a PRO race: night and storms */
@@ -28,7 +28,7 @@ export function initMulti(X) {
   /* the line broke. In a race: go on with robots until the finish; the places are counted here */
   function lost() { const run = ['load', 'grid', 'run'].includes(N.ph) && N.on; ws = null; if (!run) { gen++; if (N.ph === 'end' || N.ph === 'fin') return; N.ph = 'err'; N.err = 'The line is gone. Please try again.'; draw(); return; }
     close(); N.off = true; toast('LINE LOST. YOU RACE ROBOTS NOW', 2.4); const l = (loc = new Race({ w: N.w, pro: N.pro, pub: true, send: (id, m) => { const g = gen; setTimeout(() => { if (g === gen) got(m); }, 0); } })); l.pl.set(1, { n: N.seats[N.me][0] }); l.nid = 2; l.phase = 'run'; l.t = 1000; l.t0 = 1000 - Math.max(0, G.t); l.first = null; l.ref = G.s - 10;
-    l.seats = N.seats.map(([n], i) => { const r = RV.l.find((q) => q.sid === i), me = i === N.me; return { id: me ? 1 : 0, n, k: N.seats[i][2], bot: !me, s: me ? G.s : r.fin ? WORLD[N.w][0] : r.s, u: 0, y: 1.4, l: 0, v: 40, time: N.times[i] ?? null, safe: 0, hitAt: 0, slow: 0, ph: i * 1.9, at: 1000, ready: true }; }); for (const r of RV.l) r.net = false; if (N.ph !== 'run') begin(0); let last = performance.now(); if (!window.__TEST) timer = setInterval(() => { const t = performance.now(); l.tick(Math.min(0.5, (t - last) / 1000)); last = t; }, 50); }
+    l.seats = N.seats.map(([n], i) => { const r = RV.l.find((q) => q.sid === i), me = i === N.me; return { id: me ? 1 : 0, n, k: N.seats[i][2], bot: !me, s: me ? G.s : r.fin ? WORLD[N.w][0] : r.s, u: 0, y: 1.4, l: 0, v: 40, time: N.times[i] ?? null, safe: 0, hitAt: 0, slow: 0, ph: i * 1.9, at: 1000, ready: true }; }); l.order = l.seats.filter((q) => q.time !== null).sort((a, b) => N.pos[l.seats.indexOf(a)] - N.pos[l.seats.indexOf(b)]); for (const r of RV.l) r.net = false; if (N.ph !== 'run') begin(0); let last = performance.now(); if (!window.__TEST) timer = setInterval(() => { const t = performance.now(); l.tick(Math.min(0.5, (t - last) / 1000)); last = t; }, 50); }
   const seat = (i) => RV.l.find((r) => r.sid === i);
   function got(m) {
     const k = m[0];
@@ -42,12 +42,12 @@ export function initMulti(X) {
     else if (k === 'c') { if (!N.on) return; const C = X.lvl().coins; for (const i of m[2]) { const c = C[i]; if (!c) continue; if (c.mine && m[1] !== N.me) { c.mine = false; G.coins = Math.max(0, G.coins - 1); } c.got = true; } }
     else if (k === 'h') { if (!N.on) return; const a = m[1], b = m[2], r = seat(a), e = seat(b); if (b === N.me) X.hurt(N.seats[a][0], r); else if (e && a !== N.me) X.struck(e); }
     else if (k === 'bot') { const r = seat(m[1]); N.seats[m[1]] && (N.seats[m[1]][1] = 1); if (r) { r.net = false; if (N.ph === 'run') toast(r.n + ' LEFT. A ROBOT FLIES ON', 1.6); } }
-    else if (k === 'fin') { N.times[m[1]] = m[2]; const r = seat(m[1]); if (r) r.fin = true; draw(); }
-    else if (k === 'end') { N.rows = m[1]; if (N.on) { N.ph = 'end'; if (N.times[N.me] !== undefined) X.real(1 + N.rows.findIndex((q) => q[0] === N.me)); } draw(); if (N.on && G.mode === 'run') X.over(); }
+    else if (k === 'fin') { N.times[m[1]] = m[2]; N.pos[m[1]] = m[3] || Object.keys(N.times).length; const r = seat(m[1]); if (r) r.fin = true; if (m[1] === N.me && N.on) X.placed(N.pos[N.me]); draw(); }
+    else if (k === 'end') { N.rows = m[1]; if (N.on) { N.ph = 'end'; if (N.times[N.me] !== undefined) X.placed(1 + N.rows.findIndex((q) => q[0] === N.me)); } draw(); if (N.on && G.mode === 'run') X.over(); }
     else if (k === 'gone') { leave(); X.home('mp'); UI.note('You were away too long. A robot took your place.', 1); }
   }
   function load_(seats, me, w, pro) {
-    N.pro = pro || 0; N.seats = seats; N.me = me; N.w = w; N.rows = []; N.times = {}; N.ph = 'load'; cq = {}; wait.clear(); N.bonus = N.pts = N.paid = 0; N.won = null; N.place = 0; X.loading(true); const g = gen;
+    N.pro = pro || 0; N.seats = seats; N.me = me; N.w = w; N.rows = []; N.times = {}; N.pos = {}; N.ph = 'load'; cq = {}; wait.clear(); N.bonus = N.pts = N.paid = 0; N.won = null; N.place = 0; X.loading(true); const g = gen;
     setTimeout(() => { if (g !== gen) return; N.on = true; /* a robot has his own pod, the players get the pods that are left */ const free = new Set(RV.l), put = (i, r) => { free.delete(r); Object.assign(r, { sid: i, n: seats[i][0], net: !seats[i][1], fin: false, ns: undefined, nv: 0, na: 0 }); X.look(r, seats[i][1] && !N.pro ? '' : seats[i][2] || 'classic'); X.untag(r); }, rest = []; seats.forEach((q, i) => { if (i === me) return; const r = q[1] && RV.l[FOES.findIndex((f) => f.n === q[0])]; if (r && free.has(r)) put(i, r); else rest.push(i); }); for (const i of rest) put(i, [...free][0]); X.build(w, me, N.pro && (save.proPod || 'falcon')).then(() => { if (g !== gen) return; X.loading(false); N.ph = 'grid'; send(['r']); }); }, 60);
   }
   function begin(s) { N.ph = 'run'; count = s; N.last = 9; if (s <= 0) X.go(); }
@@ -55,11 +55,11 @@ export function initMulti(X) {
   function drive(r, dt) { if (r.ns === undefined) { r.v = G.v; return; } r.na += dt; const t = r.ns + r.nv * Math.min(r.na + (loc ? 0 : 0.19), 1.2), d = t - r.s; r.v += (r.nv - r.v) * (1 - Math.exp(-dt / 0.2)); if (Math.abs(d) > 70) r.s = t; else r.s += r.v * dt + d * (1 - Math.exp(-dt / 0.25)); if (r.net) { r.tu = r.nu; r.ty = r.ny; const f = X.forkAt(r.s); r.lane = f && r.nl ? f.lanes[r.nl - 1] || f.lanes[0] : f ? f.lanes[0] : null; } }
   /* every picture, also before the start */
   function tick(dt) { if (loc && window.__TEST) loc.tick(dt); if (N.ph === 'run' && G.mode === 'grid') { count -= dt; const c = Math.ceil(count - 0.4); if (c !== N.last && c > 0 && c < 4) { N.last = c; X.big(String(c)); snd.play.tick(1); } if (count <= 0.02) X.go(); } if (G.mode === 'run' && (sendT += dt) > 0.095) { sendT = 0; const f = G.lane ? X.forkAt(G.s) : null; send(['p', +G.s.toFixed(1), +G.u.toFixed(2), +G.y.toFixed(2), (f ? 1 + f.lanes.indexOf(G.lane) : 0) + (G.sh > 0 ? 4 : 0) + (G.fast ? 8 : 0)]); } if (sendT === 0) for (const s in cq) if (cq[s].length) send(['c', +s, cq[s].splice(0, 24)]); }
-  function finish() { send(['p', +G.s.toFixed(1), 0, 1.4, 0]); send(['f']); N.place = 1 + RV.l.filter((r) => r.fin || r.s > G.s).length; N.bonus = [0, 150, 90, 60, 40, 30, 20][N.place] + G.coins; if (N.ph !== 'end') N.ph = 'fin'; }
+  function finish() { send(['p', +G.s.toFixed(1), 0, 1.4, 0]); const A = RV.l.filter((r) => r.fin || r.s > G.s).map((r) => r.sid), g = gen, me = N.me; if (N.ph !== 'end') N.ph = 'fin'; send(['f', A]); /* the room says my place. No answer: then my own picture counts */ setTimeout(() => { if (g === gen && N.on && N.me === me && N.times[me] === undefined) { N.times[me] = G.t; N.pos[me] = 1 + A.length; X.placed(N.pos[me]); draw(); } }, 1500); }
   /* bonuses: the room says who was first. One phone looks after the robots: the first player who still flies */
   const wait = new Set(), take = (s, i, k) => { send(['g', s, i, k]); if (s !== N.me) return; /* no answer from the room: then it is mine */ wait.add(i); const g = gen; setTimeout(() => { if (g === gen && N.on && wait.delete(i)) X.take(X.lvl().items[i], k); }, 1200); }, coin = (s, i) => (cq[s] ||= []).push(i), master = () => N.seats.findIndex((q, i) => !q[1] && N.times[i] === undefined) === N.me;
   function leave() { close(); N.on = false; N.ph = ''; RV.l.forEach((r, i) => { r.n = FOES[i].n; r.net = r.fin = false; r.sid = undefined; X.look(r, ''); X.untag(r); }); }
   /* the finish list: who is there, and who still flies */
-  function table() { if (N.rows.length) return N.rows.map(([i, n, b, t]) => ({ n, b, t, me: i === N.me })); return N.seats.map(([n, b], i) => ({ n, b, t: N.times[i] ?? null, me: i === N.me, s: i === N.me ? 1e6 : seat(i)?.s || 0 })).sort((a, b) => (a.t ?? 1e5) - (b.t ?? 1e5) || b.s - a.s); }
+  function table() { if (N.rows.length) return N.rows.map(([i, n, b, t]) => ({ n, b, t, me: i === N.me })); return N.seats.map(([n, b], i) => ({ n, b, t: N.times[i] ?? null, p: N.times[i] === undefined ? 99 : N.pos[i], me: i === N.me, s: i === N.me ? 1e6 : seat(i)?.s || 0 })).sort((a, b) => a.p - b.p || b.s - a.s); }
   return { shot: (a, b) => send(['m', a, b]), hitBy: (a, b) => send(['h', b, a]), big: X.big, take, coin, master, N, join, leave, tick, drive, finish, send, table, hit: (r) => send(['h', r.sid]), start: () => send(['go']), again: () => { if (N.pub || !ws) return join('pub', N.w, N.pro); N.on = false; N.ph = 'wait'; send(['k', mine()]); X.show('mroom'); }, relook: () => send(['k', mine()]), link: () => location.origin + location.pathname + '?race=' + N.code, world: () => NAMES[N.w], test: { got, lost, loc: () => loc, ws: () => ws } };
 }
