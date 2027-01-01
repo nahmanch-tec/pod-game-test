@@ -7,7 +7,7 @@ export default {
     const u = new URL(req.url); if (req.headers.get('Upgrade') !== 'websocket') return new Response('RacePod online is running.');
     const o = req.headers.get('Origin') || ''; if (env.ORIGINS && !env.ORIGINS.split(',').includes(o)) return new Response('no', { status: 403 });
     /* the multiplayer race: ?w=0..4 finds a public race, &new=1 opens a private room, ?room=CODE joins a friend */
-    if (u.pathname === '/race') { const w = Math.min(4, Math.max(0, u.searchParams.get('w') | 0)); let c = (u.searchParams.get('room') || '').toUpperCase(), k = 'code'; if (!CODE.test(c)) { k = u.searchParams.get('new') ? 'new' : 'pub'; c = k === 'new' ? mk() : await (await env.RACELOBBY.get(env.RACELOBBY.idFromName('main')).fetch('https://l/find?w=' + w)).text(); } u.searchParams.set('room', c); u.searchParams.set('k', k); u.searchParams.set('w', w); return env.RACE.get(env.RACE.idFromName((k === 'pub' ? 'P-' : 'F-') + c)).fetch(new Request(u, req)); }
+    if (u.pathname === '/race') { const pro = u.searchParams.get('pro') ? 1 : 0, w = Math.min(4, Math.max(0, u.searchParams.get('w') | 0)); let c = (u.searchParams.get('room') || '').toUpperCase(), k = 'code'; if (!CODE.test(c)) { k = u.searchParams.get('new') ? 'new' : 'pub'; c = k === 'new' ? mk() : await (await env.RACELOBBY.get(env.RACELOBBY.idFromName('main')).fetch('https://l/find?w=' + (w + 10 * pro))).text(); } u.searchParams.set('room', c); u.searchParams.set('k', k); u.searchParams.set('w', w); return env.RACE.get(env.RACE.idFromName((k === 'pub' ? 'P-' : 'F-') + c)).fetch(new Request(u, req)); }
     let code = (u.searchParams.get('room') || '').toUpperCase();
     if (!CODE.test(code)) { const l = await env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://l/find'); code = await l.text(); }
     u.searchParams.set('room', code); return env.ROOM.get(env.ROOM.idFromName(code)).fetch(new Request(u, req));
@@ -41,11 +41,11 @@ export class RaceLobby {
 }
 export class RaceDO {
   constructor(state, env) { this.env = env; this.ws = new Map(); this.race = null; this.timer = null; }
-  tell() { const r = this.race; if (!this.pub) return; const n = r && r.open() ? this.ws.size : 0; this.env.RACELOBBY.get(this.env.RACELOBBY.idFromName('main')).fetch(`https://l/set?c=${this.code}&w=${this.w}&n=${n}`).catch(() => {}); }
+  tell() { const r = this.race; if (!this.pub) return; const n = r && r.open() ? this.ws.size : 0; this.env.RACELOBBY.get(this.env.RACELOBBY.idFromName('main')).fetch(`https://l/set?c=${this.code}&w=${this.w + 10 * this.pro}&n=${n}`).catch(() => {}); }
   async fetch(req) {
     const u = new URL(req.url), g = (k) => u.searchParams.get(k), [a, s] = Object.values(new WebSocketPair()), res = new Response(null, { status: 101, webSocket: a }); s.accept(); const k = g('k');
     if (k === 'code' && !this.race) { s.close(4004, 'no room'); return res; }
-    if (!this.race) { this.code = g('room'); this.w = +g('w'); this.pub = k === 'pub'; this.race = new Race({ w: this.w, pub: this.pub, code: this.code, changed: () => this.tell(), send: (id, m) => { try { this.ws.get(id)?.send(JSON.stringify(m)); } catch {} } }); }
+    if (!this.race) { this.code = g('room'); this.w = +g('w'); this.pro = g('pro') ? 1 : 0; this.pub = k === 'pub'; this.race = new Race({ w: this.w, pro: this.pro, pub: this.pub, code: this.code, changed: () => this.tell(), send: (id, m) => { try { this.ws.get(id)?.send(JSON.stringify(m)); } catch {} } }); }
     const r = this.race; let id = r.nid; this.ws.set(id, s); if (!r.join(g('n'), g('look'))) { this.ws.delete(id); s.close(4001, 'full'); return res; }
     const out = () => { if (!this.ws.delete(id)) return; r.leave(id); if (!this.ws.size) { clearInterval(this.timer); this.timer = null; this.race = null; this.tell(); } };
     let n = 0, t0 = Date.now(); s.addEventListener('message', (e) => { if (typeof e.data !== 'string' || e.data.length > 300) return; const t = Date.now(); if (t - t0 > 1000) { t0 = t; n = 0; } if (++n > 40) return; try { r.msg(id, JSON.parse(e.data)); } catch {} });
