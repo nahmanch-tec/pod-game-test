@@ -48,7 +48,7 @@ Object.assign(NEW, { rib1: RIB(1, 'CRASH'), rib2: RIB(2, 'CRYSTAL RIBS'), rib3: 
 export const initFresh = (e) => { E = e; };
 /** put them in the level, in the place of some old dangers. Odd levels get the slalom, even levels the beam, the last level of a world both */
 export function freshen(L) {
-  const d = L.def, w = d.world || 1, n = d.endless ? 5 : +String(d.id).split('.')[1] || 1, R = rng(d.seed + 77), OKR = ['deck', 'glass', 'hall'], out = []; let turn = 0, next = d.learn ? 560 : 300;
+  const d = L.def, w = d.world || 1, n = d.endless || d.multi ? 5 : +String(d.id).split('.')[1] || 1, R = rng(d.seed + 77), OKR = ['deck', 'glass', 'hall'], out = []; let turn = 0, next = d.learn ? 560 : 300;
   const kinds = n === 5 ? ['rib', 'tip'] : n % 2 ? ['rib'] : ['tip'], room = (s) => L.rooms.find((r) => s < r.s1), special = L.obs.filter((o) => NEW[o.k] && !NEW[o.k].shapes || ['tower', 'giant', 'fin', 'split'].includes(o.k) || (NEW[o.k]?.th || 0) > 3);
   for (const o of L.obs) { if (o.L || o.s < next || o.s > L.len - 430 || special.includes(o)) continue; const k = kinds[turn % kinds.length], len = k === 'rib' ? 55 : 42, a = o.s - 6, b = o.s + len + 6, r = room(o.s); if (!r || !OKR.includes(r.t) || b > r.s1 - 8 || a < r.s0 + 4) continue;
     if (special.some((q) => q.s > a - 40 && q.s < b + 40) || L.forks.some((f) => b > f.s0 - 20 && a < f.s1 + 20) || L.warps.some((f) => b > f.s0 - 20 && a < f.s1 + 20) || L.rings.some((q) => !q.L && q.s > a - 10 && q.s < b + 10)) continue;

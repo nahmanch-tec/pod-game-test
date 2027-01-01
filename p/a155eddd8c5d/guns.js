@@ -6,7 +6,7 @@ export const KITS = [{ k: 'storm', n: 'Twin Storm', d: 'Special: 8 missiles toge
 export const BOOSTS = [{ k: 'fire', n: 'Fire Jet', d: 'One clean flame' }, { k: 'rings', n: 'Sonic Rings', d: 'In turbo, pushes pods away', coins: 12000 }, { k: 'bolt', n: 'Lightning', d: 'In turbo, slows pods behind', gems: 400 }, { k: 'mega', n: 'Mega Smoke', d: 'In turbo, missiles miss you', gems: 800 }];
 /** better guns: fewer bullets for one pod, and the special move comes sooner */
 export const UP = [0, 1500, 3000, 6000, 12000], hitsFor = (l) => [16, 14, 12, 10, 8][l - 1] || 16, waitFor = (l) => [30, 27, 24, 21, 18][l - 1] || 30;
-const SIZE = 1, FLAME = { classic: '#ff5a14', fire: '#ff6a04', shadow: '#ff1408', neon: '#ff2fa0', elite: '#ffb01a', crystal: '#22e8ff' };
+const SIZE = 1, FLAME = { classic: '#ff5a14', fire: '#ff6a04', shadow: '#ff1408', neon: '#ff2fa0', elite: '#ffb01a', crystal: '#22e8ff', ice: '#3fb4ff', rose: '#ff5fa0', toxic: '#8dff1a', galaxy: '#c04aff' };
 
 export function initGuns(X) {
   const { scene, cam, M, pod, save, keep, G, RV, spot, heading, puff, explode, knock, burst, boomAt, snd, buzz, toast, pop, hud, MS, shatter, NEW, stunt, pos, clearRoad } = X;
@@ -40,7 +40,7 @@ export function initGuns(X) {
   /* a ring on the pod you are going to hit */
   const aimR = new THREE.Group(), aimM = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthTest: false, depthWrite: false }); for (let i = 0; i < 4; i++) { const a = new THREE.Mesh(new THREE.RingGeometry(1.32, 1.46, 14, 1, i * Math.PI / 2 + 0.28, Math.PI / 2 - 0.56), aimM); aimR.add(a); } aimR.children.forEach((o) => { o.renderOrder = 9; o.frustumCulled = false; }); aimR.visible = false; scene.add(aimR);
   const muz = new V3(), dirV = new V3(), tmp = new V3(), tip = (s, out) => { const p = kit?.piv.find((q) => (q[0] > 0) === s > 0) || [s * 1.1, -0.1, 0.3]; out.set(p[0], p[1], p[2] + 0.55).multiplyScalar(SIZE); return pod.body.localToWorld(out); };
-  const lane = (r) => (r.lane || null) === (G.lane || null), lv = () => save.kitLv?.[save.kit] || 1, ammo = () => (G.bul || 0) + (save.bag.bullet || 0);
+  const lane = (r) => (r.lane || null) === (G.lane || null), /* in multiplayer everybody has the same power: what you bought is only a look */ lv = () => (G.mp ? 3 : save.kitLv?.[save.kit] || 1), ammo = () => (G.bul || 0) + (G.mp ? 0 : save.bag.bullet || 0);
   const wall = () => { let b = null; for (const o of X.lvl().obs) { if (o.gone || o.done || (o.L || null) !== (G.lane || null) || o.s < G.s + 3 || o.s > G.s + 48 || o.k === 'tower' || NEW[o.k]?.solid || (NEW[o.k] && !NEW[o.k].shapes)) continue; if (!b || o.s < b.s) b = o; } return b; };
   /** r is a pod, w is a wall, nothing means straight ahead */
   /* where the road goes: every bullet flies this way, from the left gun and from the right gun, side by side */
@@ -55,7 +55,7 @@ export function initGuns(X) {
   } let anyB = false;
   function shoot(r, w, free) {
     aheadOf(); for (let two = 0; two < 2; two++) { side = -side; tip(side, muz); const L = X.lvl(), d = r ? Math.max(1, far(r) - 1.2) : w ? Math.max(1, w.s - G.s - 1) : 62, sp = 165; dirV.copy(dirF); const end = muz.clone().addScaledVector(dirV, d), q = TR[trI++ % TN]; q.side = side; q.d = 0; q.t = Math.min(0.5, d / (sp - (r ? r.v : 0) * 0.9)); q.o.scale.set(1, 1, Math.min(7, d * 0.5));
-    if (!two && !free) { if (G.bul > 0) G.bul--; else { save.bag.bullet--; if (!(save.bag.bullet % 10)) keep(); } } heatG = Math.min(1, heatG + 0.25); kick = 1; if (!two) { snd.play.gun(); if (trI % 4 < 2) buzz(12); } G.shake = Math.max(G.shake || 0, 0.13);
+    if (!two && !free) { if (G.bul > 0) G.bul--; else if (!G.mp) { save.bag.bullet--; if (!(save.bag.bullet % 10)) keep(); } } heatG = Math.min(1, heatG + 0.25); kick = 1; if (!two) { snd.play.gun(); if (trI % 4 < 2) buzz(12); } G.shake = Math.max(G.shake || 0, 0.13);
     const f = FL[side > 0 ? 1 : 0], h = heading(L.path, G.lane, G.s), fx = Math.sin(h), fz = Math.cos(h); f.t = 0.045; f.g.position.copy(pod.body.worldToLocal(tmp.copy(muz))); f.a.rotation.z = Math.random() * 6; f.g.scale.set(0.8 + Math.random() * 0.5, 0.8 + Math.random() * 0.5, 0.9 + Math.random() * 0.8);
     puff(muz, tmp.set(fx * G.v * 0.86, 1.2, fz * G.v * 0.86), 0.35, 0.18, 0.75, [0.85, 0.83, 0.82], [0.7, 0.7, 0.72], 0.3, 0, 0.6, 1);
     const c = SL[shI++ % SN]; c.t = 0.8; c.o.position.copy(muz).addScaledVector(dirV, -0.75); c.v.set(fx * G.v * 0.93 - fz * side * -1 * (2.2 + Math.random() * 1.6), 3.2 + Math.random() * 1.8, fz * G.v * 0.93 - fx * side * (2.2 + Math.random() * 1.6)); c.w.set(rnd(24), rnd(24), rnd(24));
@@ -69,7 +69,7 @@ export function initGuns(X) {
   const SP = { k: '', t: 0, n: 0, w: 0 }; let sum = 0;
   const ready = () => G.mode === 'run' && kit && G.sp >= 1 && !SP.k && !G.warp && G.intro <= 0;
   function special() {
-    if (!ready()) { if (G.mode === 'run') snd.play.no(); return false; } G.sp = 0; const K = KITS.find((q) => q.k === kit.k); SP.k = kit.k; SP.t = SP.w = SP.n = SP.t0 = 0; SP.b0 = undefined; G.atk = null; buzz([30, 20, 60]); toast(K.go + '!', 1.3);
+    if (!ready()) { if (G.mode === 'run') snd.play.no(); return false; } G.sp = 0; const K = KITS.find((q) => q.k === (G.mp ? 'storm' : kit.k)); SP.k = K.k; SP.t = SP.w = SP.n = SP.t0 = 0; SP.b0 = undefined; G.atk = null; buzz([30, 20, 60]); toast(K.go + '!', 1.3);
     if (kit.k === 'storm') G.slowmo = 0.9; if (kit.k === 'dragon') snd.play.roar(); if (kit.k === 'bass') snd.play.lock(); if (kit.k === 'wing') { snd.play.boost(); G.inv = Math.max(G.inv, 4.3); } hud(true); return true;
   }
   const near = (a, b, w) => RV.l.filter((r) => !r.out && r.ko <= 0 && lane(r) && r.s - G.s > a && r.s - G.s < b && Math.abs(r.u - G.u) < w);
@@ -103,13 +103,13 @@ export function initGuns(X) {
     const st = save.boost || 'fire', live = G.mode !== 'lost' && G.mode !== 'menu', pw = live ? (fast ? 1 : clamp(0.3 + (G.v - 26) / 60, 0.2, 0.55)) : 0; engines(st === 'mega' ? 3 : st === 'rings' ? 2 : 1); flM.uniforms.t.value = sum; flM.uniforms.k.value = 0.35 + 0.65 * pw; for (const j of jets) { j.f.visible = pw > 0; j.f.scale.set(1, 1, (lerp(1.6, 7.5, pw) * (0.86 + 0.2 * Math.random()) * 0.2) / j.r); }
     if (live && dt > 0) { pod.body.localToWorld(muz.set(0, -0.12, -1.05)); const n = fast ? (st === 'mega' ? 3 : 2) : Math.random() < 0.55 ? 1 : 0, bv = G.v - (fast ? 11 : 7), c = arr(col, 1), c2 = arr(col).map((v) => v * 0.55 + 0.42); for (let i = 0; i < n; i++) puff(tmp.set(muz.x + rnd(0.25), muz.y + rnd(0.12), muz.z + rnd(0.25)).clone(), dirV.set(fx * bv + rnd(1.6), -0.6 + rnd(0.5), fz * bv + rnd(1.6)), fast ? 0.24 : 0.26, 0.4, (st === 'mega' ? 1.25 : 0.85) * (fast ? 1 : 0.8), c, c2, fast ? 0.13 : 0.2, 0, 1.6, 0.4); if (fast) puff(muz, dirV.set(fx * (bv - 6) + rnd(1), rnd(1), fz * (bv - 6) + rnd(1)), 0.2, 0.7, 0.2, arr(hot).map((v, i) => v * 0.35 + arr(col)[i] * 0.65), arr(col), 0.7, 1);
       if (st === 'rings' && fast && (X.rt = (X.rt || 0) - dt) < 0) { X.rt = 0.13; ring(pod.body.localToWorld(tmp.set(0, -0.05, -1.3)), h, 0.45, 0.95, 0.34, fx * (G.v - 16), fz * (G.v - 16), vivid); }
-      if (st === 'rings' && fast) for (const r of near(-6, 6, 4)) { const q = Math.sign(r.u - G.u) || 1; r.vu += q * 70 * dt; r.tu = r.u + q * 2; }
-      if (st === 'bolt' && fast && (hurtT -= dt) < 0) { hurtT = 0.4; for (const r of near(-18, -0.5, 9)) { r.hurt = 1; burst(r.p, 6, '#bfefff', 6); } } if (st === 'mega' && fast) { for (const m of MS) if (m.on && m.foe) { m.on = false; stunt('MISSILE LOST YOU', 60, 0.1); } if (G.atk?.k === 'shot') G.atk = null; } }
+      if (st === 'rings' && fast && !G.mp) for (const r of near(-6, 6, 4)) { const q = Math.sign(r.u - G.u) || 1; r.vu += q * 70 * dt; r.tu = r.u + q * 2; }
+      if (st === 'bolt' && fast && !G.mp && (hurtT -= dt) < 0) { hurtT = 0.4; for (const r of near(-18, -0.5, 9)) { r.hurt = 1; burst(r.p, 6, '#bfefff', 6); } } if (st === 'mega' && fast && !G.mp) { for (const m of MS) if (m.on && m.foe) { m.on = false; stunt('MISSILE LOST YOU', 60, 0.1); } if (G.atk?.k === 'shot') G.atk = null; } }
     bo.visible = st === 'bolt' && pw > 0; if (bo.visible && (boT -= dt) < 0) { boT = 0.045; const P = bo.geometry.attributes.position, C = bo.geometry.attributes.color; let i = 0; for (let b = 0; b < BN * 3; b++) { let a = Math.random() * 6.3, x = 0, y = -0.04, z = -0.95; const L = (fast ? 2.5 : 1.2) / BP, w = Math.random() < 0.4; for (let j = 0; j < BP; j++) { a += rnd(0.45); const r = (0.12 + (fast ? 0.95 : 0.5) * ((j + 1) / BP)) * (0.6 + 0.5 * Math.random()), nx = Math.cos(a) * r, ny = Math.sin(a) * r * 0.8 - 0.04, nz = z - L; for (const [u, v, q] of [[x, y, z], [nx, ny, nz]]) { P.setXYZ(i, u, v, q); const f = 1.5 * (1 - (j / BP) ** 2); w ? C.setXYZ(i, f, f, f) : C.setXYZ(i, vivid.r * f, vivid.g * f, vivid.b * f); i++; } x = nx; y = ny; z = nz; } } P.needsUpdate = C.needsUpdate = true; }
     for (const q of RG) if (q.t > 0) { q.t -= dt; const k = 1 - Math.max(0, q.t) / q.T; q.o.position.x += q.vx * dt; q.o.position.z += q.vz * dt; q.o.scale.setScalar(lerp(q.r0, q.r1, 1 - (1 - k) ** 2)); q.o.material.opacity = 0.9 * (1 - k); if (q.t <= 0) q.o.visible = false; }
   }
   function paint(line) { mat.acc.color.set(line); mat.glow.color.set(line).multiplyScalar(1.6); col.set(FLAME[save.pod] || line); hot.copy(col).lerp(new THREE.Color('#fff'), 0.35).multiplyScalar(1.5); core.color.copy(col).lerp(new THREE.Color('#fff'), 0.6).multiplyScalar(1.5); flM.uniforms.c.value.copy(col).convertLinearToSRGB(); vivid.copy(col).multiplyScalar(1.25); }
-  function reset(n) { trig = false; aimR.visible = false; SP.k = ''; G.fly = 0; Object.assign(G, { sp: 0.35, bul: save.kit ? 60 : 0, koN: 0 }); for (const q of TR) q.t = 0; for (const r of RV.l) r.shot = 0; for (const q of RG) { q.t = 0; q.o.visible = false; } heatG = 0; }
+  function reset(n) { trig = false; aimR.visible = false; SP.k = ''; G.fly = 0; Object.assign(G, { sp: 0.35, bul: G.mp ? 120 : save.kit ? 60 : 0, koN: 0 }); for (const q of TR) q.t = 0; for (const r of RV.l) r.shot = 0; for (const q of RG) { q.t = 0; q.o.visible = false; } heatG = 0; }
   equip();
   return { mat, load, equip, tick, late, noseYaw, paint, reset, special, ready, orbit, ammo, trigger: (v) => { trig = !!v; }, firing: () => trig, kit: () => kit, SP };
 }
