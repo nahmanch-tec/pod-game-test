@@ -16,7 +16,7 @@ export const clean = (n) => { const c = String(n || '').replace(/[^\p{L}\p{N} _-
 const look = (t) => (/^[a-z]{1,10}(\.[a-z]{1,10}){5}$/.test(t || '') ? t : '');
 export class Race {
   /* send(id, message). pub: open for everybody. changed(): somebody came or left, or the race began */
-  constructor({ send, w = 0, pro = 0, pub = true, code = '', wait = 12, changed = () => {} }) { Object.assign(this, { send, w: clamp(w | 0, 0, 4), pro: pro ? 1 : 0, pub, code, wait, changed, pl: new Map(), nid: 1, t: 0, phase: 'wait', left: null, seats: [], acc: 0, host: 0 }); }
+  constructor({ send, w = 0, pro = 0, pub = true, code = '', wait = 12, changed = () => {} }) { Object.assign(this, { send, w: clamp(w | 0, 0, 4), pro: pro ? 1 : 0, pub, code, wait, changed, pl: new Map(), nid: 1, t: 0, phase: 'wait', left: null, seats: [], order: [], acc: 0, host: 0 }); }
   open() { return this.phase === 'wait' && this.pl.size < SEATS; }
   all(m) { for (const id of this.pl.keys()) this.send(id, m); }
   room() { this.all(['room', [...this.pl].map(([id, p]) => [id, p.n, p.k]), this.host, this.left === null ? null : Math.max(0, Math.ceil(this.left)), this.phase]); this.changed(); }
@@ -26,7 +26,7 @@ export class Race {
   /* a player who is gone: a robot flies on, so the race stays full */
   robot(s) { if (s.bot) return; s.bot = true; s.id = 0; s.off = s.s - this.ref; if (this.phase === 'load' || this.phase === 'run') this.all(['bot', this.seats.indexOf(s)]); }
   start() { if (this.phase !== 'wait' || !this.pl.size) return; const l = [...this.pl].map(([id, p]) => ({ id, n: p.n, k: p.k, bot: false })); for (let i = l.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [l[i], l[j]] = [l[j], l[i]]; } const used = l.map((q) => q.n.toUpperCase()); for (const n of ROBOTS) if (l.length < SEATS && !used.includes(n)) l.push({ id: 0, n, bot: true }); while (l.length < SEATS) l.push({ id: 0, n: 'BOT ' + l.length, bot: true });
-    if (this.pro) l.forEach((q, i) => { if (q.bot) q.k = KIND[i % 3] + '.' + BOTK[Math.max(0, ROBOTS.indexOf(q.n))]; else if (!KIND.includes(power(q))) q.k = 'falcon.classic.hoodie.m.storm.light'; }); this.seats = l.map((q, i) => ({ ...q, s: GRID(i), u: 0, y: 1.4, l: 0, v: 28, time: null, safe: 0, hitAt: 0, slow: 0, off: 0, ph: i * 1.9, ready: false, at: this.t })); this.ref = 24; this.got = new Map(); this.phase = 'load'; this.left = null; this.t0 = this.t; this.first = null; this.changed(); this.seats.forEach((q, i) => { if (!q.bot) this.send(q.id, ['load', this.seats.map((e) => [e.n, e.bot ? 1 : 0, e.k || '']), i, this.w, this.pro]); }); }
+    if (this.pro) l.forEach((q, i) => { if (q.bot) q.k = KIND[i % 3] + '.' + BOTK[Math.max(0, ROBOTS.indexOf(q.n))]; else if (!KIND.includes(power(q))) q.k = 'falcon.classic.hoodie.m.storm.light'; }); this.seats = l.map((q, i) => ({ ...q, s: GRID(i), u: 0, y: 1.4, l: 0, v: 28, time: null, safe: 0, hitAt: 0, slow: 0, off: 0, ph: i * 1.9, ready: false, at: this.t })); this.ref = 24; this.order = []; this.got = new Map(); this.phase = 'load'; this.left = null; this.t0 = this.t; this.first = null; this.changed(); this.seats.forEach((q, i) => { if (!q.bot) this.send(q.id, ['load', this.seats.map((e) => [e.n, e.bot ? 1 : 0, e.k || '']), i, this.w, this.pro]); }); }
   go() { this.phase = 'run'; this.t0 = this.t + 3.5; for (const q of this.seats) q.at = this.t + 3.5; this.all(['go', 3.5]); }
   msg(id, m) {
     if (!Array.isArray(m) || !this.pl.has(id)) return; if (m[0] === 'go') { if (!this.pub && id === this.host) this.start(); return; } if (m[0] === 'k') { const p = this.pl.get(id), k = look(m[1]); if (p.k !== k) { p.k = k; this.room(); } return; } const i = this.seats.findIndex((q) => q.id === id), q = this.seats[i]; if (!q) return; q.at = Math.max(q.at, this.t);
@@ -37,13 +37,18 @@ export class Race {
     else if (m[0] === 'g' || m[0] === 'c') { const k = m[1] | 0, e = this.seats[k]; if (!e || (e !== q && !(e.bot && this.seats.find((p) => !p.bot && p.time === null) === q))) return; this.got ||= new Map(); const has = (c) => this.t - (this.got.get(c) ?? -9) < 4.4; /* it is back after 5 seconds */
       if (m[0] === 'c') { if (!Array.isArray(m[2])) return; const n = [...new Set(m[2].slice(0, 24))].filter((c) => Number.isInteger(c) && c >= 0 && c < 6000 && !has(c)); for (const c of n) this.got.set(c, this.t); if (n.length) this.all(['c', k, n]); return; }
       const i = m[2], w = String(m[3]); if (!Number.isInteger(i) || i < -1 || i > 999 || !GIFTS.has(w) || (i < 0 && !e.bot)) return; if (i >= 0) { if (has('i' + i)) return; this.got.set('i' + i, this.t); } if (e.bot) { if (w === 'energy') e.tb = this.t + (this.pro && power(e) === 'falcon' ? 5.2 : 2.6); if (w === 'shield') e.sh = Math.min(2, (e.sh || 0) + 1); } this.all(['g', k, i, w]); }
-    else if (m[0] === 'f') { if (q.s > len - 160) this.finish(q); }
+    else if (m[0] === 'f') { if (q.s > len - 160) this.finish(q, Array.isArray(m[1]) ? m[1].slice(0, SEATS) : null); }
     /* a missile: everybody sees it */ else if (m[0] === 'm') { const a = this.seats[m[1] | 0], e = this.seats[m[2] | 0]; if (!a || !e || a === e || (a !== q && !(a.bot && this.boss() === q)) || this.t < (a.mt || 0)) return; a.mt = this.t + 0.2; this.all(['m', m[1] | 0, m[2] | 0]); }
     else if (m[0] === 'h') { const e = this.seats[m[1] | 0]; let q = this.seats[i], i_ = i; /* a robot hit another robot */ if (m[2] !== undefined) { const b = this.seats[m[2] | 0]; if (!b?.bot || !e?.bot || this.boss() !== q) return; q = b; i_ = m[2] | 0; } if (!e || e === q || e.time !== null || this.t < q.hitAt || this.t < e.safe || Math.abs(e.s - q.s) > 170 || (this.pro && power(e) === 'titan')) return; q.hitAt = this.t + 0.6; e.safe = this.t + 4; if (e.bot) { if (e.sh > 0) e.sh--; else e.slow = this.t + 1.5; } this.all(['h', i_, this.seats.indexOf(e)]); }
   }
   /* the first player who still flies */ boss() { return this.seats.find((p) => !p.bot && p.time === null); }
-  finish(q) { q.time = r2(this.t - this.t0); this.first ??= this.t; this.all(['fin', this.seats.indexOf(q), q.time]); }
-  rows() { return this.seats.map((q, i) => [i, q.n, q.bot ? 1 : 0, q.time, q.s]).sort((a, b) => (a[3] ?? 1e6) - (b[3] ?? 1e6) || b[4] - a[4]).map((q) => q.slice(0, 4)); }
+  /* one judge for the places: the room. order = who came in, one after the other. ahead: the seats that the player saw in front of him on the line. Robots follow his picture, so what he sees is what the table says */
+  finish(q, ahead) { if (q.time !== null) return; const O = this.order, T = r2(this.t - this.t0), at = (e) => this.seats.indexOf(e), late = [];
+    if (ahead) { for (const e of this.seats.filter((e) => e.bot && e.time === null && ahead.includes(at(e)) && e.s > WORLD[this.w][0] - 90).sort((a, b) => b.s - a.s)) this.finish(e);
+      /* robots that came in a moment ago, but were behind him on his phone. Never a robot in front of another player: his place is already told */ for (let i = O.length - 1; i >= 0 && O[i].bot && T - O[i].time < 0.8; i--) if (!ahead.includes(at(O[i]))) late.unshift(O.splice(i, 1)[0]); }
+    q.time = T; this.first ??= this.t; O.push(q); this.tell(q); for (const e of late) { e.time = T; O.push(e); this.tell(e); } }
+  tell(q) { this.all(['fin', this.seats.indexOf(q), q.time, this.order.indexOf(q) + 1]); }
+  rows() { const pos = (r) => { const p = this.order.indexOf(this.seats[r[0]]); return p < 0 ? 99 : p; }; return this.seats.map((q, i) => [i, q.n, q.bot ? 1 : 0, q.time, q.s]).sort((a, b) => pos(a) - pos(b) || b[4] - a[4]).map((q) => q.slice(0, 4)); }
   end() { this.all(['end', this.rows()]); this.phase = this.pub ? 'end' : 'wait'; this.seats = []; this.room(); }
   tick(dt) {
     this.t += dt; if (this.phase === 'wait') { if (this.left !== null) { const o = Math.ceil(this.left); this.left -= dt; if (this.left <= 0) return this.start(); if (Math.ceil(this.left) !== o) this.room(); } return; }
