@@ -1,7 +1,8 @@
 /* The multiplayer race on the phone: joins a room, sends where you are, and moves the other pods.
    Without an internet line the same room runs here, with robots only. */
-import { Race, WORLD, SEATS } from './race.js?v=91';
-import { LEVELS, makeLevel } from './levels.js?v=91';
+import { Race, WORLD, SEATS } from './race.js?v=92';
+import { LEVELS, makeLevel } from './levels.js?v=92';
+import { pack } from './looks.js?v=92';
 const SERVER = 'wss://racepod-online.racepod.workers.dev/race', NAMES = ['Sky City', 'Crystal Canyon', 'Neon Reactor', 'Frozen Frontier', 'Lava Frontier'];
 /** the 5 levels of a world, one behind the other, as one long road. The last one brings the big end */
 export function worldRace(w) {
@@ -13,10 +14,10 @@ export function initMulti(X) {
   const send = (m) => { if (loc) loc.msg(1, m); else if (ws?.readyState === 1) ws.send(JSON.stringify(m)); }, page = () => UI.cur, draw = () => { if (['mroom', 'mend'].includes(page())) UI.render(); };
   function close() { gen++; clearInterval(timer); timer = 0; loc = null; if (ws) { const w = ws; ws = null; try { w.close(); } catch {} } }
   /* the room on this phone: only robots */
-  function alone(w) { close(); N.off = true; const l = (loc = new Race({ w, pub: true, wait: 4, send: (id, m) => { const g = gen; setTimeout(() => { if (g === gen) got(m); }, 0); } })); let last = performance.now(); l.join(save.name); if (!window.__TEST) timer = setInterval(() => { const t = performance.now(); l.tick(Math.min(0.5, (t - last) / 1000)); last = t; }, 50); }
+  function alone(w) { close(); N.off = true; const l = (loc = new Race({ w, pub: true, wait: 4, send: (id, m) => { const g = gen; setTimeout(() => { if (g === gen) got(m); }, 0); } })); let last = performance.now(); l.join(save.name, pack(save)); if (!window.__TEST) timer = setInterval(() => { const t = performance.now(); l.tick(Math.min(0.5, (t - last) / 1000)); last = t; }, 50); }
   /* how: 'pub' (race now), 'new' (private room), or the code of a friend */
   function join(how, w = N.w) {
-    close(); Object.assign(N, { w, ph: 'join', off: false, list: [], left: null, code: '', pub: how === 'pub', how, err: '', host: 0, id: 0 }); X.show('mroom'); const base = window.__RACE || SERVER, u = `${base}?w=${w}&n=${encodeURIComponent(save.name || 'Player')}` + (how === 'pub' ? '' : how === 'new' ? '&new=1' : '&room=' + how), g = gen; let ok = false; let s;
+    close(); Object.assign(N, { w, ph: 'join', off: false, list: [], left: null, code: '', pub: how === 'pub', how, err: '', host: 0, id: 0 }); X.show('mroom'); const base = window.__RACE || SERVER, u = `${base}?w=${w}&n=${encodeURIComponent(save.name || 'Player')}&look=${pack(save)}` + (how === 'pub' ? '' : how === 'new' ? '&new=1' : '&room=' + how), g = gen; let ok = false; let s;
     const bad = (c) => { if (g !== gen) return; if (ok) return lost(); if (c === 4001 && how === 'pub' && tries++ < 3) return join(how, w); ws = null; if (how === 'pub') return alone(w); close(); N.ph = 'err'; N.err = c === 4004 ? 'This room is closed. Ask your friend for a new code.' : c === 4001 ? 'This room is full.' : 'No internet line. Please try again.'; draw(); };
     if (navigator.onLine === false && !window.__RACE) return bad(0); try { s = ws = new WebSocket(u); } catch { return bad(0); } const wait = setTimeout(() => { if (!ok && g === gen) { try { s.close(); } catch {} bad(0); } }, 7000);
     s.onmessage = (e) => { if (g !== gen) return; let m; try { m = JSON.parse(e.data); } catch { return; } if (!ok) { ok = true; tries = 0; clearTimeout(wait); } got(m); }; s.onclose = (e) => { clearTimeout(wait); bad(e.code); }; s.onerror = () => {};
@@ -32,29 +33,30 @@ export function initMulti(X) {
     else if (k === 'room') { const n = N.list.length; [, N.list, N.host, N.left] = m; N.busy = m[4] !== 'wait'; if (N.ph === 'wait' && N.list.length > n && n) snd.play.tap(); draw(); }
     else if (k === 'load') load_(m[1], m[2], m[3]);
     else if (k === 'go') begin(m[1]);
-    else if (k === 't') { if (!N.on) return; for (const [i, s, u, y, l] of m[1]) { const r = seat(i); if (!r) continue; const d = Math.max(0.05, r.na || 0.1); r.nv = r.ns === undefined ? 40 : r.nv + (Math.min(95, Math.max(0, (s - r.ns) / d)) - r.nv) * 0.35; r.ns = s; r.nu = u; r.ny = y; r.nl = l & 3; if (r.net) r.sh = l > 3 ? 1 : 0; r.na = 0; } }
+    else if (k === 't') { if (!N.on) return; for (const [i, s, u, y, l] of m[1]) { const r = seat(i); if (!r) continue; const d = Math.max(0.05, r.na || 0.1); r.nv = r.ns === undefined ? 40 : r.nv + (Math.min(95, Math.max(0, (s - r.ns) / d)) - r.nv) * 0.35; r.ns = s; r.nu = u; r.ny = y; r.nl = l & 3; if (r.net) { r.sh = l & 4 ? 1 : 0; if (l & 8) r.tb = 0.35; } r.na = 0; } }
     else if (k === 'g') { if (!N.on) return; const q = X.lvl().items[m[2]], r = seat(m[1]); if (q) q.got = true; const mine = wait.delete(m[2]); if (m[1] === N.me) { if (q && mine) X.take(q, m[3]); } else if (r && m[2] >= 0) X.gift(r, m[3]); }
+    else if (k === 'm') { if (N.on && m[1] !== N.me) X.rocket(seat(m[1]), m[2] === N.me ? null : seat(m[2])); }
     else if (k === 'c') { if (!N.on) return; const C = X.lvl().coins; for (const i of m[2]) { const c = C[i]; if (!c) continue; if (c.mine && m[1] !== N.me) { c.mine = false; G.coins = Math.max(0, G.coins - 1); } c.got = true; } }
     else if (k === 'h') { if (!N.on) return; const a = m[1], b = m[2], r = seat(a), e = seat(b); if (b === N.me) X.hurt(N.seats[a][0], r); else if (e && a !== N.me) X.struck(e); }
     else if (k === 'bot') { const r = seat(m[1]); N.seats[m[1]] && (N.seats[m[1]][1] = 1); if (r) { r.net = false; if (N.ph === 'run') toast(r.n + ' LEFT. A ROBOT FLIES ON', 1.6); } }
     else if (k === 'fin') { N.times[m[1]] = m[2]; const r = seat(m[1]); if (r) r.fin = true; draw(); }
-    else if (k === 'end') { N.rows = m[1]; if (N.on) N.ph = 'end'; draw(); if (N.on && G.mode === 'run') X.over(); }
+    else if (k === 'end') { N.rows = m[1]; if (N.on) { N.ph = 'end'; if (N.times[N.me] !== undefined) X.real(1 + N.rows.findIndex((q) => q[0] === N.me)); } draw(); if (N.on && G.mode === 'run') X.over(); }
     else if (k === 'gone') { leave(); X.home('mp'); UI.note('You were away too long. A robot took your place.', 1); }
   }
   function load_(seats, me, w) {
-    N.seats = seats; N.me = me; N.w = w; N.rows = []; N.times = {}; N.ph = 'load'; cq = {}; wait.clear(); N.bonus = 0; N.place = 0; X.loading(true); const g = gen;
-    setTimeout(() => { if (g !== gen) return; N.on = true; /* a robot has his own pod, the players get the pods that are left */ const free = new Set(RV.l), put = (i, r) => { free.delete(r); Object.assign(r, { sid: i, n: seats[i][0], net: !seats[i][1], fin: false, ns: undefined, nv: 0, na: 0 }); X.untag(r); }, rest = []; seats.forEach((q, i) => { if (i === me) return; const r = q[1] && RV.l[FOES.findIndex((f) => f.n === q[0])]; if (r && free.has(r)) put(i, r); else rest.push(i); }); for (const i of rest) put(i, [...free][0]); X.build(w, me).then(() => { if (g !== gen) return; X.loading(false); N.ph = 'grid'; send(['r']); }); }, 60);
+    N.seats = seats; N.me = me; N.w = w; N.rows = []; N.times = {}; N.ph = 'load'; cq = {}; wait.clear(); N.bonus = N.pts = N.paid = 0; N.won = null; N.place = 0; X.loading(true); const g = gen;
+    setTimeout(() => { if (g !== gen) return; N.on = true; /* a robot has his own pod, the players get the pods that are left */ const free = new Set(RV.l), put = (i, r) => { free.delete(r); Object.assign(r, { sid: i, n: seats[i][0], net: !seats[i][1], fin: false, ns: undefined, nv: 0, na: 0 }); X.look(r, seats[i][1] ? '' : seats[i][2] || 'classic'); X.untag(r); }, rest = []; seats.forEach((q, i) => { if (i === me) return; const r = q[1] && RV.l[FOES.findIndex((f) => f.n === q[0])]; if (r && free.has(r)) put(i, r); else rest.push(i); }); for (const i of rest) put(i, [...free][0]); X.build(w, me).then(() => { if (g !== gen) return; X.loading(false); N.ph = 'grid'; send(['r']); }); }, 60);
   }
   function begin(s) { N.ph = 'run'; count = s; N.last = 9; if (s <= 0) X.go(); }
   /* where the others are: between two messages the pod flies on with its last speed */
   function drive(r, dt) { if (r.ns === undefined) { r.v = G.v; return; } r.na += dt; const t = r.ns + r.nv * Math.min(r.na + (loc ? 0 : 0.19), 1.2), d = t - r.s; r.v += (r.nv - r.v) * (1 - Math.exp(-dt / 0.2)); if (Math.abs(d) > 70) r.s = t; else r.s += r.v * dt + d * (1 - Math.exp(-dt / 0.25)); if (r.net) { r.tu = r.nu; r.ty = r.ny; const f = X.forkAt(r.s); r.lane = f && r.nl ? f.lanes[r.nl - 1] || f.lanes[0] : f ? f.lanes[0] : null; } }
   /* every picture, also before the start */
-  function tick(dt) { if (loc && window.__TEST) loc.tick(dt); if (N.ph === 'run' && G.mode === 'grid') { count -= dt; const c = Math.ceil(count - 0.4); if (c !== N.last && c > 0 && c < 4) { N.last = c; X.big(String(c)); snd.play.tick(1); } if (count <= 0.02) X.go(); } if (G.mode === 'run' && (sendT += dt) > 0.095) { sendT = 0; const f = G.lane ? X.forkAt(G.s) : null; send(['p', +G.s.toFixed(1), +G.u.toFixed(2), +G.y.toFixed(2), (f ? 1 + f.lanes.indexOf(G.lane) : 0) + (G.sh > 0 ? 4 : 0)]); } if (sendT === 0) for (const s in cq) if (cq[s].length) send(['c', +s, cq[s].splice(0, 24)]); }
+  function tick(dt) { if (loc && window.__TEST) loc.tick(dt); if (N.ph === 'run' && G.mode === 'grid') { count -= dt; const c = Math.ceil(count - 0.4); if (c !== N.last && c > 0 && c < 4) { N.last = c; X.big(String(c)); snd.play.tick(1); } if (count <= 0.02) X.go(); } if (G.mode === 'run' && (sendT += dt) > 0.095) { sendT = 0; const f = G.lane ? X.forkAt(G.s) : null; send(['p', +G.s.toFixed(1), +G.u.toFixed(2), +G.y.toFixed(2), (f ? 1 + f.lanes.indexOf(G.lane) : 0) + (G.sh > 0 ? 4 : 0) + (G.fast ? 8 : 0)]); } if (sendT === 0) for (const s in cq) if (cq[s].length) send(['c', +s, cq[s].splice(0, 24)]); }
   function finish() { send(['p', +G.s.toFixed(1), 0, 1.4, 0]); send(['f']); N.place = 1 + RV.l.filter((r) => r.fin || r.s > G.s).length; N.bonus = [0, 150, 90, 60, 40, 30, 20][N.place] + G.coins; if (N.ph !== 'end') N.ph = 'fin'; }
   /* bonuses: the room says who was first. One phone looks after the robots: the first player who still flies */
   const wait = new Set(), take = (s, i, k) => { send(['g', s, i, k]); if (s !== N.me) return; /* no answer from the room: then it is mine */ wait.add(i); const g = gen; setTimeout(() => { if (g === gen && N.on && wait.delete(i)) X.take(X.lvl().items[i], k); }, 1200); }, coin = (s, i) => (cq[s] ||= []).push(i), master = () => N.seats.findIndex((q, i) => !q[1] && N.times[i] === undefined) === N.me;
-  function leave() { close(); N.on = false; N.ph = ''; RV.l.forEach((r, i) => { r.n = FOES[i].n; r.net = r.fin = false; r.sid = undefined; X.untag(r); }); }
+  function leave() { close(); N.on = false; N.ph = ''; RV.l.forEach((r, i) => { r.n = FOES[i].n; r.net = r.fin = false; r.sid = undefined; X.look(r, ''); X.untag(r); }); }
   /* the finish list: who is there, and who still flies */
   function table() { if (N.rows.length) return N.rows.map(([i, n, b, t]) => ({ n, b, t, me: i === N.me })); return N.seats.map(([n, b], i) => ({ n, b, t: N.times[i] ?? null, me: i === N.me, s: i === N.me ? 1e6 : seat(i)?.s || 0 })).sort((a, b) => (a.t ?? 1e5) - (b.t ?? 1e5) || b.s - a.s); }
-  return { big: X.big, take, coin, master, N, join, leave, tick, drive, finish, send, table, hit: (r) => send(['h', r.sid]), start: () => send(['go']), again: () => { if (N.pub || !ws) return join('pub', N.w); N.on = false; N.ph = 'wait'; X.show('mroom'); }, link: () => location.origin + location.pathname + '?race=' + N.code, world: () => NAMES[N.w], test: { got, lost, loc: () => loc, ws: () => ws } };
+  return { shot: (a, b) => send(['m', a, b]), hitBy: (a, b) => send(['h', b, a]), big: X.big, take, coin, master, N, join, leave, tick, drive, finish, send, table, hit: (r) => send(['h', r.sid]), start: () => send(['go']), again: () => { if (N.pub || !ws) return join('pub', N.w); N.on = false; N.ph = 'wait'; send(['k', pack(save)]); X.show('mroom'); }, relook: () => send(['k', pack(save)]), link: () => location.origin + location.pathname + '?race=' + N.code, world: () => NAMES[N.w], test: { got, lost, loc: () => loc, ws: () => ws } };
 }
