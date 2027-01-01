@@ -46,7 +46,7 @@ export class RaceDO {
     const u = new URL(req.url), g = (k) => u.searchParams.get(k), [a, s] = Object.values(new WebSocketPair()), res = new Response(null, { status: 101, webSocket: a }); s.accept(); const k = g('k');
     if (k === 'code' && !this.race) { s.close(4004, 'no room'); return res; }
     if (!this.race) { this.code = g('room'); this.w = +g('w'); this.pub = k === 'pub'; this.race = new Race({ w: this.w, pub: this.pub, code: this.code, changed: () => this.tell(), send: (id, m) => { try { this.ws.get(id)?.send(JSON.stringify(m)); } catch {} } }); }
-    const r = this.race; let id = r.nid; this.ws.set(id, s); if (!r.join(g('n'))) { this.ws.delete(id); s.close(4001, 'full'); return res; }
+    const r = this.race; let id = r.nid; this.ws.set(id, s); if (!r.join(g('n'), g('look'))) { this.ws.delete(id); s.close(4001, 'full'); return res; }
     const out = () => { if (!this.ws.delete(id)) return; r.leave(id); if (!this.ws.size) { clearInterval(this.timer); this.timer = null; this.race = null; this.tell(); } };
     let n = 0, t0 = Date.now(); s.addEventListener('message', (e) => { if (typeof e.data !== 'string' || e.data.length > 300) return; const t = Date.now(); if (t - t0 > 1000) { t0 = t; n = 0; } if (++n > 40) return; try { r.msg(id, JSON.parse(e.data)); } catch {} });
     s.addEventListener('close', out); s.addEventListener('error', out);
